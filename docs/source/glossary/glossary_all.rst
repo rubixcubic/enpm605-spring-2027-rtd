@@ -586,13 +586,16 @@ L11: Coordinate Frames, TF2, and Mobile Robot Control
 .. glossary::
 
    Coordinate frame
-      An origin and three axes, with a name, such as ``odom``, ``base_link``, or ``base_scan``. A robot's frames form a tree: each has one parent. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
+      An origin and three axes, with a name, such as ``odom``, ``base_link``, or ``laser``. A robot's frames form a tree: each has one parent. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
 
    Differential drive
-      A robot with two driven wheels on one axle, steered by their difference in speed. With v the speed and ω the turn rate, the wheels move at v ± ωL/2, L apart. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
+      A robot steered by a difference in speed between its left and its right wheels. With v the speed and ω the turn rate, the two sides move at v ± ωL/2, L apart. The ROSbot has four driven wheels, and its controller treats each side as one wheel, with L = 0.186 m × 1.36. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
+
+   EKF
+      Extended Kalman filter: an algorithm that combines several noisy measurements into one estimate. The ROSbot's ``ekf`` node mixes wheel odometry with an IMU, publishes ``/odometry/filtered``, and publishes the transform from ``odom`` to ``base_link``. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
 
    Odometry
-      An estimate of a robot's pose from its own motion, such as how far each wheel turned, added up step by step. It drifts, because each step's error stays in the sum. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
+      An estimate of a robot's pose from its own motion, such as how far each wheel turned, added up step by step. It drifts, because each step's error stays in the sum. The ROSbot's ``/odometry/filtered`` is the output of an EKF that mixes wheel odometry with an IMU. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
 
    Pose
       Where something is and which way it faces, in a given frame: a position (x, y, z, in meters) and an orientation (a quaternion). ROS 2's message is ``geometry_msgs/msg/Pose``. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
@@ -610,7 +613,7 @@ L11: Coordinate Frames, TF2, and Mobile Robot Control
       The ROS 2 library that keeps the tree of frames over time. Broadcasters publish transforms on ``/tf`` and ``/tf_static``; a listener fills a buffer, and ``lookup_transform()`` answers where one frame is in another. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
 
    Transform
-      The pose of a child frame in its parent frame: a translation and a rotation. Transforms chain along the tree; T_odom,scan = T_odom,footprint T_footprint,scan. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
+      The pose of a child frame in its parent frame: a translation and a rotation. Transforms chain along the tree; T_odom,laser = T_odom,base_link T_base_link,laser. (:doc:`L11 </lectures/lecture11/l11_lecture>`)
 
    Yaw
       A turn about the z axis, counterclockwise positive (REP 103). Roll is a turn about x, pitch a turn about y. (:doc:`L11 </lectures/lecture11/l11_lecture>`)

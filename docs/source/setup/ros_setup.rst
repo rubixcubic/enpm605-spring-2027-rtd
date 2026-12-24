@@ -42,3 +42,65 @@ ROS 2 Jazzy runs on Ubuntu 24.04, with Ubuntu's Python 3.12.
 .. note::
 
    Install ROS 2 Jazzy with the official guide, `Ubuntu (deb packages) <https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html>`__, before Lecture 8. Lecture 8 then shows how to source ROS 2 in every terminal ("Sourcing Sets Up a Terminal for ROS 2"), set the discovery range and your domain ("Discovery: Nodes on the Same Domain Find Each Other"), and build a workspace ("A Workspace Is a Folder with Your Packages in src").
+
+.. _setup-rosbot:
+
+The ROSbot Simulation (Lecture 11)
+==================================
+
+Lecture 11 drives a simulated Husarion ROSbot in Gazebo Harmonic. The robot
+has no apt package. Its packages are the folder ``rosbot_sim`` of the course
+ROS repository, ``enpm605-spring-2027-ros``, and the lecture's launch file
+starts them. You get the repository, install what it needs, build it, and
+launch the arena.
+
+.. rubric:: Before Lecture 11
+
+1. Install the Gazebo packages for ROS 2 (Gazebo Harmonic, from the guide in
+   the table above):
+
+   .. code-block:: bash
+
+      sudo apt install ros-jazzy-ros-gz
+
+2. Get the course repository. If you cloned it in Lecture 8, you have it:
+   run ``git pull`` in ``~/ros_ws/src/enpm605-spring-2027-ros`` to get
+   ``lecture11/`` and ``rosbot_sim/``. If not, clone it into the ``src``
+   folder of a workspace:
+
+   .. code-block:: bash
+
+      mkdir -p ~/ros_ws/src
+      cd ~/ros_ws/src
+      git clone https://github.com/rubixcubic/enpm605-spring-2027-ros.git
+
+3. Install the dependencies of every package in the workspace:
+
+   .. code-block:: bash
+
+      cd ~/ros_ws
+      rosdep install --from-paths src --ignore-src
+
+   ``rosdep`` reads each package's ``package.xml`` and installs what your
+   machine does not have yet, for example ``robot_localization``, the
+   package of the robot's EKF.
+
+4. Build the workspace and source it:
+
+   .. code-block:: bash
+
+      colcon build --symlink-install
+      source install/setup.bash
+
+5. Launch the arena of Lecture 11:
+
+   .. code-block:: bash
+
+      ros2 launch competition_motion arena_launch.py
+
+   It starts Gazebo with the ROSbot, and RViz2. The launch arguments
+   ``gui:=false`` and ``rviz:=false`` leave out the Gazebo window and RViz2.
+
+Source ``install/setup.bash`` in every terminal that runs a Lecture 11
+program. ``rosbot_sim`` is third-party code (Husarion's ``rosbot_ros``, with
+ENPM702's changes and one change of ours); its ``README.md`` lists them.

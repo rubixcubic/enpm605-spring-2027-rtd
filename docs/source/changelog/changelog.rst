@@ -5,10 +5,40 @@ Changelog
 All notable changes to the ENPM605 Spring 2027 course documentation are recorded here.
 
 
-.. dropdown:: v1.3.0: Lecture 1 as an Animated Deck (2026-12-23)
+.. dropdown:: v1.3.1: Lecture 11 Uses the Husarion ROSbot (2026-12-24)
    :icon: tag
    :class-container: sd-border-success
    :open:
+
+   - Lecture 11 drives a simulated Husarion ROSbot, the robot of the final
+     project, instead of the TurtleBot3. Its programs, outputs, exercises
+     and quiz use the ROSbot's topics (``/cmd_vel`` takes a
+     ``TwistStamped``; the odometry is ``/odometry/filtered``) and frames
+     (``base_link``, ``laser``).
+   - Three results changed. The robot stops 0.5 s after the last command.
+     Its controller treats the four wheels as two sides, with L = 0.186 m
+     times 1.36. Its odometry comes from an EKF with an IMU: wheel-only
+     odometry drifts (42 cm and 61 degrees in 19 s of circle), the EKF
+     stays within 0.8 cm.
+   - New setup step: :ref:`The ROSbot Simulation <setup-rosbot>` on the ROS 2
+     page. The robot's packages are the folder ``rosbot_sim`` of the course
+     ROS repository.
+   - The Lecture 10 pre-work points to that step.
+   - Lecture 1's deck: "What you will learn" is five steps, with one slide
+     for each step. The slides on the course structure, the final project
+     and the stages of the pipeline have a new layout. The slide on other
+     Python implementations left the deck: its content is the box "More
+     detail: other Python implementations" of the
+     :doc:`Python Tools pre-read </preread/python-tools>`.
+   - Code style: the code you submit for an assignment is checked against
+     PEP 8. The :doc:`syllabus </syllabus/syllabus>`, the
+     :doc:`Assignments page </assignments/index>` and the syllabus PDF now
+     say so.
+
+
+.. dropdown:: v1.3.0: Lecture 1 as an Animated Deck (2026-12-23)
+   :icon: tag
+   :class-container: sd-border-success
 
    - Lecture 1 is posted as an animated slide deck that opens in the browser:
      the Lecture column of the Lectures page links it.

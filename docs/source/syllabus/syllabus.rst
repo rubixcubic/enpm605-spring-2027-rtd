@@ -68,6 +68,13 @@ Course Policies
         - Any team member may be asked to explain any part of the
           submission.
 
+    .. grid-item-card:: Code Style
+        :class-card: sd-border-info
+
+        - The code you submit for an assignment is checked against
+          `PEP 8 <https://peps.python.org/pep-0008/>`__, Python's
+          official style guide.
+
     .. grid-item-card:: Quizzes
         :class-card: sd-border-info
 

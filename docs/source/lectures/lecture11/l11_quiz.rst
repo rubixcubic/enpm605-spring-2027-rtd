@@ -60,50 +60,50 @@ Multiple Choice
 .. admonition:: Question 3
    :class: hint
 
-   ``ros2 topic pub -r 10 /cmd_vel ...`` sends 0.2 m/s to the Waffle in
-   the arena. You stop ``ros2 topic pub`` and send nothing else. What
+   ``ros2 topic pub -r 10 -s /cmd_vel ...`` sends 0.2 m/s to the ROSbot
+   in the arena. You stop ``ros2 topic pub`` and send nothing else. What
    does the robot do?
 
-   A. It stops at once
-   B. It slows down and stops within 1 s
+   A. It stops at the moment of the last command
+   B. It stops within 1 s of the last command
    C. It keeps driving at 0.2 m/s
    D. It drives backward until it stops
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**
+   **B**
 
-   *Explanation:* In the recording shown, the robot kept moving at 0.2 m/s through the 3 s pause after ``ros2 topic pub`` stopped, and 1.0 s more until the zero command arrived: 1.63 m in all (1.61 to 1.65 m in 10 runs), for 5 s of ``ros2 topic pub`` ("Driving with ros2 topic pub"). Send a zero ``Twist`` to stop.
+   *Explanation:* The ROSbot's controller stops the wheels 0.5 s after the last command (``cmd_vel_timeout: 0.5``). In 10 runs of 50 commands, the robot moved 1.04 to 1.07 m and stopped 0.65 to 0.73 s after the last command ("Driving with ros2 topic pub"). It did not stop at the moment of the last command, and it did not keep driving.
 
 
 .. admonition:: Question 4
    :class: hint
 
-   The Waffle (L = 0.287 m, r = 0.033 m) gets v = 0.2 m/s and ω = 0.5
-   rad/s. How fast does the right wheel turn?
+   The ROSbot (L = 0.186 × 1.36 = 0.253 m, r = 0.0425 m) gets
+   v = 0.2 m/s and ω = 0.5 rad/s. How fast do the right wheels turn?
 
-   A. 3.886 rad/s
-   B. 6.061 rad/s
-   C. 8.235 rad/s
-   D. 0.272 rad/s
+   A. 3.2179 rad/s
+   B. 4.7059 rad/s
+   C. 6.1939 rad/s
+   D. 0.263 rad/s
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **C**
 
-   *Explanation:* v + ωL/2 = 0.2 + 0.07175 = 0.27175 m/s, and 0.27175 / 0.033 = 8.235 rad/s; ``/joint_states`` reported 8.2348... ("Measured: The Wheels Turn as the Model Says"). 3.886 is the left wheel, and 0.272 is the right wheel's speed in m/s, not its turn rate.
+   *Explanation:* v + ωL/2 = 0.2 + 0.06324 = 0.26324 m/s, and 0.26324 / 0.0425 = 6.1939 rad/s; ``/joint_states`` reported 6.1938... for both right wheels ("Measured: The Wheels Turn as the Model Says"). 3.2179 is the left side, 4.7059 is every wheel when the robot drives straight (0.2 / 0.0425), and 0.263 is the right side's speed in m/s, not its turn rate.
 
 
 .. admonition:: Question 5
    :class: hint
 
-   The same command, v = 0.2 m/s and ω = 0.5 rad/s, is held. On what
-   radius of circle does the middle of the axle drive?
+   The same command, v = 0.2 m/s and ω = 0.5 rad/s, is held. What radius
+   of circle does the model give for the middle of the robot?
 
    A. 0.1 m
-   B. 0.287 m
+   B. 0.253 m
    C. 0.4 m
    D. 2.5 m
 
@@ -112,7 +112,7 @@ Multiple Choice
 
    **C**
 
-   *Explanation:* R = v / ω = 0.2 / 0.5 = 0.4 m; the logged points were about 0.4 m from the center ("A Circle of Radius v / ω").
+   *Explanation:* R = v / ω = 0.2 / 0.5 = 0.4 m. The third logged point, (1.40, 0.25), was 0.37 m from that center: the robot turned at 0.55 rad/s, so its circle had a radius of about 0.2 / 0.55 = 0.36 m ("A Circle of Radius v / ω"). 0.253 m is the L the controller uses: its ``wheel_separation``, 0.186 m, times its multiplier, 1.36.
 
 
 .. admonition:: Question 6
@@ -174,11 +174,11 @@ Multiple Choice
 .. admonition:: Question 9
    :class: hint
 
-   A node calls ``self._buffer.lookup_transform('base_footprint',
+   A node calls ``self._buffer.lookup_transform('base_link',
    'goal', Time())``. What does it get?
 
-   A. The pose of ``goal`` in ``base_footprint``, the latest available
-   B. The pose of ``base_footprint`` in ``goal``
+   A. The pose of ``goal`` in ``base_link``, the latest available
+   B. The pose of ``base_link`` in ``goal``
    C. The transform at the time 0 s of the simulation
    D. The transform the node itself last broadcast
 
@@ -187,7 +187,7 @@ Multiple Choice
 
    **A**
 
-   *Explanation:* The first argument is the target, the second the source: it returns the source's pose in the target. The tutorial: "Providing rclpy.time.Time() will just get us the latest available transform." ``frame_listener`` printed ``goal in base_footprint: x=2.00 y=1.00`` ("Where Is the Goal, Seen from the Robot?").
+   *Explanation:* The first argument is the target, the second the source: it returns the source's pose in the target. The tutorial: "Providing rclpy.time.Time() will just get us the latest available transform." ``frame_listener`` printed ``goal in base_link: x=2.00 y=1.00`` ("Where Is the Goal, Seen from the Robot?").
 
 
 .. admonition:: Question 10
@@ -230,16 +230,16 @@ True/False
 .. admonition:: Statement 2
    :class: hint
 
-   ``ros2 run tf2_ros tf2_echo base_footprint base_scan`` printed the
-   pose of ``base_scan`` in ``base_footprint``: 0.064 m behind it and
-   0.132 m above it.
+   ``ros2 run tf2_ros tf2_echo base_link laser`` printed the pose of
+   ``laser`` in ``base_link``: 0.020 m ahead of it, 0.131 m above it, and
+   turned 180 degrees about z.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **True**
 
-   *Explanation:* The recording printed ``Translation: [-0.064, 0.000, 0.132]`` ("A Transform Is the Child's Pose in the Parent").
+   *Explanation:* The recording printed ``Translation: [0.020, 0.000, 0.131]`` and a rotation of 180 degrees about z, quaternion ``[0.000, 0.000, 1.000, 0.000]`` ("A Transform Is the Child's Pose in the Parent").
 
 
 .. admonition:: Statement 3
@@ -254,7 +254,7 @@ True/False
 
    **False**
 
-   *Explanation:* The inverse turns the translation too: ``tf2_echo task_site base_footprint`` printed ``[-1.000, 3.000, 0.000]`` (Exercise 2).
+   *Explanation:* The inverse turns the translation too: ``tf2_echo task_site base_link`` printed ``[-1.000, 3.000, 0.000]`` (Exercise 2).
 
 
 .. admonition:: Statement 4

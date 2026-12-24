@@ -325,6 +325,48 @@ installed yet (it arrives in Lecture 8). If
 there is nothing to remove.
 
 
+.. dropdown:: More detail: other Python implementations
+
+   Ubuntu's ``python3`` is CPython, the reference implementation of
+   Python. The course uses it because ``rclpy`` (ROS 2's Python library)
+   and NumPy are built for it. Other
+   programs run Python too. Some run Python on another platform, some
+   trade compatibility for speed, and one fits in a microcontroller:
+
+   - **PyPy**: written in RPython. A just-in-time (JIT) compiler speeds
+     up long-running code.
+   - **Jython**: compiles to Java bytecode and runs on the Java Virtual
+     Machine, with Java libraries.
+   - **IronPython**: compiles to the intermediate language of .NET and
+     runs on its runtime, with .NET libraries.
+   - **MicroPython**: runs on microcontrollers, such as the ESP32 and the
+     Raspberry Pi Pico.
+   - **GraalPy**: runs on GraalVM with a JIT compiler, next to the other
+     GraalVM languages.
+   - **Cython**: not an interpreter. It compiles Python-like code to C
+     extensions for CPython.
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 34 20 46
+
+      * - Use case
+        - Best choice
+        - Why
+      * - General development
+        - CPython
+        - Best compatibility and the largest set of libraries
+      * - Long-running, speed matters
+        - PyPy
+        - JIT compilation speeds up the code that runs most
+      * - Embedded systems
+        - MicroPython
+        - Small footprint, and access to the hardware
+      * - ROS 2: this course
+        - CPython
+        - ``rclpy``, ROS 2's Python library, is built for it
+
+
 .. _preread-running:
 
 Running a Program

@@ -58,9 +58,9 @@ Next Steps
 - **Quiz 4** is at the start of the next class (**Apr 20**).
 - **Pre-work:**
 
-  - Install the simulation that Lecture 11 uses (Gazebo Harmonic's ROS
-    packages and the TurtleBot3 simulation):
-    ``sudo apt install ros-jazzy-ros-gz ros-jazzy-nav2-minimal-tb3-sim``.
+  - Set up the simulation that Lecture 11 uses (Gazebo Harmonic's ROS
+    packages and the ROSbot simulation in the course ROS repository): the
+    steps are on the :ref:`ROS 2 setup page <setup-rosbot>`.
   - ``git pull`` in the
     `ROS repository <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_,
     build it, and run every executable of ``lecture10/``.

@@ -12,7 +12,7 @@ References
         **ENPM605 L11: Coordinate Frames, TF2, and Mobile Robot Control**
 
         Covers a robot's pose, a position and a quaternion; REP 103's
-        axes; a TurtleBot3 Waffle in Gazebo Harmonic, the bridge to ROS 2,
+        axes; a Husarion ROSbot in Gazebo Harmonic, its controller and its EKF,
         and RViz2's displays; the differential drive model, checked
         against the wheel speeds; odometry and its drift, measured against
         Gazebo; a proportional controller that drives to a goal; REP 105's
@@ -59,7 +59,7 @@ References
             :class-card: sd-border-secondary
 
             "Reference Counting": the controller replaces its pose tuple
-            about 28 times a second, and each old tuple is freed when its
+            about 20 times a second, and each old tuple is freed when its
             reference count drops to 0.
 
 
@@ -104,12 +104,13 @@ References
             ``ros_gz_bridge``: the syntax of a bridged topic, and a bridge
             set up from a YAML file.
 
-        .. grid-item-card:: Gazebo API: the DiffDrive system
-            :link: https://gazebosim.org/api/sim/8/classgz_1_1sim_1_1systems_1_1DiffDrive.html
+        .. grid-item-card:: Husarion rosbot_ros
+            :link: https://github.com/husarion/rosbot_ros
             :class-card: sd-border-secondary
 
-            The settings of the plugin that drives the Waffle's wheels and
-            publishes its odometry.
+            The ROSbot's packages (version 0.18.8): description, controller,
+            Gazebo launch files and EKF settings. The course copy is the
+            folder ``rosbot_sim`` of the ROS repository.
 
         .. grid-item-card:: Gazebo Transport: environment variables
             :link: https://gazebosim.org/api/transport/13/envvars.html

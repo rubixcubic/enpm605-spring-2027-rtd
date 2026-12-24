@@ -19,6 +19,10 @@ Individual Assignments
 
 AI tools are **not** permitted for the individual assignments.
 
+The code you submit for an assignment is checked against
+`PEP 8 <https://peps.python.org/pep-0008/>`__, Python's official style
+guide.
+
 .. list-table::
    :header-rows: 1
    :widths: 40 30 30
