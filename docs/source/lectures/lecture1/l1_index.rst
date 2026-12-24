@@ -1,14 +1,16 @@
 ====================================================
-L1: Course Introduction and Python Tooling
+L1: Course Introduction and How Python Works
 ====================================================
 
 Overview
 --------
 
-This lecture introduces the course and sets up the tools you use all
-semester: VS Code, uv, and Ruff on Ubuntu 24.04. It shows how CPython
-runs a program, from source code to bytecode, and ends with Python
-variables: names, objects, identity, and mutability.
+This lecture introduces the course and checks the setup you did with
+the :doc:`pre-read </preread/index>`. It shows how CPython runs a
+program, from source code to bytecode, and ends with Python variables:
+names, objects, identity, and mutability. The tools you use all
+semester (VS Code, uv, Ruff, Git and GitHub) are in the pre-read, not
+in the lecture.
 
 
 .. admonition:: Learning Objectives
@@ -17,11 +19,7 @@ variables: names, objects, identity, and mutability.
    By the end of this lecture, you will be able to:
 
    - Describe the course structure, grading, schedule, and policies.
-   - Install the course toolchain: VS Code, uv, and Ruff on Ubuntu 24.04.
-   - Create the course virtual environment and explain why it uses
-     Ubuntu's Python 3.12.
-   - Run and debug Python programs in VS Code.
-   - Use Ruff to find and fix problems in Python code.
+   - Run the setup check, ``verify_setup.py``, and read its result.
    - Explain how CPython runs a program: source, bytecode, virtual
      machine.
    - Create variables and explain names, objects, identity, and
@@ -45,8 +43,9 @@ Next Steps
   :doc:`L2: Python Fundamentals, Part I </lectures/lecture2/l2_index>`.
 - **Pre-work:**
 
-  - Finish the environment setup, and run
-    ``uv run lecture1/verify_setup.py``.
+  - If the setup check failed in class, fix your setup with the
+    :doc:`pre-read </preread/python-tools>`:
+    ``uv run lecture1/verify_setup.py`` must pass 5 of 5.
   - Complete the Lecture 1 :doc:`Python exercises <l1_exercises>` and
     :doc:`self-check quiz <l1_quiz>`.
   - Read the `Python Tutorial <https://docs.python.org/3.12/tutorial/>`_,

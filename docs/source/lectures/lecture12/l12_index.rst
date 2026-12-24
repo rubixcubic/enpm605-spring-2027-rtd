@@ -22,6 +22,7 @@ Planned Topics
 - SLAM with SLAM Toolbox
 - Saving and loading maps
 - Localization with AMCL
+- Lifecycle nodes: how Nav2 starts its servers in order
 - Costmaps
 - Planning and control
 - Nav2 behavior trees and recovery
@@ -30,4 +31,4 @@ Planned Topics
 Next Steps
 ----------
 
-- Next lecture (**May 4**): :doc:`L13: Behavior Trees, Lifecycle Nodes, and Bags </lectures/lecture13/l13_index>`.
+- Next lecture (**May 4**): :doc:`L13: Behavior Trees </lectures/lecture13/l13_index>`.

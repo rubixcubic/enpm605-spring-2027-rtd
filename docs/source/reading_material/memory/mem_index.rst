@@ -13,7 +13,7 @@ interned strings, immortal objects) and how to measure memory with
 ``sys.getsizeof`` and ``tracemalloc``.
 
 The lectures refer to this reading throughout the course. Read it after
-:doc:`Lecture 1 </lectures/lecture1/l1_index>`, and come back to it when
+Lecture 1, and come back to it when
 a lecture points here.
 
 

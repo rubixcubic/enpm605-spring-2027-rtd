@@ -1,9 +1,11 @@
 ====================================================
-Python Exercises
+L1: Python Exercises
 ====================================================
 
-Four exercises on :doc:`Lecture 1 <l1_lecture>`. Run every program from
-the root of the course repository, inside the course environment.
+Four exercises on Lecture 1 and its pre-read. Exercises 1 and 2 practice
+the :doc:`Python Tools pre-read </preread/python-tools>`. Run every
+program from the root of the course repository, inside the course
+environment.
 
 .. note::
 

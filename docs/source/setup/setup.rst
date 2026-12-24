@@ -7,7 +7,8 @@ instructions are posted before the first lecture.
 
 - **Ubuntu**: Ubuntu Desktop 24.04 LTS (Noble Numbat).
 - **Python development**: VS Code and uv. Complete before the
-  first lecture.
+  first lecture. Read the :doc:`pre-read material </preread/index>` first:
+  it explains these tools and refreshes Git and GitHub.
 - **ROS 2**: ROS 2 Jazzy Jalisco and Gazebo Harmonic. Needed starting
   in Lecture 8 (March 30).
 

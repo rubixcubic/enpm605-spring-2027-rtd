@@ -1,5 +1,5 @@
 ====================================================
-L14: AI in the Robot Stack
+L14: ROS 2 Bags and AI in the Robot Stack
 ====================================================
 
 .. note::
@@ -11,13 +11,17 @@ L14: AI in the Robot Stack
 Overview
 --------
 
-This lecture is new for 2027. It shows where learned models fit in a ROS
-2 system, and how to check what a model outputs before the robot acts on
-it.
+This lecture has two parts. The first covers ROS 2 bags: recording a
+run, replaying it, and analyzing it with pandas. The second is new for
+2027. It shows where learned models fit in a ROS 2 system, and how to
+check what a model outputs before the robot acts on it.
 
 Planned Topics
 --------------
 
+- ROS 2 bags: storage formats, recording, inspecting, and replaying
+- Foxglove
+- Analyzing a recorded run with pandas
 - Where learned models fit in a ROS 2 system
 - A perception node: a pretrained vision model on camera images
 - Publishing detections as ROS 2 messages

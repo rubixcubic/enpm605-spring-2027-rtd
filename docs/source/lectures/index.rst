@@ -8,116 +8,107 @@ Overview
 The lectures in ENPM605 come in two parts. Lectures 1 to 7 teach the
 Python language, with robotics examples. Lectures 8 to 14 use Python to
 program mobile robots with ROS 2 Jazzy, in simulation with Gazebo
-Harmonic. Lecture materials are available on Canvas.
+Harmonic.
+
+Each lecture is an **animated slide deck** that opens in your web browser.
+A deck is posted here when its lecture is given, and it is the lecture's
+material: this site has no separate lecture notes. The Exercises column
+of the schedule links a lecture's exercises, with solutions.
+
+Before Lecture 1, read the :doc:`Pre-Read pages </preread/index>`: they
+install and explain the tools of the course. Lecture 1 does not.
 
 .. note::
 
-   The lecture plan for Spring 2027 is **tentative**. Each lecture's page
-   lists its planned topics until its slides are ready.
-
-
-Lecture Organization
---------------------
-
-Each lecture page contains the following sections:
-
-.. grid:: 1 2 2 2
-    :gutter: 3
-
-    .. grid-item-card:: Lecture
-        :class-card: sd-border-info
-
-        The main lecture content, adapted from the in-class slides.
-        Covers definitions, explanations, code examples, and
-        demonstrations for the topic.
-
-    .. grid-item-card:: Python Exercises
-        :class-card: sd-border-info
-
-        Programming exercises for the lecture topic. You practice the
-        concepts from the lecture by writing and running code.
-
-    .. grid-item-card:: Quiz
-        :class-card: sd-border-info
-
-        Multiple choice, true/false, and short-answer questions about
-        the lecture. Answers are hidden behind dropdowns, so you can
-        check yourself.
-
-    .. grid-item-card:: References
-        :class-card: sd-border-info
-
-        Links to official documentation, tutorials, and recommended
-        reading for the lecture topic.
+   The lecture plan for Spring 2027 is **tentative**.
 
 
 Schedule
 --------
 
 Lectures meet on **Tuesdays**. There is no class on **March 16**
-(Spring Break).
+(Spring Break). A lecture with a link has its deck posted.
 
 .. list-table::
    :header-rows: 1
-   :widths: 12 88
+   :widths: 12 10 58 20
    :class: compact-table
 
    * - Date
      - Lecture
+     - Topic
+     - Exercises
    * - Feb 2
-     - :doc:`L1: Course Introduction and Python Tooling <lecture1/l1_index>`
+     - `L1 <../_static/decks/L1_interactive.html>`__
+     - Course Introduction and How Python Works
+     - :doc:`Exercises <lecture1/l1_exercises>`
    * - Feb 9
-     - :doc:`L2: Python Fundamentals, Part I <lecture2/l2_index>`
+     - L2
+     - Python Fundamentals, Part I
+     - :doc:`Exercises <lecture2/l2_exercises>`
    * - Feb 16
-     - :doc:`L3: Python Fundamentals, Part II <lecture3/l3_index>`
+     - L3
+     - Python Fundamentals, Part II
+     - :doc:`Exercises <lecture3/l3_exercises>`
    * - Feb 23
-     - :doc:`L4: Functions <lecture4/l4_index>`
+     - L4
+     - Functions
+     - :doc:`Exercises <lecture4/l4_exercises>`
    * - Mar 2
-     - :doc:`L5: NumPy and Matplotlib for Robotics <lecture5/l5_index>`
+     - L5
+     - NumPy and Matplotlib for Robotics
+     - :doc:`Exercises <lecture5/l5_exercises>`
    * - Mar 9
-     - :doc:`L6: Object-Oriented Programming, Part I <lecture6/l6_index>`
+     - L6
+     - Object-Oriented Programming, Part I
+     - :doc:`Exercises <lecture6/l6_exercises>`
    * - Mar 23
-     - :doc:`L7: Object-Oriented Programming, Part II <lecture7/l7_index>`
+     - L7
+     - Object-Oriented Programming, Part II
+     - :doc:`Exercises <lecture7/l7_exercises>`
    * - Mar 30
-     - :doc:`L8: ROS 2 Foundations <lecture8/l8_index>`
+     - L8
+     - ROS 2 Foundations
+     - :doc:`Exercises <lecture8/l8_exercises>`
    * - Apr 6
-     - :doc:`L9: Launch Files, Namespaces, Remapping, and Executors <lecture9/l9_index>`
+     - L9
+     - Launch Files, Namespaces, Remapping, and Executors
+     - :doc:`Exercises <lecture9/l9_exercises>`
    * - Apr 13
-     - :doc:`L10: Parameters, Custom Interfaces, Services, and Actions <lecture10/l10_index>`
+     - L10
+     - Parameters, Custom Interfaces, Services, and Actions
+     - :doc:`Exercises <lecture10/l10_exercises>`
    * - Apr 20
-     - :doc:`L11: Coordinate Frames, TF2, and Mobile Robot Control <lecture11/l11_index>`
+     - L11
+     - Coordinate Frames, TF2, and Mobile Robot Control
+     - :doc:`Exercises <lecture11/l11_exercises>`
    * - Apr 27
-     - :doc:`L12: Mapping and Navigation <lecture12/l12_index>`
+     - L12
+     - Mapping and Navigation
+     -
    * - May 4
-     - :doc:`L13: Behavior Trees, Lifecycle Nodes, and Bags <lecture13/l13_index>`
+     - L13
+     - Behavior Trees
+     -
    * - May 11
-     - :doc:`L14: AI in the Robot Stack <lecture14/l14_index>`
+     - L14
+     - ROS 2 Bags and AI in the Robot Stack
+     -
 
 
 .. toctree::
    :hidden:
-   :maxdepth: 3
-   :titlesonly:
-   :caption: Python (Lectures 1 to 7)
+   :maxdepth: 1
+   :caption: Exercises
 
-   lecture1/l1_index
-   lecture2/l2_index
-   lecture3/l3_index
-   lecture4/l4_index
-   lecture5/l5_index
-   lecture6/l6_index
-   lecture7/l7_index
-
-.. toctree::
-   :hidden:
-   :maxdepth: 3
-   :titlesonly:
-   :caption: ROS 2 (Lectures 8 to 14)
-
-   lecture8/l8_index
-   lecture9/l9_index
-   lecture10/l10_index
-   lecture11/l11_index
-   lecture12/l12_index
-   lecture13/l13_index
-   lecture14/l14_index
+   L1 exercises <lecture1/l1_exercises>
+   L2 exercises <lecture2/l2_exercises>
+   L3 exercises <lecture3/l3_exercises>
+   L4 exercises <lecture4/l4_exercises>
+   L5 exercises <lecture5/l5_exercises>
+   L6 exercises <lecture6/l6_exercises>
+   L7 exercises <lecture7/l7_exercises>
+   L8 exercises <lecture8/l8_exercises>
+   L9 exercises <lecture9/l9_exercises>
+   L10 exercises <lecture10/l10_exercises>
+   L11 exercises <lecture11/l11_exercises>

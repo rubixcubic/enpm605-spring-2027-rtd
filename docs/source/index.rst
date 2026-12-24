@@ -29,11 +29,29 @@ Key topics covered include:
 
 Prerequisites
 -------------
-Basic programming experience. No prior Python or ROS experience required.
-
 You must already use Git and GitHub well: clone, branch, commit, push and pull,
 resolve a merge conflict, and open and review a pull request. The course does
 not teach them.
+
+You work in a Linux terminal. You should at least know these shell commands:
+``ls``, ``pwd``, ``cd``, ``mv``, ``mkdir``, ``rm``, ``source``, ``touch``,
+``man``, and ``grep``.
+
+You do not need earlier experience with Python, ROS, or robotics. The lectures
+teach them.
+
+Before Lecture 1
+-----------------
+
+.. grid:: 1
+   :gutter: 3
+
+   .. grid-item-card:: Pre-Read
+      :class-card: sd-border-secondary
+
+      Two pages to read *before* Lecture 1: the Python tools (VS Code, uv,
+      Ruff, and a setup check) and a Git and GitHub refresher. See
+      :doc:`Pre-Read Material </preread/index>`.
 
 Learning Outcomes
 -----------------
@@ -58,6 +76,7 @@ After successfully completing this course, you will be able to:
 
    syllabus/syllabus
    setup/setup
+   preread/index
    lectures/index
    assignments/index
    glossary/glossary

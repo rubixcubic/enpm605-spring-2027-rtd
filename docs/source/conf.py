@@ -41,7 +41,26 @@ proof_numbered = {
 todo_include_todos = True
 
 templates_path = ["_templates"]
-exclude_patterns = []
+# ---------------------------------------------------------------------------
+# Since 2026-12-21 no lecture is published as documentation pages, as in
+# ENPM663: each lecture is offered as an animated slide deck, linked from
+# lectures/index.rst when it is posted (the decks go in _static/decks).
+# The lecture, quiz, references and index pages of every lecture are
+# hidden, and stay on disk. One exception: each lecture keeps its
+# exercises page (lN_exercises.rst).
+# The glossary shows only the lectures whose deck is posted: glossary.rst
+# is written from glossary_all.rst (the full glossary, hidden here) by
+# claude-spring2027/ENPM605/rtd/glossary_publish.py.
+# ---------------------------------------------------------------------------
+HIDDEN_LECTURES = list(range(1, 15))
+HIDDEN_LECTURE_PAGES = ("index", "lecture", "quiz", "references")
+
+exclude_patterns = [
+    f"lectures/lecture{n}/l{n}_{page}.rst"
+    for n in HIDDEN_LECTURES
+    for page in HIDDEN_LECTURE_PAGES
+]
+exclude_patterns += ["glossary/glossary_all.rst"]
 
 # ---------------------------------------------------------------------------
 # PyData Sphinx Theme
@@ -67,7 +86,7 @@ html_theme_options = {
         },
     ],
     "back_to_top_button": True,
-    "header_links_before_dropdown": 7,
+    "header_links_before_dropdown": 8,
     # Light/dark mode toggle
     "navbar_end": ["theme-switcher", "navbar-icon-links"],
     # Navigation

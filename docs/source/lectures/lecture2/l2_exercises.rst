@@ -1,8 +1,8 @@
 ====================================================
-Python Exercises
+L2: Python Exercises
 ====================================================
 
-Four exercises on :doc:`Lecture 2 <l2_lecture>`. They are the exercises
+Four exercises on Lecture 2. They are the exercises
 from the slides. Run every program inside the course environment.
 
 .. note::

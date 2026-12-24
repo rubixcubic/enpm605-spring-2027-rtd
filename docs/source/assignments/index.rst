@@ -38,8 +38,10 @@ AI tools are **not** permitted for the individual assignments.
 Team Projects
 -------------
 
-AI tools are permitted for the team projects and the final project, as
-long as you document how you used them.
+On the team projects and the final project, an AI tool may explain a
+concept, an error message or a piece of syntax. It may **not** write code
+that you submit. Any team member may be asked to explain any part of the
+submission.
 
 .. list-table::
    :header-rows: 1
@@ -57,7 +59,7 @@ long as you document how you used them.
      - Apr 27
    * - Final Project
      - Apr 27
-     - Not set yet
+     - May 11
 
 
 Late Policy

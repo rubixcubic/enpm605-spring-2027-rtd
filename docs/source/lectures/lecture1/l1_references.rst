@@ -8,11 +8,10 @@ References
     .. card::
         :class-card: sd-border-secondary
 
-        **ENPM605 L1: Course Introduction and Python Tooling**
+        **ENPM605 L1: Course Introduction and How Python Works**
 
-        Covers the course structure and policies; the toolchain (Ubuntu
-        24.04, VS Code, uv, Ruff); creating the course environment and
-        verifying it; how CPython runs a program (tokens, syntax tree,
+        Covers the course structure and policies; the setup check;
+        how CPython runs a program (tokens, syntax tree,
         bytecode); and Python variables: names, objects, identity, types,
         mutability, and keywords.
 

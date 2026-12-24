@@ -6,14 +6,14 @@ Python Development Environment
 
 You write and run course code in **VS Code**, in a Python virtual
 environment that **uv** creates. Everything is installed natively on
-Ubuntu 24.04. Lecture 1 walks through these steps in class.
+Ubuntu 24.04. The :doc:`Python Tools </preread/python-tools>` pre-read
+explains the tools and each step below. Read it before Lecture 1.
 
 A **virtual environment** is a folder (``.venv``) with its own Python
 packages, separate from Ubuntu's. **uv** is a Python package and project
 manager that creates the virtual environment and installs the packages
-the course lists in ``pyproject.toml``. :doc:`Lecture 1
-</lectures/lecture1/l1_lecture>` explains both, and why Ubuntu needs
-them.
+the course lists in ``pyproject.toml``. The pre-read explains both, and
+why Ubuntu needs them.
 
 Required Software
 -----------------
@@ -105,8 +105,8 @@ prints (``opencv-python``, not ``cv2``):
    python3 -m pip uninstall --break-system-packages opencv-python
 
 If the first command prints ``No module named 'cv2'``, skip this step:
-Ubuntu's OpenCV arrives with ROS 2 in Lecture 8. :doc:`Lecture 1
-</lectures/lecture1/l1_lecture>` shows the output of each command.
+Ubuntu's OpenCV arrives with ROS 2 in Lecture 8. The pre-read shows the
+output of each command.
 
 Step 5: Verify the Setup
 ------------------------
@@ -116,5 +116,5 @@ Step 5: Verify the Setup
    uv run lecture1/verify_setup.py
 
 A working setup prints five ``[ OK ]`` lines and ``5 of 5 checks
-passed``. See :doc:`Lecture 1 </lectures/lecture1/l1_index>` for the
-full output.
+passed``. The pre-read shows the
+full output, and a failing one.

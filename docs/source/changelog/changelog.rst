@@ -5,10 +5,45 @@ Changelog
 All notable changes to the ENPM605 Spring 2027 course documentation are recorded here.
 
 
-.. dropdown:: v1.2.1: Git and GitHub Are Prerequisites (2026-10-20)
+.. dropdown:: v1.3.0: Lecture 1 as an Animated Deck (2026-12-23)
    :icon: tag
    :class-container: sd-border-success
    :open:
+
+   - Lecture 1 is posted as an animated slide deck that opens in the browser:
+     the Lecture column of the Lectures page links it.
+   - The deck holds the course introduction, the setup check, how Python
+     runs a program, and variables. Its Run buttons print the outputs of
+     the course code.
+   - Eight "Your turn" slides are class exercises: you predict an output,
+     write a line or find a bug before the answer shows. Their programs are
+     in ``lecture1/inclass`` of the course code.
+   - **New: Pre-Read.** Two pages to read before Lecture 1:
+     :doc:`Python Tools </preread/python-tools>` (VS Code, ``pip`` and
+     virtual environments, uv, running and debugging, Ruff, the setup
+     check) and the :doc:`Git and GitHub Refresher </preread/git-github>`.
+     Lecture 1 no longer installs or explains the tools.
+   - Lecture 1 is now named "Course Introduction and How Python Works".
+   - The P key opens a window with what the instructor says on each slide.
+   - **AI tools:** the rule for the team projects and the final project
+     changed. An AI tool may explain a concept, an error message or a
+     piece of syntax. It may not write code that you submit, and any
+     team member may be asked to explain any part of the submission.
+     AI tools stay not permitted for the individual assignments.
+   - **Lectures are decks.** Each lecture is an animated deck, linked from
+     the Lectures page when the lecture is given. The site has no separate
+     lecture, quiz or references pages. Each lecture keeps its exercises
+     page, and the glossary shows the terms of the posted lectures.
+   - **Syllabus.** Peer review uses a form with five criteria and a peer
+     factor. The Final Project is due on May 11, 2027. Participation is
+     earned through the off-class exercises.
+   - Lecture 13 is Behavior Trees. Lecture 14 is ROS 2 Bags and AI in the
+     Robot Stack.
+
+
+.. dropdown:: v1.2.1: Git and GitHub Are Prerequisites (2026-10-20)
+   :icon: tag
+   :class-container: sd-border-success
 
    - The home page lists Git and GitHub under Prerequisites: clone, branch,
      commit, push and pull, resolve a merge conflict, and open and review a

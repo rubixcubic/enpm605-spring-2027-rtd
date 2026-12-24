@@ -1,5 +1,5 @@
 ====================================================
-L13: Behavior Trees, Lifecycle Nodes, and Bags
+L13: Behavior Trees
 ====================================================
 
 .. note::
@@ -11,22 +11,22 @@ L13: Behavior Trees, Lifecycle Nodes, and Bags
 Overview
 --------
 
-This lecture covers three tools for building robot applications that are
-larger than one node: behavior trees for decisions, lifecycle nodes for
-controlled startup, and bags for recording and replaying data.
+This lecture covers behavior trees, the tool the Final Project uses to
+decide what the robot does next. You build a tree with ``py_trees`` that
+sends the robot to a sequence of waypoints through Nav2, reacts to
+events, and lets a high-priority task interrupt the patrol.
 
 Planned Topics
 --------------
 
 - Behavior tree concepts
 - ``py_trees`` and ``py_trees_ros``
-- The lifecycle node state machine
-- Implementing a lifecycle node, and changing its state from code
-- ROS 2 bags: storage formats, recording, inspecting, and replaying
-- Foxglove
-- Analyzing a recorded run with pandas
+- Calling a Nav2 action server from a tree: ``NavigateToPose``
+- A patrol: a sequence of waypoints
+- Reacting to events
+- A high-priority task that interrupts the patrol
 
 Next Steps
 ----------
 
-- Next lecture (**May 11**): :doc:`L14: AI in the Robot Stack </lectures/lecture14/l14_index>`.
+- Next lecture (**May 11**): :doc:`L14: ROS 2 Bags and AI in the Robot Stack </lectures/lecture14/l14_index>`.
