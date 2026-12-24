@@ -4408,6 +4408,7 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
   <button id="c-theme" aria-label="Switch the color theme" title="Theme (T)">Theme</button>
   <button id="c-full" aria-label="Full screen" title="Full screen (F)">Full screen</button>
   <button id="c-break" aria-label="Take a break" title="Break (B)">Break</button>
+  <button id="c-site" aria-label="Back to the course site" title="Back to the course site: the schedule of lectures">Course site</button>
   <button id="c-help" aria-label="Keys and colors" title="Keys (?)">?</button>
 </div>
 <div id="brk" role="dialog" aria-modal="true" aria-label="Break timer"><div class="bk-card">
@@ -4443,6 +4444,7 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
       <div class="hr"><span class="k"><kbd>L</kbd></span><span><b>Laser pointer</b></span></div>
       <div class="hr"><span class="k"><kbd>D</kbd> <kbd>C</kbd></span><span><b>Pen, and clear the drawing</b><small>The drawing also clears when the slide changes.</small></span></div>
       <div class="hr"><span class="k"><kbd>B</kbd></span><span><b>Break timer</b><small>5, 10 or 15 min, with a robot on patrol behind it. Then Resume.</small></span></div>
+      <div class="hr"><span class="k">Course site</span><span><b>Back to the course site</b><small>The button at the top right, beside <kbd>?</kbd>. It opens the schedule of lectures.</small></span></div>
     </section>
     <section><h3>Change</h3>
       <div class="hr"><span class="k"><kbd>T</kbd></span><span><b>Next theme</b><small>Or pick one under Themes, below.</small></span></div>
@@ -6190,6 +6192,12 @@ document.getElementById("c-theme").onclick = function(e){ e.stopPropagation(); n
 document.getElementById("c-full").onclick = function(e){ e.stopPropagation(); fullScreen(); };
 document.getElementById("c-help").onclick = function(e){ e.stopPropagation(); helpShow(true); };
 document.getElementById("c-break").onclick = function(e){ e.stopPropagation(); breakOpen(); };
+/* Back to the course site (user, 2026-12-24: "From the slide deck, how to go back to rtd for lecture 1? Add this possibility"): the schedule of
+   lectures, where the deck was opened. On the site the deck is _static/decks/LN_interactive.html, so the schedule is two folders up; a copy
+   of the deck opened from anywhere else goes to the live site. No key: a key pressed by mistake in class would leave the deck. */
+var SITE = "https://enpm605-spring-2027-rtd.readthedocs.io/en/latest/lectures/index.html";
+function siteUrl(){ return /\/_static\/decks\/[^\/]*$/.test(location.pathname) ? new URL("../../lectures/index.html", location.href).href : SITE; }
+document.getElementById("c-site").onclick = function(e){ e.stopPropagation(); location.href = siteUrl(); };
 /* ---------- the break timer: pick 5, 10 or 15 min, then a countdown from the end time (exact even when the tab sleeps), a ring that
    empties, a steaming cup, and a robot on patrol in 3D behind the card (BreakScene, break_scene.js); Resume closes it ---------- */
 var breakBox = document.getElementById("brk"), breakTick = null, breakFrom = null;

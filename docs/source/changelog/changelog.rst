@@ -37,6 +37,8 @@ All notable changes to the ENPM605 Spring 2027 course documentation are recorded
    - Quizzes: each quiz opens with an honor pledge. The
      :doc:`syllabus </syllabus/syllabus>` and the syllabus PDF say what it
      covers, and Lecture 1's deck has a slide on it.
+   - A deck has a "Course site" button, in the bar at its top right: it
+     opens the schedule of lectures.
    - A lecture's page is its deck: ``lectures/lectureN/lN_lecture.html``
      opens the deck of Lecture N. For a lecture whose deck is not posted
      yet, the page says so and links the schedule.
