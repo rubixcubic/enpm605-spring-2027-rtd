@@ -34,6 +34,9 @@ All notable changes to the ENPM605 Spring 2027 course documentation are recorded
      PEP 8. The :doc:`syllabus </syllabus/syllabus>`, the
      :doc:`Assignments page </assignments/index>` and the syllabus PDF now
      say so.
+   - A lecture's page is its deck: ``lectures/lectureN/lN_lecture.html``
+     opens the deck of Lecture N. For a lecture whose deck is not posted
+     yet, the page says so and links the schedule.
 
 
 .. dropdown:: v1.3.0: Lecture 1 as an Animated Deck (2026-12-23)

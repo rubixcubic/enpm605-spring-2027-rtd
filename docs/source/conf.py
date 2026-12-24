@@ -141,3 +141,54 @@ html_css_files = [
     "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css",
         "my.css",
 ]
+
+
+# ---------------------------------------------------------------------------
+# A lecture's page is its deck (2026-12-24). The lecture pages are hidden
+# above, so lectures/lectureN/lN_lecture.html would not exist. After the
+# build, this hook writes that page for each of the 14 lectures:
+#   - the deck is posted (_static/decks/LN_interactive.html exists): the
+#     page opens the deck at once;
+#   - the deck is not posted yet: the page says so and links the schedule.
+# A new deck needs no change here: copy it to _static/decks and build.
+# ---------------------------------------------------------------------------
+_OPEN_DECK = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ENPM605 Lecture {n}: the deck</title>
+<meta http-equiv="refresh" content="0; url={url}">
+<link rel="canonical" href="{url}">
+<script>location.replace("{url}");</script>
+</head><body>
+<p><a href="{url}">Open the deck of Lecture {n}</a></p>
+</body></html>
+"""
+_NOT_POSTED = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENPM605 Lecture {n}: not posted yet</title>
+<style>body{{font:18px/1.5 system-ui,sans-serif;max-width:40em;margin:15vh auto;padding:0 1em}}</style>
+</head><body>
+<h1>Lecture {n}</h1>
+<p>The deck of Lecture {n} is not posted yet. It is posted when its slides are ready.</p>
+<p><a href="../index.html">Back to the schedule of lectures</a></p>
+</body></html>
+"""
+
+
+def _write_lecture_pages(app, exception):
+    if exception is not None or app.builder.format != "html":
+        return
+    from pathlib import Path
+
+    for n in range(1, 15):
+        deck = Path(app.srcdir) / "_static" / "decks" / f"L{n}_interactive.html"
+        page = Path(app.outdir) / "lectures" / f"lecture{n}" / f"l{n}_lecture.html"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        if deck.is_file():
+            page.write_text(_OPEN_DECK.format(n=n, url=f"../../_static/decks/{deck.name}"))
+        else:
+            page.write_text(_NOT_POSTED.format(n=n))
+
+
+def setup(app):
+    app.connect("build-finished", _write_lecture_pages)
