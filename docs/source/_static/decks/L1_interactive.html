@@ -3061,6 +3061,13 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
 #ci-project .box.concl{margin-top:16px}
 #ci-instructor .who2{align-items:center}   /* the left column is shorter than the right: it stood at the top, over an empty half */
 #ci-quiz .rlist li{font-size:30px;line-height:1.3;padding:14px 0}
+.calrow > .calsay:only-child{grid-column:1 / -1}   /* user, 2026-12-24: "slides 17 and 18: remove the box \"reading the calendar\"": the box that answers a click takes the row */
+
+/* ---------- part 11 (2026-12-24): the quiz pledge, and the peer factor's three buttons on one row ---------- */
+blockquote.pledge{margin:0;padding:16px 26px;border-left:8px solid var(--live);border-radius:0 14px 14px 0;background:var(--card);font-size:29px;line-height:1.3;font-style:italic}
+.g3.pledge3{margin-top:8px} .g3.pledge3 .kcard{display:flex;align-items:center;gap:14px;font-size:27px;line-height:1.25;padding:14px 18px;border-radius:14px}
+.g3.pledge3 svg{flex:0 0 auto;width:44px;height:44px;fill:none;stroke:var(--bad);stroke-width:3.2;stroke-linecap:round}
+#pr .pickrow{flex-wrap:nowrap} #pr .pickrow button{white-space:nowrap;font-size:21px;padding:6px 12px}   /* user: "make the 3 boxes on the same row" */
 
 </style>
 </head>
@@ -3117,18 +3124,18 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
 
 
 </div></section>
-<section class="secblock s1" data-scene="sec-1" data-name="Course introduction" tabindex="0"><div class="sechead"><span class="num">1</span><span>Course introduction</span><span class="meta">25 slides</span></div><div class="grid" style="grid-template-columns:repeat(5,1280px)"><!-- Source: the Beamer deck's section "Course Introduction" (latex/lectures/lecture1/ENPM605-L1-v1.0.tex), slide for slide. Facts that
+<section class="secblock s1" data-scene="sec-1" data-name="Course introduction" tabindex="0"><div class="sechead"><span class="num">1</span><span>Course introduction</span><span class="meta">26 slides</span></div><div class="grid" style="grid-template-columns:repeat(5,1280px)"><!-- Source: the Beamer deck's section "Course Introduction" (latex/lectures/lecture1/ENPM605-L1-v1.0.tex), slide for slide. Facts that
      the deck states are kept as stated; dates, weights and policies are the deck's (and the syllabus's). The layouts are those of
      ENPM663's interactive deck (html/L1 of its repository): one column for statements read in order, rows of facts, calendars for
      the two schedule slides. The questions for the class, the weight bars and the peer factor's sliders are this deck's own.
      Two things differ from the Beamer deck: "Leader of the ... (APRS) project" (the user's wording for ENPM663's interactive deck,
      2026-12-14; the Beamer deck says "Member"), and Grading and the AI policy are two slides (one idea per slide). -->
 
-<section class="plate frame s1" id="dv-course" data-min="0.5" data-scene="course-introduction-1" data-name="Slide 1 · Course introduction" tabindex="0" data-t0="0"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 1 of 63. Go to a slide">Slide 1 / 63</span></div>
+<section class="plate frame s1" id="dv-course" data-min="0.5" data-scene="course-introduction-1" data-name="Slide 1 · Course introduction" tabindex="0" data-t0="0"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 1 of 64. Go to a slide">Slide 1 / 64</span></div>
   <div class="opener dvd"><div class="dvl"><div class="num">Section 1 of 4</div><h1>Course introduction</h1></div><div class="dvr nolive"></div></div>
 </section>
 
-<section class="plate frame s1" id="ci-disclaimer" data-min="0.5" data-scene="course-introduction-2" data-name="Slide 2 · Course introduction" tabindex="0" data-t0="0.5"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 2 of 63. Go to a slide">Slide 2 / 63</span></div>
+<section class="plate frame s1" id="ci-disclaimer" data-min="0.5" data-scene="course-introduction-2" data-name="Slide 2 · Course introduction" tabindex="0" data-t0="0.5"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 2 of 64. Go to a slide">Slide 2 / 64</span></div>
   <h2>Disclaimer</h2><div class="fit"><div class="fitin">
   <p class="goal" data-lead>I teach this course solely in my capacity as a lecturer at the University of Maryland.</p>
   <ul class="rlist">
@@ -3139,7 +3146,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </ul>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-instructor" data-min="1" data-scene="course-introduction-3" data-name="Slide 3 · Course introduction" tabindex="0" data-t0="1"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 3 of 63. Go to a slide">Slide 3 / 63</span></div>
+<section class="plate frame s1" id="ci-instructor" data-min="1" data-scene="course-introduction-3" data-name="Slide 3 · Course introduction" tabindex="0" data-t0="1"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 3 of 64. Go to a slide">Slide 3 / 64</span></div>
   <h2>About the instructor</h2><div class="fit"><div class="fitin">
   <p class="goal">Reach me by email. We meet by appointment.</p>
   <div class="who2">
@@ -3163,7 +3170,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-agility" data-min="1" data-scene="course-introduction-4" data-name="Slide 4 · Course introduction" tabindex="0" data-t0="2"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 4 of 63. Go to a slide">Slide 4 / 63</span></div>
+<section class="plate frame s1" id="ci-agility" data-min="1" data-scene="course-introduction-4" data-name="Slide 4 · Course introduction" tabindex="0" data-t0="2"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 4 of 64. Go to a slide">Slide 4 / 64</span></div>
   <h2>Research on robot agility</h2><div class="fit"><div class="fitin">
   <p class="goal">Robot agility is how well a robot copes with change. Four questions define it.</p>
   <div class="g2 wide-l">
@@ -3182,7 +3189,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-av" data-min="1" data-scene="course-introduction-5" data-name="Slide 5 · Course introduction" tabindex="0" data-t0="3"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 5 of 63. Go to a slide">Slide 5 / 63</span></div>
+<section class="plate frame s1" id="ci-av" data-min="1" data-scene="course-introduction-5" data-name="Slide 5 · Course introduction" tabindex="0" data-t0="3"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 5 of 64. Go to a slide">Slide 5 / 64</span></div>
   <h2>Research on automated vehicles</h2><div class="fit"><div class="fitin">
   <p class="goal">My other project: measurement methods and standards that make automated vehicles (AVs) safer.</p>
   <!-- A recording from CARLA in place of the Beamer deck's picture (user, 2026-12-23: "slide 6: create an animation or use a carla
@@ -3202,7 +3209,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-you" data-min="6" data-scene="course-introduction-6" data-name="Slide 6 · Course introduction" tabindex="0" data-t0="4"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 6 of 63. Go to a slide">Slide 6 / 63</span></div>
+<section class="plate frame s1" id="ci-you" data-min="6" data-scene="course-introduction-6" data-name="Slide 6 · Course introduction" tabindex="0" data-t0="4"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 6 of 64. Go to a slide">Slide 6 / 64</span></div>
   <h2>About you</h2><div class="fit"><div class="fitin">
   <p class="goal">Tell us four things.</p>
   <div class="g4 you">
@@ -3213,7 +3220,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-overview" data-min="0.5" data-scene="course-introduction-7" data-name="Slide 7 · Course introduction" tabindex="0" data-t0="10"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 7 of 63. Go to a slide">Slide 7 / 63</span></div>
+<section class="plate frame s1" id="ci-overview" data-min="0.5" data-scene="course-introduction-7" data-name="Slide 7 · Course introduction" tabindex="0" data-t0="10"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 7 of 64. Go to a slide">Slide 7 / 64</span></div>
   <h2>What you will learn</h2><div class="fit"><div class="fitin">
   <p class="goal">ENPM605 teaches Python through robotics, in five steps.</p>
   <!-- A staircase of five steps (user, 2026-12-24: "i don't like the flowchart layout, make it fancier"): a step is a group of lectures,
@@ -3228,7 +3235,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="halves"><span style="grid-column:1 / span 2">Weeks 1 to 8</span><span style="grid-column:3 / span 3">Weeks 9 to 15</span></div>
 </div></div></section>
 
-<section class="plate frame s1" id="ct-python" data-min="0.75" data-scene="course-introduction-8" data-name="Slide 8 · Course introduction" tabindex="0" data-t0="10.5"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 8 of 63. Go to a slide">Slide 8 / 63</span></div>
+<section class="plate frame s1" id="ct-python" data-min="0.75" data-scene="course-introduction-8" data-name="Slide 8 · Course introduction" tabindex="0" data-t0="10.5"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 8 of 64. Go to a slide">Slide 8 / 64</span></div>
   <h2>Step 1: Python</h2><div class="fit"><div class="fitin">
   <p class="goal">Six lectures teach the language itself, on examples taken from robots.</p>
   <div class="tp t1">
@@ -3243,7 +3250,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="sem t1"><span class="lab">The semester</span><span class="cells"><span class="on">L1</span><span class="on">L2</span><span class="on">L3</span><span class="on">L4</span><span>L5</span><span class="on">L6</span><span class="on">L7</span><span>L8</span><span>L9</span><span>L10</span><span>L11</span><span>L12</span><span>L13</span><span>L14</span></span><span class="use">Graded in Assignments 1 and 2</span></div>
 </div></div></section>
 
-<section class="plate frame s1" id="ct-data" data-min="0.75" data-scene="course-introduction-9" data-name="Slide 9 · Course introduction" tabindex="0" data-t0="11.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 9 of 63. Go to a slide">Slide 9 / 63</span></div>
+<section class="plate frame s1" id="ct-data" data-min="0.75" data-scene="course-introduction-9" data-name="Slide 9 · Course introduction" tabindex="0" data-t0="11.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 9 of 64. Go to a slide">Slide 9 / 64</span></div>
   <h2>Step 2: Robot data</h2><div class="fit"><div class="fitin">
   <p class="goal">One lecture is about a robot's numbers: NumPy stores them, and Matplotlib plots them.</p>
   <div class="tp t2">
@@ -3257,7 +3264,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="sem t2"><span class="lab">The semester</span><span class="cells"><span>L1</span><span>L2</span><span>L3</span><span>L4</span><span class="on">L5</span><span>L6</span><span>L7</span><span>L8</span><span>L9</span><span>L10</span><span>L11</span><span>L12</span><span>L13</span><span>L14</span></span></div>
 </div></div></section>
 
-<section class="plate frame s1" id="ct-ros" data-min="0.75" data-scene="course-introduction-10" data-name="Slide 10 · Course introduction" tabindex="0" data-t0="12"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 10 of 63. Go to a slide">Slide 10 / 63</span></div>
+<section class="plate frame s1" id="ct-ros" data-min="0.75" data-scene="course-introduction-10" data-name="Slide 10 · Course introduction" tabindex="0" data-t0="12"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 10 of 64. Go to a slide">Slide 10 / 64</span></div>
   <h2>Step 3: ROS 2</h2><div class="fit"><div class="fitin">
   <p class="goal"><span class="term" data-term="ros2">ROS 2 Jazzy</span> connects the programs of a robot. <span class="term" data-term="gazebo">Gazebo Harmonic</span> simulates the robot.</p>
   <div class="tp t3">
@@ -3271,7 +3278,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="sem t3"><span class="lab">The semester</span><span class="cells"><span>L1</span><span>L2</span><span>L3</span><span>L4</span><span>L5</span><span>L6</span><span>L7</span><span class="on">L8</span><span class="on">L9</span><span class="on">L10</span><span class="on">L11</span><span>L12</span><span>L13</span><span>L14</span></span><span class="use">Graded in Team Projects 1 and 2</span></div>
 </div></div></section>
 
-<section class="plate frame s1" id="ct-nav" data-min="0.75" data-scene="course-introduction-11" data-name="Slide 11 · Course introduction" tabindex="0" data-t0="12.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 11 of 63. Go to a slide">Slide 11 / 63</span></div>
+<section class="plate frame s1" id="ct-nav" data-min="0.75" data-scene="course-introduction-11" data-name="Slide 11 · Course introduction" tabindex="0" data-t0="12.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 11 of 64. Go to a slide">Slide 11 / 64</span></div>
   <h2>Step 4: Navigation</h2><div class="fit"><div class="fitin">
   <p class="goal"><span class="term" data-term="nav2">Nav2</span> takes the robot to a goal on a map. A <span class="term" data-term="bt">behavior tree</span> decides what the robot does next.</p>
   <div class="tp t4">
@@ -3285,7 +3292,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="sem t4"><span class="lab">The semester</span><span class="cells"><span>L1</span><span>L2</span><span>L3</span><span>L4</span><span>L5</span><span>L6</span><span>L7</span><span>L8</span><span>L9</span><span>L10</span><span>L11</span><span class="on">L12</span><span class="on">L13</span><span>L14</span></span><span class="use">Graded in the Final Project</span></div>
 </div></div></section>
 
-<section class="plate frame s1" id="ct-models" data-min="0.75" data-scene="course-introduction-12" data-name="Slide 12 · Course introduction" tabindex="0" data-t0="13.5"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 12 of 63. Go to a slide">Slide 12 / 63</span></div>
+<section class="plate frame s1" id="ct-models" data-min="0.75" data-scene="course-introduction-12" data-name="Slide 12 · Course introduction" tabindex="0" data-t0="13.5"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 12 of 64. Go to a slide">Slide 12 / 64</span></div>
   <h2>Step 5: Learned models</h2><div class="fit"><div class="fitin">
   <p class="goal">The last lecture shows where learned models fit in a ROS 2 system.</p>
   <div class="tp t5">
@@ -3299,7 +3306,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="sem t5"><span class="lab">The semester</span><span class="cells"><span>L1</span><span>L2</span><span>L3</span><span>L4</span><span>L5</span><span>L6</span><span>L7</span><span>L8</span><span>L9</span><span>L10</span><span>L11</span><span>L12</span><span>L13</span><span class="on">L14</span></span></div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-prereq" data-min="0.5" data-scene="course-introduction-13" data-name="Slide 13 · Course introduction" tabindex="0" data-t0="14.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 13 of 63. Go to a slide">Slide 13 / 63</span></div>
+<section class="plate frame s1" id="ci-prereq" data-min="0.5" data-scene="course-introduction-13" data-name="Slide 13 · Course introduction" tabindex="0" data-t0="14.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 13 of 64. Go to a slide">Slide 13 / 64</span></div>
   <h2>What you need to start</h2><div class="fit"><div class="fitin">
   <p class="goal">The course assumes two skills. It does not assume Python.</p>
   <div class="g2 need">
@@ -3310,7 +3317,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
 
 
 
-<section class="plate frame s1" id="ci-structure" data-min="1.5" data-scene="course-introduction-14" data-name="Slide 14 · Course introduction" tabindex="0" data-t0="14.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 14 of 63. Go to a slide">Slide 14 / 63</span></div>
+<section class="plate frame s1" id="ci-structure" data-min="1.5" data-scene="course-introduction-14" data-name="Slide 14 · Course introduction" tabindex="0" data-t0="14.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 14 of 64. Go to a slide">Slide 14 / 64</span></div>
   <h2>Course structure</h2><div class="fit"><div class="fitin">
   <p class="goal">Every week has the same three parts.</p>
   <!-- three cards in the manner of slide 7 (user, 2026-12-24, picked "Restyle slides 14, 22, 27"); the text is the old chain's -->
@@ -3324,7 +3331,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-grading" data-min="2" data-scene="course-introduction-15" data-name="Slide 15 · Course introduction" tabindex="0" data-t0="16.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 15 of 63. Go to a slide">Slide 15 / 63</span></div>
+<section class="plate frame s1" id="ci-grading" data-min="2" data-scene="course-introduction-15" data-name="Slide 15 · Course introduction" tabindex="0" data-t0="16.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 15 of 64. Go to a slide">Slide 15 / 64</span></div>
   <h2>Grading</h2><div class="fit"><div class="fitin">
   <p class="goal">Five components, and no final exam.</p>
   <!-- The bars over the whole width, the late policy under them (2026-12-23: with the late policy beside the bars, the bars ran into
@@ -3344,7 +3351,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-ai" data-min="1.5" data-scene="course-introduction-16" data-name="Slide 16 · Course introduction" tabindex="0" data-t0="18.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 16 of 63. Go to a slide">Slide 16 / 63</span></div>
+<section class="plate frame s1" id="ci-ai" data-min="1.5" data-scene="course-introduction-16" data-name="Slide 16 · Course introduction" tabindex="0" data-t0="18.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 16 of 64. Go to a slide">Slide 16 / 64</span></div>
   <h2>AI policy</h2><div class="fit"><div class="fitin">
   <p class="goal">Alone, you write the code yourself. In a team, an AI tool may explain. It may not write your code.</p>
   <div class="g2">
@@ -3354,7 +3361,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="box" style="margin-top:14px">Any team member may be asked to <b>explain any part</b> of the submission.</div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-sched1" data-min="1" data-scene="course-introduction-17" data-name="Slide 17 · Course introduction" tabindex="0" data-t0="19.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 17 of 63. Go to a slide">Slide 17 / 63</span></div>
+<section class="plate frame s1" id="ci-sched1" data-min="1" data-scene="course-introduction-17" data-name="Slide 17 · Course introduction" tabindex="0" data-t0="19.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 17 of 64. Go to a slide">Slide 17 / 64</span></div>
   <h2>Weeks 1 to 8</h2><div class="fit"><div class="fitin">
   <p class="goal">Weeks 1 to 8: the Python language.</p>
   <!-- A calendar of lecture cards, as ENPM663's two schedule slides (user, 2026-12-14). The weeks, dates, titles and what is due are the
@@ -3380,11 +3387,10 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
   <div class="calrow">
     <div class="pane2 small calsay" id="sc1-say" aria-live="polite"><b class="h">Pick a lecture</b>What it covers, and what is due that week.</div>
-    <div class="pane2 small"><b class="h">Reading the calendar</b>A bar is an assignment, from posted to due. A dot is a quiz. In a card: blue, in progress. Green, due. Amber, a quiz.</div>
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-sched2" data-min="1" data-scene="course-introduction-18" data-name="Slide 18 · Course introduction" tabindex="0" data-t0="20.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 18 of 63. Go to a slide">Slide 18 / 63</span></div>
+<section class="plate frame s1" id="ci-sched2" data-min="1" data-scene="course-introduction-18" data-name="Slide 18 · Course introduction" tabindex="0" data-t0="20.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 18 of 64. Go to a slide">Slide 18 / 64</span></div>
   <h2>Weeks 9 to 15</h2><div class="fit"><div class="fitin">
   <p class="goal">Weeks 9 to 15: ROS 2, on a simulated mobile robot.</p>
   <div class="cal lcal" id="sc2" style="--ncol:7">
@@ -3408,22 +3414,36 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
   <div class="calrow">
     <div class="pane2 small calsay" id="sc2-say" aria-live="polite"><b class="h">Pick a lecture</b>What it covers, and what is due that week.</div>
-    <div class="pane2 small"><b class="h">Reading the calendar</b>A bar is a project, from posted to due. A dot is a quiz. In a card: blue, in progress. Green, due. Amber, a quiz.</div>
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-quiz" data-min="1.5" data-scene="course-introduction-19" data-name="Slide 19 · Course introduction" tabindex="0" data-t0="21.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 19 of 63. Go to a slide">Slide 19 / 63</span></div>
+<section class="plate frame s1" id="ci-quiz" data-min="1.5" data-scene="course-introduction-19" data-name="Slide 19 · Course introduction" tabindex="0" data-t0="21.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 19 of 64. Go to a slide">Slide 19 / 64</span></div>
   <h2>Quizzes</h2><div class="fit"><div class="fitin">
   <p class="goal">Five quizzes count 15% of the grade. Each takes the first 20 minutes of class.</p>
   <ul class="rlist">
-    <li>Closed notes: no slides, and no software to test code.</li>
+    <li>Closed notes, and no software to test code. Each quiz opens with an honor pledge: next slide.</li>
     <li>If you cannot come to class, take the quiz another day, with a <b>10% penalty</b>.</li>
     <li>No penalty if you are excused: a doctor's note, a supervisor's note, and so on.</li>
   </ul>
   <div class="box" style="margin-top:18px"><b>Online students.</b> Email me the day and the time you plan to take each quiz.</div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-peer" data-min="2" data-scene="course-introduction-20" data-name="Slide 20 · Course introduction" tabindex="0" data-t0="23.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 20 of 63. Go to a slide">Slide 20 / 63</span></div>
+<section class="plate frame s1" id="ci-pledge" data-min="1" data-scene="course-introduction-20" data-name="Slide 20 · Course introduction" tabindex="0" data-t0="23.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 20 of 64. Go to a slide">Slide 20 / 64</span></div>
+  <h2>The quiz pledge</h2><div class="fit"><div class="fitin">
+  <p class="goal">Each quiz opens with an honor pledge. You answer True to accept it.</p>
+  <!-- The pledge's sentences are the quiz's own words (user, 2026-12-24), copied and not paraphrased. -->
+  <blockquote class="pledge">I pledge on my honor that I have not given or received any unauthorized assistance on this examination.</blockquote>
+  <div class="lbl2" style="margin-top:14px">For this quiz, unauthorized means</div>
+  <div class="g3 pledge3">
+    <div class="kcard"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M12 36 36 12"/></svg><span>Notes, slides, books or websites.</span></div>
+    <div class="kcard"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M12 36 36 12"/></svg><span>An AI tool.</span></div>
+    <div class="kcard"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M12 36 36 12"/></svg><span>Help from another person.</span></div>
+  </div>
+  <blockquote class="pledge" style="margin-top:14px">I will not share or discuss the questions or the answers with any other student.</blockquote>
+  <div class="box" style="margin-top:14px"><b>Zero on the quiz.</b> Answering False, or breaking the pledge, gives a grade of zero on this quiz.</div>
+</div></div></section>
+
+<section class="plate frame s1" id="ci-peer" data-min="2" data-scene="course-introduction-21" data-name="Slide 21 · Course introduction" tabindex="0" data-t0="24.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 21 of 64. Go to a slide">Slide 21 / 64</span></div>
   <h2>Peer review</h2><div class="fit"><div class="fitin">
   <p class="goal">On each of the three projects: 60% from the team's grade, 40% from your teammates' ratings.</p>
   <div class="g2 pfg">
@@ -3451,7 +3471,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
 
 <!-- The peer factor, with the Beamer deck's example (Team X: project 82, received means 4.5, 3.1 and 4.7) on three sliders, as on
      ENPM663's slide. F is rounded to two decimals before it is multiplied by 40, as the Beamer deck's table does (Bob: 30.4, 79.6). -->
-<section class="plate frame s1" id="ci-peerscore" data-min="2.5" data-scene="course-introduction-21" data-name="Slide 21 · Course introduction" tabindex="0" data-t0="25.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 21 of 63. Go to a slide">Slide 21 / 63</span></div>
+<section class="plate frame s1" id="ci-peerscore" data-min="2.5" data-scene="course-introduction-22" data-name="Slide 22 · Course introduction" tabindex="0" data-t0="26.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 22 of 64. Go to a slide">Slide 22 / 64</span></div>
   <h2>The peer factor</h2><div class="fit"><div class="fitin">
   <p class="goal">Three steps turn the ratings into your 40 points. Here: a team of three, with a project graded 82.</p>
   <div id="pr" class="g2 prg nolive">
@@ -3474,7 +3494,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <p class="small" style="margin:8px 0 0">The syllabus has the form, the rules and the formula's source.</p>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-project" data-min="1.5" data-scene="course-introduction-22" data-name="Slide 22 · Course introduction" tabindex="0" data-t0="27.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 22 of 63. Go to a slide">Slide 22 / 63</span></div>
+<section class="plate frame s1" id="ci-project" data-min="1.5" data-scene="course-introduction-23" data-name="Slide 23 · Course introduction" tabindex="0" data-t0="28.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 23 of 64. Go to a slide">Slide 23 / 64</span></div>
   <h2>The final project</h2><div class="fit"><div class="fitin">
   <p class="goal">There is no final exam. The final project is a ROS 2 package that makes a mobile robot navigate a simulated environment on its own.</p>
   <div class="steps5 flat c4 nolive">
@@ -3487,7 +3507,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="box concl">The project combines the four, in Gazebo Harmonic. The tree coordinates the high-level tasks by calling Nav2's <span class="term" data-term="action">action servers</span>.</div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-project2" data-min="2" data-scene="course-introduction-23" data-name="Slide 23 · Course introduction" tabindex="0" data-t0="29.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 23 of 63. Go to a slide">Slide 23 / 63</span></div>
+<section class="plate frame s1" id="ci-project2" data-min="2" data-scene="course-introduction-24" data-name="Slide 24 · Course introduction" tabindex="0" data-t0="30.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 24 of 64. Go to a slide">Slide 24 / 64</span></div>
   <h2>Who does what in the final project</h2><div class="fit"><div class="fitin">
   <p class="goal">Your behavior tree calls Nav2 action servers. It does not replace Nav2's internal navigation logic.</p>
   <div class="g2">
@@ -3513,7 +3533,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s1" id="ci-preread" data-min="1.5" data-scene="course-introduction-24" data-name="Slide 24 · Course introduction" tabindex="0" data-t0="31.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 24 of 63. Go to a slide">Slide 24 / 63</span></div>
+<section class="plate frame s1" id="ci-preread" data-min="1.5" data-scene="course-introduction-25" data-name="Slide 25 · Course introduction" tabindex="0" data-t0="32.25"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 25 of 64. Go to a slide">Slide 25 / 64</span></div>
   <h2>The pre-read</h2><div class="fit"><div class="fitin">
   <p class="goal">You read two pages before tonight. They install and explain the tools of the course.</p>
   <div class="g2">
@@ -3523,7 +3543,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="box" style="margin-top:14px">Tonight we do not install anything. We check that your setup works.</div>
 </div></div></section>
 
-<section class="plate frame s1" id="ev-run" data-min="4" data-scene="course-introduction-25" data-name="Slide 25 · Course introduction" tabindex="0" data-t0="32.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 25 of 63. Go to a slide">Slide 25 / 63</span></div>
+<section class="plate frame s1" id="ev-run" data-min="4" data-scene="course-introduction-26" data-name="Slide 26 · Course introduction" tabindex="0" data-t0="33.75"><span class="bolt"></span><div class="fhead"><span>Course introduction</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 26 of 64. Go to a slide">Slide 26 / 64</span></div>
   <h2>The setup check</h2><div class="fit"><div class="fitin">
   <p class="goal">Run it now. A working setup passes the five checks.</p>
   <div id="ev">
@@ -3555,11 +3575,11 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
      (Python 3.12). The Beamer deck's list of the six stages and its figure of them are one slide here (the boxes are the list); its
      two slides on the lexer (the code, then the tokens) are one slide. The drawn tree shows the nodes of the printed tree. -->
 
-<section class="plate frame s2" id="dv-pipe" data-min="0.5" data-scene="python-execution-pipeline-1" data-name="Slide 26 · Python execution pipeline" tabindex="0" data-t0="36.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 26 of 63. Go to a slide">Slide 26 / 63</span></div>
+<section class="plate frame s2" id="dv-pipe" data-min="0.5" data-scene="python-execution-pipeline-1" data-name="Slide 27 · Python execution pipeline" tabindex="0" data-t0="37.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 27 of 64. Go to a slide">Slide 27 / 64</span></div>
   <div class="opener dvd"><div class="dvl"><div class="num">Section 2 of 4</div><h1>Python execution pipeline</h1><div class="dvsay">Your setup works, and you can run a program. Now: what Python does between your file and its output, in six stages.</div></div><div class="dvr nolive"></div></div>
 </section>
 
-<section class="plate frame s2" id="px-stages" data-min="3" data-scene="python-execution-pipeline-2" data-name="Slide 27 · Python execution pipeline" tabindex="0" data-t0="37.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 27 of 63. Go to a slide">Slide 27 / 63</span></div>
+<section class="plate frame s2" id="px-stages" data-min="3" data-scene="python-execution-pipeline-2" data-name="Slide 28 · Python execution pipeline" tabindex="0" data-t0="38.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 28 of 64. Go to a slide">Slide 28 / 64</span></div>
   <h2>From source to output</h2><div class="fit"><div class="fitin">
   <p class="goal">Stages 1 to 6, read from left to right. Five of them turn the source file into bytecode, and the sixth executes it.</p>
   <div id="ps">
@@ -3584,7 +3604,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s2" id="px-phases" data-min="2" data-scene="python-execution-pipeline-3" data-name="Slide 28 · Python execution pipeline" tabindex="0" data-t0="40.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 28 of 63. Go to a slide">Slide 28 / 63</span></div>
+<section class="plate frame s2" id="px-phases" data-min="2" data-scene="python-execution-pipeline-3" data-name="Slide 29 · Python execution pipeline" tabindex="0" data-t0="41.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 29 of 64. Go to a slide">Slide 29 / 64</span></div>
   <h2>Two phases, two kinds of errors</h2><div class="fit"><div class="fitin">
   <p class="goal">Each phase has its own kind of error.</p>
   <div class="g2">
@@ -3598,7 +3618,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s2" id="yt-phase" data-min="6" data-scene="python-execution-pipeline-4" data-name="Slide 29 · Python execution pipeline" tabindex="0" data-t0="42.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 29 of 63. Go to a slide">Slide 29 / 63</span></div>
+<section class="plate frame s2" id="yt-phase" data-min="6" data-scene="python-execution-pipeline-4" data-name="Slide 30 · Python execution pipeline" tabindex="0" data-t0="43.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 30 of 64. Go to a slide">Slide 30 / 64</span></div>
   <h2>Your turn: which phase?</h2><div class="fit"><div class="fitin">
   <p class="goal">Three programs, one error each. Does each one print <code>start</code>, and which phase stops it?</p>
   <div class="g2 code-n" id="yp">
@@ -3641,7 +3661,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s2" id="px-languages" data-min="2" data-scene="python-execution-pipeline-5" data-name="Slide 30 · Python execution pipeline" tabindex="0" data-t0="48.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 30 of 63. Go to a slide">Slide 30 / 63</span></div>
+<section class="plate frame s2" id="px-languages" data-min="2" data-scene="python-execution-pipeline-5" data-name="Slide 31 · Python execution pipeline" tabindex="0" data-t0="49.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 31 of 64. Go to a slide">Slide 31 / 64</span></div>
   <h2>Compiled or interpreted</h2><div class="fit"><div class="fitin">
   <p class="goal">Languages differ in what the compiler produces, and in what runs it.</p>
   <div class="g2">
@@ -3665,7 +3685,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   <div class="box concl" style="margin-top:12px">Python compiles to bytecode, then interprets that bytecode. The bytecode is not native machine code.</div>
 </div></div></section>
 
-<section class="plate frame s2" id="px-cpython" data-min="2" data-scene="python-execution-pipeline-6" data-name="Slide 31 · Python execution pipeline" tabindex="0" data-t0="50.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 31 of 63. Go to a slide">Slide 31 / 63</span></div>
+<section class="plate frame s2" id="px-cpython" data-min="2" data-scene="python-execution-pipeline-6" data-name="Slide 32 · Python execution pipeline" tabindex="0" data-t0="51.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 32 of 64. Go to a slide">Slide 32 / 64</span></div>
   <h2>CPython</h2><div class="fit"><div class="fitin">
   <p class="goal"><b>CPython</b> is the reference (default) implementation of Python. The <code>python3</code> on Ubuntu is CPython, and its interpreter is written in C.</p>
   <div class="g2">
@@ -3684,7 +3704,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s2" id="px-tokens" data-min="2.5" data-scene="python-execution-pipeline-7" data-name="Slide 32 · Python execution pipeline" tabindex="0" data-t0="52.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 32 of 63. Go to a slide">Slide 32 / 63</span></div>
+<section class="plate frame s2" id="px-tokens" data-min="2.5" data-scene="python-execution-pipeline-7" data-name="Slide 33 · Python execution pipeline" tabindex="0" data-t0="53.25"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 33 of 64. Go to a slide">Slide 33 / 64</span></div>
   <h2>Step 1: The lexer</h2><div class="fit"><div class="fitin">
   <p class="goal"><code>lecture1/internals_demo.py</code> shows each stage for the line <code>x = 5 + 3</code>. Step 1: the tokens.</p>
   <pre class="code" data-lang="py" data-first="8" data-code="code/internals_demo.py" data-lines="8-12"></pre>
@@ -3702,7 +3722,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s2" id="yt-tokens" data-min="5" data-scene="python-execution-pipeline-8" data-name="Slide 33 · Python execution pipeline" tabindex="0" data-t0="54.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 33 of 63. Go to a slide">Slide 33 / 63</span></div>
+<section class="plate frame s2" id="yt-tokens" data-min="5" data-scene="python-execution-pipeline-8" data-name="Slide 34 · Python execution pipeline" tabindex="0" data-t0="55.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 34 of 64. Go to a slide">Slide 34 / 64</span></div>
   <h2>Your turn: be the lexer</h2><div class="fit"><div class="fitin">
   <p class="goal">Write the tokens of this line, one per row: the type, then the text.</p>
   <div class="g2 code-n">
@@ -3724,7 +3744,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s2" id="px-ast" data-min="3" data-scene="python-execution-pipeline-9" data-name="Slide 34 · Python execution pipeline" tabindex="0" data-t0="59.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 34 of 63. Go to a slide">Slide 34 / 63</span></div>
+<section class="plate frame s2" id="px-ast" data-min="3" data-scene="python-execution-pipeline-9" data-name="Slide 35 · Python execution pipeline" tabindex="0" data-t0="60.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 35 of 64. Go to a slide">Slide 35 / 64</span></div>
   <h2>Step 2: The parser</h2><div class="fit"><div class="fitin">
   <p class="goal">Step 2: the abstract syntax tree. The tree keeps the meaning and drops the spaces.</p>
   <pre class="code" data-lang="py" data-first="14" data-code="code/internals_demo.py" data-lines="14-15"></pre>
@@ -3758,7 +3778,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s2" id="px-bytecode" data-min="2" data-scene="python-execution-pipeline-10" data-name="Slide 35 · Python execution pipeline" tabindex="0" data-t0="62.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 35 of 63. Go to a slide">Slide 35 / 63</span></div>
+<section class="plate frame s2" id="px-bytecode" data-min="2" data-scene="python-execution-pipeline-10" data-name="Slide 36 · Python execution pipeline" tabindex="0" data-t0="63.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 36 of 64. Go to a slide">Slide 36 / 64</span></div>
   <h2>Step 3: The compiler</h2><div class="fit"><div class="fitin">
   <p class="goal">Step 3: the bytecode. The line goes into a function, <code>example</code>, and the module <code>dis</code> prints its bytecode.</p>
   <div class="g2">
@@ -3775,7 +3795,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
 </div></div></section>
 
 <!-- The Beamer deck's slide on the bytecode is two slides here: the run, then the question its output raises (constant folding). -->
-<section class="plate frame s2" id="px-folding" data-min="1" data-scene="python-execution-pipeline-11" data-name="Slide 36 · Python execution pipeline" tabindex="0" data-t0="64.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 36 of 63. Go to a slide">Slide 36 / 63</span></div>
+<section class="plate frame s2" id="px-folding" data-min="1" data-scene="python-execution-pipeline-11" data-name="Slide 37 · Python execution pipeline" tabindex="0" data-t0="65.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 37 of 64. Go to a slide">Slide 37 / 64</span></div>
   <h2>Constant folding</h2><div class="fit"><div class="fitin">
   <p class="goal">Line 19 is <code>x = 5 + 3</code>. Its bytecode has two instructions, and no addition.</p>
   <pre class="code" data-lang="text" data-file="outputs/internals_demo.txt" data-lines="23-24"></pre>
@@ -3786,7 +3806,7 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
   </div>
 </div></div></section>
 
-<section class="plate frame s2" id="yt-bytecode" data-min="6" data-scene="python-execution-pipeline-12" data-name="Slide 37 · Python execution pipeline" tabindex="0" data-t0="65.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 37 of 63. Go to a slide">Slide 37 / 63</span></div>
+<section class="plate frame s2" id="yt-bytecode" data-min="6" data-scene="python-execution-pipeline-12" data-name="Slide 38 · Python execution pipeline" tabindex="0" data-t0="66.75"><span class="bolt"></span><div class="fhead"><span>Python execution pipeline</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 38 of 64. Go to a slide">Slide 38 / 64</span></div>
   <h2>Your turn: read the bytecode</h2><div class="fit"><div class="fitin">
   <p class="goal">How many multiplications does each function do when you call it?</p>
   <div class="g2" style="grid-template-columns:470px minmax(0,1fr)">
@@ -3818,11 +3838,11 @@ ol.nsteps li::before,.g4.you .kcard i{box-shadow:inset 0 0 0 2.5px var(--livetex
      names, tag 2 the objects, an arrow from a name to the object it refers to. They replace the Beamer deck's three figures
      (name_object, rebinding, aliasing) and draw four more of its listings the same way. -->
 
-<section class="plate frame s3" id="dv-vars" data-min="0.5" data-break data-scene="introduction-to-python-variables-1" data-name="Slide 38 · Introduction to Python variables" tabindex="0" data-brk-t0="71.75" data-brk-min="10" data-t0="81.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 38 of 63. Go to a slide">Slide 38 / 63</span></div>
+<section class="plate frame s3" id="dv-vars" data-min="0.5" data-break data-scene="introduction-to-python-variables-1" data-name="Slide 39 · Introduction to Python variables" tabindex="0" data-brk-t0="72.75" data-brk-min="10" data-t0="82.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 39 of 64. Go to a slide">Slide 39 / 64</span></div>
   <div class="opener dvd"><div class="dvl"><div class="num">Section 3 of 4</div><h1>Introduction to Python variables</h1><div class="dvsay">The interpreter loop ran <code>x = 5 + 3</code>: it bound a name to an object. This section is about that step. Its code is in <code>variables_demo.py</code>, in the folder <code>lecture1</code>.</div></div><div class="dvr nolive"></div></div>
 </section>
 
-<section class="plate frame s3" id="va-name" data-min="2" data-scene="introduction-to-python-variables-2" data-name="Slide 39 · Introduction to Python variables" tabindex="0" data-t0="82.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 39 of 63. Go to a slide">Slide 39 / 63</span></div>
+<section class="plate frame s3" id="va-name" data-min="2" data-scene="introduction-to-python-variables-2" data-name="Slide 40 · Introduction to Python variables" tabindex="0" data-t0="83.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 40 of 64. Go to a slide">Slide 40 / 64</span></div>
   <h2>A variable is a name</h2><div class="fit"><div class="fitin">
   <p class="goal">A <b>variable</b> is a name that refers to a value stored in memory. The <b>assignment operator</b> (<code>=</code>) creates it. You do not declare the type.</p>
   <div class="g2">
@@ -3846,7 +3866,7 @@ bool is_student{true};</pre>
   <div class="box concl" style="margin-top:14px">Python is <b>dynamically typed</b>: a variable's type is decided at runtime, not at compile time.</div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-assign" data-min="2.5" data-scene="introduction-to-python-variables-3" data-name="Slide 40 · Introduction to Python variables" tabindex="0" data-t0="84.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 40 of 63. Go to a slide">Slide 40 / 63</span></div>
+<section class="plate frame s3" id="va-assign" data-min="2.5" data-scene="introduction-to-python-variables-3" data-name="Slide 41 · Introduction to Python variables" tabindex="0" data-t0="85.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 41 of 64. Go to a slide">Slide 41 / 64</span></div>
   <h2>Assignment styles</h2><div class="fit"><div class="fitin">
   <p class="goal"><code>=</code> binds a name to an object. The values are chosen for this example.</p>
   <div id="as">
@@ -3873,7 +3893,7 @@ bool is_student{true};</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="yt-swap" data-min="4" data-scene="introduction-to-python-variables-4" data-name="Slide 41 · Introduction to Python variables" tabindex="0" data-t0="86.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 41 of 63. Go to a slide">Slide 41 / 63</span></div>
+<section class="plate frame s3" id="yt-swap" data-min="4" data-scene="introduction-to-python-variables-4" data-name="Slide 42 · Introduction to Python variables" tabindex="0" data-t0="87.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 42 of 64. Go to a slide">Slide 42 / 64</span></div>
   <h2>Your turn: swap two names</h2><div class="fit"><div class="fitin">
   <p class="goal">Write line 2. The program must print <code>0.7 0.4</code>, and you may not add a third name.</p>
   <div class="g2 code-n">
@@ -3897,7 +3917,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-object" data-min="1.5" data-scene="introduction-to-python-variables-5" data-name="Slide 42 · Introduction to Python variables" tabindex="0" data-t0="90.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 42 of 63. Go to a slide">Slide 42 / 63</span></div>
+<section class="plate frame s3" id="va-object" data-min="1.5" data-scene="introduction-to-python-variables-5" data-name="Slide 43 · Introduction to Python variables" tabindex="0" data-t0="91.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 43 of 64. Go to a slide">Slide 43 / 64</span></div>
   <h2>Everything is an object</h2><div class="fit"><div class="fitin">
   <p class="goal">In Python, <b>everything is an object</b>. A variable is a name bound to an object in memory, not a storage location of its own.</p>
   <div class="g2">
@@ -3916,7 +3936,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-type" data-min="2" data-scene="introduction-to-python-variables-6" data-name="Slide 43 · Introduction to Python variables" tabindex="0" data-t0="92.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 43 of 63. Go to a slide">Slide 43 / 63</span></div>
+<section class="plate frame s3" id="va-type" data-min="2" data-scene="introduction-to-python-variables-6" data-name="Slide 44 · Introduction to Python variables" tabindex="0" data-t0="93.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 44 of 64. Go to a slide">Slide 44 / 64</span></div>
   <h2>Every object has a type</h2><div class="fit"><div class="fitin">
   <p class="goal">Every object has a type, and <code>type()</code> returns it.</p>
   <pre class="code" data-lang="py" data-first="12" data-code="code/variables_demo.py" data-lines="12-18"></pre>
@@ -3934,7 +3954,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-id" data-min="2.5" data-scene="introduction-to-python-variables-7" data-name="Slide 44 · Introduction to Python variables" tabindex="0" data-t0="94.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 44 of 63. Go to a slide">Slide 44 / 63</span></div>
+<section class="plate frame s3" id="va-id" data-min="2.5" data-scene="introduction-to-python-variables-7" data-name="Slide 45 · Introduction to Python variables" tabindex="0" data-t0="95.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 45 of 64. Go to a slide">Slide 45 / 64</span></div>
   <h2>Object identity</h2><div class="fit"><div class="fitin">
   <p class="goal">Every object has an <b>identity</b>, an integer that stays the same while the object exists. In CPython, it is the object's memory address.</p>
   <div id="oi" class="g2">
@@ -3960,7 +3980,7 @@ print(left, right)</pre>
   <p class="small" style="margin:10px 0 0">Most of your numbers will differ from these: the <code>id()</code> of <code>10.5</code> and <code>"hello"</code> change from run to run. The Memory reading on the course site explains why small integers such as <code>10</code> behave differently.</p>
 </div></div></section>
 
-<section class="plate frame s3" id="va-dynamic" data-min="2.5" data-scene="introduction-to-python-variables-8" data-name="Slide 45 · Introduction to Python variables" tabindex="0" data-t0="96.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 45 of 63. Go to a slide">Slide 45 / 63</span></div>
+<section class="plate frame s3" id="va-dynamic" data-min="2.5" data-scene="introduction-to-python-variables-8" data-name="Slide 46 · Introduction to Python variables" tabindex="0" data-t0="97.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 46 of 64. Go to a slide">Slide 46 / 64</span></div>
   <h2>Dynamic typing</h2><div class="fit"><div class="fitin">
   <p class="goal">The type is attached to the <b>value (object)</b>, not to the variable name. A name can be <b>rebound</b> to objects of different types while the program runs.</p>
   <div id="dy" class="g2 fig-r">
@@ -3984,7 +4004,7 @@ print(left, right)</pre>
   <div class="box issue" style="margin-top:12px">Rebinding a name to a different type can lead to bugs. Lecture 4 covers <b>type hints</b>. A type checker, such as mypy, reads them and reports some of these bugs before the program runs.</div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-types" data-min="1.5" data-scene="introduction-to-python-variables-9" data-name="Slide 46 · Introduction to Python variables" tabindex="0" data-t0="99.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 46 of 63. Go to a slide">Slide 46 / 63</span></div>
+<section class="plate frame s3" id="va-types" data-min="1.5" data-scene="introduction-to-python-variables-9" data-name="Slide 47 · Introduction to Python variables" tabindex="0" data-t0="100.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 47 of 64. Go to a slide">Slide 47 / 64</span></div>
   <h2>Basic data types</h2><div class="fit"><div class="fitin">
   <p class="goal">Nine built-in types. The last column says whether an object of the type can be changed.</p>
   <div id="ty">
@@ -4005,7 +4025,7 @@ print(left, right)</pre>
   <p class="small" style="margin:10px 0 0">Lecture 3 covers sequences, mappings, and sets in detail.</p>
 </div></div></section>
 
-<section class="plate frame s3" id="va-immutable" data-min="2" data-scene="introduction-to-python-variables-10" data-name="Slide 47 · Introduction to Python variables" tabindex="0" data-t0="100.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 47 of 63. Go to a slide">Slide 47 / 63</span></div>
+<section class="plate frame s3" id="va-immutable" data-min="2" data-scene="introduction-to-python-variables-10" data-name="Slide 48 · Introduction to Python variables" tabindex="0" data-t0="101.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 48 of 64. Go to a slide">Slide 48 / 64</span></div>
   <h2>Immutable objects</h2><div class="fit"><div class="fitin">
   <p class="goal">An <b>immutable</b> object cannot be changed after creation. "Changing" one creates a <b>new</b> object. Examples: <code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code>.</p>
   <div id="im" class="g2 fig-r">
@@ -4028,7 +4048,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="yt-rebind" data-min="5" data-scene="introduction-to-python-variables-11" data-name="Slide 48 · Introduction to Python variables" tabindex="0" data-t0="102.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 48 of 63. Go to a slide">Slide 48 / 63</span></div>
+<section class="plate frame s3" id="yt-rebind" data-min="5" data-scene="introduction-to-python-variables-11" data-name="Slide 49 · Introduction to Python variables" tabindex="0" data-t0="103.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 49 of 64. Go to a slide">Slide 49 / 64</span></div>
   <h2>Your turn: rebinding</h2><div class="fit"><div class="fitin">
   <p class="goal">Write the two lines this program prints. Then draw its names and objects after line 3.</p>
   <div class="g2 fig-r">
@@ -4051,7 +4071,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-mutable" data-min="2" data-scene="introduction-to-python-variables-12" data-name="Slide 49 · Introduction to Python variables" tabindex="0" data-t0="107.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 49 of 63. Go to a slide">Slide 49 / 63</span></div>
+<section class="plate frame s3" id="va-mutable" data-min="2" data-scene="introduction-to-python-variables-12" data-name="Slide 50 · Introduction to Python variables" tabindex="0" data-t0="108.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 50 of 64. Go to a slide">Slide 50 / 64</span></div>
   <h2>Mutable objects</h2><div class="fit"><div class="fitin">
   <p class="goal">A <b>mutable</b> object can be changed in place: same object, new content. Examples: <code>list</code>, <code>dict</code>, <code>set</code>.</p>
   <div id="mu" class="g2 fig-r">
@@ -4075,7 +4095,7 @@ print(left, right)</pre>
   <div class="box" style="margin-top:12px">Mutability matters when two names refer to one object: the next slide.</div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-alias" data-min="3.5" data-scene="introduction-to-python-variables-13" data-name="Slide 50 · Introduction to Python variables" tabindex="0" data-t0="109.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 50 of 63. Go to a slide">Slide 50 / 63</span></div>
+<section class="plate frame s3" id="va-alias" data-min="3.5" data-scene="introduction-to-python-variables-13" data-name="Slide 51 · Introduction to Python variables" tabindex="0" data-t0="110.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 51 of 64. Go to a slide">Slide 51 / 64</span></div>
   <h2>Variables are references</h2><div class="fit"><div class="fitin">
   <p class="goal">Assigning one variable to another makes both names refer to the <b>same object</b>. <code>a is b</code> asks whether two names refer to one object.</p>
   <div id="al" class="g2 fig-r">
@@ -4101,7 +4121,7 @@ print(left, right)</pre>
   <p class="small" style="margin:10px 0 0">To get an independent copy, use <code>b = a.copy()</code> or <code>b = list(a)</code>. The Memory reading covers shallow and deep copies.</p>
 </div></div></section>
 
-<section class="plate frame s3" id="yt-alias" data-min="7" data-scene="introduction-to-python-variables-14" data-name="Slide 51 · Introduction to Python variables" tabindex="0" data-t0="113.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 51 of 63. Go to a slide">Slide 51 / 63</span></div>
+<section class="plate frame s3" id="yt-alias" data-min="7" data-scene="introduction-to-python-variables-14" data-name="Slide 52 · Introduction to Python variables" tabindex="0" data-t0="114.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 52 of 64. Go to a slide">Slide 52 / 64</span></div>
   <h2>Your turn: predict the output</h2><div class="fit"><div class="fitin">
   <p class="goal">Three names and one <code>append</code>. Write the three lines this program prints.</p>
   <div class="g2 fig-r">
@@ -4124,7 +4144,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-none" data-min="2" data-scene="introduction-to-python-variables-15" data-name="Slide 52 · Introduction to Python variables" tabindex="0" data-t0="120.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 52 of 63. Go to a slide">Slide 52 / 63</span></div>
+<section class="plate frame s3" id="va-none" data-min="2" data-scene="introduction-to-python-variables-15" data-name="Slide 53 · Introduction to Python variables" tabindex="0" data-t0="121.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 53 of 64. Go to a slide">Slide 53 / 64</span></div>
   <h2>The None object</h2><div class="fit"><div class="fitin">
   <p class="goal"><code>None</code> represents the <b>absence of a value</b>. It is the only instance of the <code>NoneType</code> class: a <b>singleton</b>.</p>
   <div class="g2 code-n">
@@ -4144,7 +4164,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="yt-bug" data-min="7" data-scene="introduction-to-python-variables-16" data-name="Slide 53 · Introduction to Python variables" tabindex="0" data-t0="122.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 53 of 63. Go to a slide">Slide 53 / 63</span></div>
+<section class="plate frame s3" id="yt-bug" data-min="7" data-scene="introduction-to-python-variables-16" data-name="Slide 54 · Introduction to Python variables" tabindex="0" data-t0="123.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 54 of 64. Go to a slide">Slide 54 / 64</span></div>
   <h2>Your turn: find the bug</h2><div class="fit"><div class="fitin">
   <p class="goal">This program should print the smallest reading. It stops with an error. Find the wrong line.</p>
   <div class="g2 code-n" id="yb">
@@ -4179,7 +4199,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-is" data-min="2.5" data-scene="introduction-to-python-variables-17" data-name="Slide 54 · Introduction to Python variables" tabindex="0" data-t0="129.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 54 of 63. Go to a slide">Slide 54 / 63</span></div>
+<section class="plate frame s3" id="va-is" data-min="2.5" data-scene="introduction-to-python-variables-17" data-name="Slide 55 · Introduction to Python variables" tabindex="0" data-t0="130.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 55 of 64. Go to a slide">Slide 55 / 64</span></div>
   <h2>Identity and equality</h2><div class="fit"><div class="fitin">
   <p class="goal"><code>==</code> compares <b>values</b> (equality). <code>is</code> compares <b>identity</b> (the same object in memory).</p>
   <div id="ie" class="g2 fig-r">
@@ -4204,7 +4224,7 @@ print(left, right)</pre>
   <p class="small" style="margin:8px 0 0">Use <code>==</code> to compare values. Use <code>is</code> only for <code>None</code> checks, or when you need to know that two names refer to one object.</p>
 </div></div></section>
 
-<section class="plate frame s3" id="va-rules" data-min="2" data-scene="introduction-to-python-variables-18" data-name="Slide 55 · Introduction to Python variables" tabindex="0" data-t0="131.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 55 of 63. Go to a slide">Slide 55 / 63</span></div>
+<section class="plate frame s3" id="va-rules" data-min="2" data-scene="introduction-to-python-variables-18" data-name="Slide 56 · Introduction to Python variables" tabindex="0" data-t0="132.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 56 of 64. Go to a slide">Slide 56 / 64</span></div>
   <h2>Variable naming rules</h2><div class="fit"><div class="fitin">
   <p class="goal">What Python accepts as a name. A name it does not accept is a syntax error.</p>
   <div id="nr" class="g2">
@@ -4233,7 +4253,7 @@ print(left, right)</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-conv" data-min="1.5" data-scene="introduction-to-python-variables-19" data-name="Slide 56 · Introduction to Python variables" tabindex="0" data-t0="133.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 56 of 63. Go to a slide">Slide 56 / 63</span></div>
+<section class="plate frame s3" id="va-conv" data-min="1.5" data-scene="introduction-to-python-variables-19" data-name="Slide 57 · Introduction to Python variables" tabindex="0" data-t0="134.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 57 of 64. Go to a slide">Slide 57 / 64</span></div>
   <h2>Naming conventions</h2><div class="fit"><div class="fitin">
   <p class="goal">Follow PEP 8, Python's official style guide. Assignments are checked against it.</p>
   <div class="g2">
@@ -4256,14 +4276,14 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-keywords" data-min="1" data-scene="introduction-to-python-variables-20" data-name="Slide 57 · Introduction to Python variables" tabindex="0" data-t0="135.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 57 of 63. Go to a slide">Slide 57 / 63</span></div>
+<section class="plate frame s3" id="va-keywords" data-min="1" data-scene="introduction-to-python-variables-20" data-name="Slide 58 · Introduction to Python variables" tabindex="0" data-t0="136.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 58 of 64. Go to a slide">Slide 58 / 64</span></div>
   <h2>Reserved keywords</h2><div class="fit"><div class="fitin">
   <p class="goal">Python 3.12 has 35 keywords. They have a special meaning and <b>cannot</b> be used as variable names: using one raises a <code>SyntaxError</code>.</p>
   <div class="kwgrid" id="kw-grid" role="list" aria-label="The 35 keywords of Python 3.12"></div>
   <p class="small" style="margin:12px 0 0"><b>Soft keywords</b> (<code>_</code>, <code>case</code>, <code>match</code>, <code>type</code>) are keywords only in some places: <code>match</code> starts a <code>match</code> statement, but you can still name a variable <code>match</code>.</p>
 </div></div></section>
 
-<section class="plate frame s3" id="va-kwcode" data-min="1.5" data-scene="introduction-to-python-variables-21" data-name="Slide 58 · Introduction to Python variables" tabindex="0" data-t0="136.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 58 of 63. Go to a slide">Slide 58 / 63</span></div>
+<section class="plate frame s3" id="va-kwcode" data-min="1.5" data-scene="introduction-to-python-variables-21" data-name="Slide 59 · Introduction to Python variables" tabindex="0" data-t0="137.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 59 of 64. Go to a slide">Slide 59 / 64</span></div>
   <h2>Checking keywords in code</h2><div class="fit"><div class="fitin">
   <p class="goal">The module <code>keyword</code> answers from inside a program.</p>
   <pre class="code" data-lang="py" data-first="3" data-code="code/keywords_demo.py" data-lines="3-8"></pre>
@@ -4274,7 +4294,7 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s3" id="va-print" data-min="2.5" data-scene="introduction-to-python-variables-22" data-name="Slide 59 · Introduction to Python variables" tabindex="0" data-t0="137.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 59 of 63. Go to a slide">Slide 59 / 63</span></div>
+<section class="plate frame s3" id="va-print" data-min="2.5" data-scene="introduction-to-python-variables-22" data-name="Slide 60 · Introduction to Python variables" tabindex="0" data-t0="138.75"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 60 of 64. Go to a slide">Slide 60 / 64</span></div>
   <h2>The print() function</h2><div class="fit"><div class="fitin">
   <p class="goal"><code>print()</code> writes to the screen. It accepts any number of arguments.</p>
   <div class="g2">
@@ -4295,7 +4315,7 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
   </dl>
 </div></div></section>
 
-<section class="plate frame s3" id="yt-print" data-min="6" data-scene="introduction-to-python-variables-23" data-name="Slide 60 · Introduction to Python variables" tabindex="0" data-t0="140.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 60 of 63. Go to a slide">Slide 60 / 63</span></div>
+<section class="plate frame s3" id="yt-print" data-min="6" data-scene="introduction-to-python-variables-23" data-name="Slide 61 · Introduction to Python variables" tabindex="0" data-t0="141.25"><span class="bolt"></span><div class="fhead"><span>Introduction to Python variables</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 61 of 64. Go to a slide">Slide 61 / 64</span></div>
   <h2>Your turn: two printed lines</h2><div class="fit"><div class="fitin">
   <p class="goal">Write the <code>print()</code> calls. Line 1 needs one call. Line 2 needs two calls.</p>
   <div class="g2 code-n" id="ypr">
@@ -4322,7 +4342,7 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
      Beamer deck carries on its slides (user, 2026-11-23: one Resources slide at the end). Image credits go on one slide after
      Next Class, never on the slides (user, 2026-11-26). -->
 
-<section class="plate frame s4 nextc" id="nx-next" data-min="1.5" data-scene="next-class-1" data-name="Slide 61 · Next class" tabindex="0" data-t0="146.25"><span class="bolt"></span><div class="fhead"><span>Next class</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 61 of 63. Go to a slide">Slide 61 / 63</span></div>
+<section class="plate frame s4 nextc" id="nx-next" data-min="1.5" data-scene="next-class-1" data-name="Slide 62 · Next class" tabindex="0" data-t0="147.25"><span class="bolt"></span><div class="fhead"><span>Next class</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 62 of 64. Go to a slide">Slide 62 / 64</span></div>
   <div class="opener sub nx">
     <div class="nx-top">
       <svg class="nx-cal" viewBox="0 0 64 64" role="img" aria-label="Calendar" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
@@ -4346,7 +4366,7 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
   </div>
 </section>
 
-<section class="plate frame s4" id="nx-resources" data-min="0.5" data-scene="next-class-2" data-name="Slide 62 · Next class" tabindex="0" data-t0="147.75"><span class="bolt"></span><div class="fhead"><span>Next class</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 62 of 63. Go to a slide">Slide 62 / 63</span></div>
+<section class="plate frame s4" id="nx-resources" data-min="0.5" data-scene="next-class-2" data-name="Slide 63 · Next class" tabindex="0" data-t0="148.75"><span class="bolt"></span><div class="fhead"><span>Next class</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 63 of 64. Go to a slide">Slide 63 / 64</span></div>
   <h2>Resources</h2><div class="fit"><div class="fitin">
   <p class="goal">Five pages that go further than tonight's slides.</p>
   <div class="crd-grid">
@@ -4358,7 +4378,7 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
   </div>
 </div></div></section>
 
-<section class="plate frame s4" id="nx-credits" data-min="0" data-scene="next-class-3" data-name="Slide 63 · Next class" tabindex="0" data-t0="148.25"><span class="bolt"></span><div class="fhead"><span>Next class</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 63 of 63. Go to a slide">Slide 63 / 63</span></div>
+<section class="plate frame s4" id="nx-credits" data-min="0" data-scene="next-class-3" data-name="Slide 64 · Next class" tabindex="0" data-t0="149.25"><span class="bolt"></span><div class="fhead"><span>Next class</span><span class="slno" role="button" tabindex="0" title="Go to a slide (click, or G)" aria-label="Slide 64 of 64. Go to a slide">Slide 64 / 64</span></div>
   <h2>Credits</h2><div class="fit"><div class="fitin">
   <div class="crd-top"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="52" height="40" rx="6"/><circle cx="22" cy="27" r="5"/><path d="M6 46l16-14 12 10 8-6 16 12"/></svg><div class="num">The clip and the 3D models in this deck</div></div>
   <div class="crd-grid" id="crd-grid"></div>
@@ -4486,7 +4506,7 @@ STUDENTNAME = "Alice"  # ALL CAPS</pre>
    that matches the next hash gets the slide's id and its number there, which is how apply_edits.py finds it in the source. A text
    that a script writes later has no number and cannot be changed here. */
 (function () {
-  var SRC = {"toc":[2266982339],"dv-course":[3151173548,3261257268],"ci-disclaimer":[2030860370,1361366673,1556721525,699505802,1525364779,2927313287,2638127997,4116622383],"ci-instructor":[596289640,3805532490,731537486,1127555431,3519489978,3734901226,3054750601,185345359,3834292705,3137079997,805349409,827007405,124513946,3201021677],"ci-agility":[4191088922,1079974194,1421671804,4090239774,1392215664,949719952,1162609499,3208312654,639624672,1011427862,680999459,3634228737],"ci-av":[38541340,1048722367,2240490454,729479307,53108466,2406790759,699101059,2690275786],"ci-you":[3222301333,3195066987,873244444,973497277,923577301,2705945366,1725866507,906799682,3050694804,3243538823,822911587,1405966327,795579599],"ci-overview":[3838800790,2126021519,873244444,3822946231,516671472,3955077858,923577301,3876041773,758488299,467784378,906799682,3604037717,1852834709,254395046,4064409554,722245873,1000613920,822911587,3498645955,3634873312,254395046,201781138,722245873,2291815756,806133968,177457558,2110459547,4067733934,552420714,684312232],"ct-python":[2469228280,1283351585,873244444,3822946231,2643866438,4200204142,3032772290,3700492751,2820957982,3605146141,3468469470,1775736558,1105584180,484561997,2740092487,677234645,2863256190,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934,3628818465],"ct-data":[3694805111,2815930429,923577301,3876041773,3861752161,3227431082,2069089966,608099761,3242962665,2301946448,142727981,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934],"ct-ros":[3717678366,1852834709,2057462990,4064409554,2345231723,906799682,3604037717,2514038376,863213273,2294651333,283230569,3383767308,4225813138,867438027,1205718454,2193588051,4151622029,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934,506173346],"ct-nav":[2978906983,3634873312,2111993372,1456330005,247662569,822911587,3498645955,898420683,1641213098,2346256758,4101289172,3634873312,488978186,4101289172,1138109746,648792605,4118066791,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934,3119148465],"ct-models":[4231329901,3427850092,806133968,177457558,891912170,4261297818,696552965,3514988487,548260263,857207180,2790231688,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934],"ci-prereq":[781716313,3298059663,4016290844,1814115223,237371549,3457168887],"ci-structure":[979818365,2893844669,873244444,2486401706,3333001750,1916856511,923577301,2956347536,1589317181,773899154,4184405954,906799682,1125620861,310997905,2727702195,3833302677],"ci-grading":[1383886823,1033585348,2468587273,1380976041,128507732,3895218410,1167914598,2564907439,2704206863,1380976041,3236102542,3471272110,109059118,1412675251,1720030305,3290566535,1380976041,484868786,3225073787,2339366755,722245873],"ci-ai":[1702203047,3088337753,3591243722,624375436,3315450724,3428330229,299378502,3710628925,2738371859,901063546,2194078474,811502386,2676025810,722245873,3653699967,175285019,3015045049],"ci-sched1":[552420714,2134709435,400673902,1116306814,383896283,965308243,367118664,3364654855,484561997,3415134807,467784378,3240331427,451006759,3391329998,2648272152,1126204338,434229140,3492289902,351366259,368143878,1282872087,1299649706,159927501,2822182236,2957950838,4081503325],"ci-sched2":[684312232,2747549880,283230569,3374699474,266452950,2791248456,4134844410,325188726,4151622029,2690288552,4101289172,2807731885,4118066791,593975831,4067733934,442830165,1230369454,1213591835,4052475182,1316427325,1198983992,1215761611,159927501,2822182236,2957950838,2171486539],"ci-quiz":[2145972842,1263088321,2580108892,1445310788,1161655314,722245873,3520435777,2161351156,1924583915],"ci-peer":[68042515,1376526753,2410751280,1911196600,4036259056,2197012505,192249439,3440036833,3468114842,3828751451,498440003,111178509,2929625942],"ci-peerscore":[3510986795,451443326,1738372571,4258776482,722245873,1020230708,3313676777,1437528996,4272237628,4238682390,4277533923,637694986,581413454,3285672775,694950241,1644290004,752715143,3955990900,255748530,1073976489],"ci-project":[3016509353,910013539,873244444,2424405304,1572593636,923577301,3971247064,1001857254,906799682,3498645955,3634873312,546850807,822911587,3676742965,248329191,1456330005,31125868,3221950568,722245873,1583136840,1438549387,722245873],"ci-project2":[3357897611,1289795735,1226395966,3983040838,2900314567,869889703,722245873,3760540342,452575053,3856387091,3357261049,4206211843,4063994404,98356039,979932681,1005760368,3634873312,4133912800,769913189],"ci-preread":[3833617556,3084411044,2636385772,2102772529,1430314406,2961793268,2367659789,3544732891,1324275918],"ev-run":[848598005,2031222469,977219198,2576249845,4269416486,847707695,3189216751,2371348074,3189216751,2371348074,3723821254,2074200812,1308114935,436706789,2087697757],"dv-pipe":[4224439891,574006009,607837319],"px-stages":[839203056,2232602590,873244444,4137983821,923577301,328203073,906799682,3042572762,822911587,3813203834,806133968,3977980836,856466825,2449305309,3289118412,251021821,3339451269,1835113284,1000297420,379144636,1457164254,137595643,4040472727,2253404908,2095650219,302577157,2222646897,760254787,913895382,605483974,371594335,3249806474],"px-phases":[779963140,1922457702,981542678,3064240965,716808009,1076791331,3739002042,1842535143,1166642898,2129492309,3608374288,688690635,355238489,3150022489,979932681,1927144624,4116459851,2621622631,4116459851,1698410242,3013883440,1642511898,2602172147],"yt-phase":[881857456,776796242,1697318111,665738863,152924912,203257769,186480150,896558451,2371348074,2971397220,2371348074,2938789717,2371348074,1907917685,1182199540,1697318111,2352654380,3108290207,3267456507,1697318111,387828643,3555383970,688690635,3608374288,3390215905,1080682772,2075809283],"px-languages":[1078632891,3846269291,2098677745,1642243064,3977980836,547910631,1009062057,3698149804,2600992600,3834129617,3952321500,1642243064,3977980836,3572832462,2332968525,1009062057,2520511018,2452221445,3413799457,1622962942],"px-cpython":[2222224244,2222224244,2764101239,2262593324,529236002,1091559889,1093438392,3240016313,2373663376,1944190261,2133454426,2062211707,611905496,2716344565],"px-tokens":[2573104499,3621414134,1614417042,4052365671,3608670031,2120169494,1387956774,688690635,2128915754,688690635,4080797600,2865553354,3864133969,2787053445,774802717,2802273801,1042818638,2059313203,722245873,3312257438,2371348074],"yt-tokens":[2898620351,2602331701,2922271787,4292539426,2371348074,1907917685,3978971202,3108290207,4253937950,1387956774,4064428213,2128915754,2610119835,4080797600,2594318106,2495514987,254395046,3942323072,3630718410,230313139,2678109801],"px-ast":[1629689881,52651495,1659508004,522850154,3304874173,3085559276,266367750,4245442695,3364312009,48081733,806133968,2646845972,48081733,906799682,3304874173,4005499834,3085559276,2893579598,4245442695,722245873,266367750,3295086339,4245442695,722245873,1839410638,519341823,3364312009,863221899,806133968,2646845972,906799682,722245873,48081733,1209133355,2646845972,3644387968,48081733,1329091270],"px-bytecode":[3924990416,4188166984,2347908769,2847308091,3932336935,3847264352,2033268999,1612880318,1057798253,808747253,3209591069,3312257438,2371348074],"px-folding":[2420100316,874700653,4052365671,432067055,979932681,1088435985,3108290207,4192181321,3472360242,3542263008,700582118,258582332,722245873],"yt-bytecode":[651487783,3869134147,1907917685,1180087078,3108290207,2282597599,4261716237,1723256298,1956056640,1240541750,2575245492,3927663722,722245873,1988196557,2371348074],"dv-vars":[252312262,4089075477,1399627637,4052365671,2756670600,4083638769,2963856211,1236501984,722245873],"va-name":[384250974,3289118412,423121669,650873518,2219705504,755801111,940354920,1544424982,2756227327,1118704427,1611208469,1353368200,2831134053,3708756504,1432597371],"va-assign":[676498866,940354920,1550856758,2018410193,2371348074,1821350935,2369371622,3317454992,3259748752,3099987130,1160153895,722245873,176997178,4245442695,254395046,4228665076,3376579670,2515107422,1942342908,1821645125,2787700560,4199783342,4013501927,3826002220,3344936591,3876335077,2804775987,1485672,3239804407,4117937925,3843674990],"yt-swap":[3671267322,771237129,1266288454,3583062763,3443166787,3688880857,2371348074,1907917685,1547996927,3108290207,1037206254,2990755271],"va-object":[601326674,3462572656,77459378,2194488816,1123442174,4245442695,2765841930,2369371622,722245873,923577301,3915525996,3099987130,722245873,2619088838,873244444,2432619667,923577301,1137648533,4245442695,3843301963],"va-type":[4152539388,1948863945,171303906,2675107629,979932681,2277328848,372738696,3018737589,3013883440,1642511898,1910460810,372738696,943656373,3670930089,722245873,2018410193,2371348074],"va-id":[420342956,2382972310,2839884955,586437109,373733908,491902368,2018410193,2371348074,2018410193,2371348074,187255748,664224611,1765031016,2743008753,254395046,3746033291,688460465,468396612,2832853578],"va-dynamic":[3500867501,2599710238,1083267216,2969621874,1737351992,4031431255,2018410193,2371348074,2666576963,2700132201,4245442695,2071649648,3259748752,1942342908,4245442695,2071649648,2797886853,252117490,3746033291,326313725,1366876524,117165919,423474367],"va-types":[3482790770,2223584641,1954138852,2662313183,1760283465,2947802513,3512062061,1871132598,267393898,1760283465,2153040648,2515107422,2279835011,688690635,449647517,688690635,890022063,740874428,1642511898,2153040648,2797886853,677429313,688690635,2698296953,2489215356,1642511898,2153040648,3365180733,3453902341,688690635,2541049336,1237008592,2515107422,1642511898,1041509726,3259748752,3746033291,688690635,2457619319,1824542272,1642511898,4147353540,2804187843,810547195,1739572549,1642511898,1691271560,217798785,3507393745,4106673842,3013883440,1691271560,2456953649,1090672296,1360317257,1642511898,2896610597,1278716217,3566380255,1892340677,3013883440,682729123,3324446467,58544657,475824324,3013883440,562341195],"va-immutable":[2320491299,1087717638,2049070911,558258932,681154065,668576851,2515107422,688690635,2797886853,688690635,3259748752,688690635,2456953649,722245873,2018410193,2371348074,2767242677,2800797915,4245442695,3317454992,2515107422,3752551435,217301053,3145918832,4245442695,3008934041],"yt-rebind":[3681585699,4286184297,1980277850,2371348074,1907917685,741881631,3108290207,3814946704,2594318106,2541049336,3255670894,2515107422,2910422931,853203252,1411014132],"va-mutable":[1379827081,3289118412,990065577,355231546,217798785,688690635,1278716217,688690635,3324446467,722245873,2018410193,2371348074,2852263605,2751597891,3142193612,2071649648,217798785,1942342908,110723809,567587187,3656128924],"va-alias":[2274792186,806862528,4038876734,722245873,3307046418,197535860,2018410193,2371348074,2521062554,709711489,692933870,525010585,3826002220,2071649648,217798785,1942342908,2352893376,3876335077,2206391833,3826002220,722245873,1949353390,3876335077,1459226691,3826002220,722245873,694423933,2657586999,1563699588,2725459488,1791099201],"yt-alias":[1971674216,3848007230,110723809,32108828,4089731430,2371348074,1907917685,3629714612,3108290207,850372319,254395046,840613662,1366154297,3848464964,4206620204],"va-none":[2825934665,810547195,612022723,3935842835,3137587162,2804187843,3048583076,622135554,722245873,2018410193,2371348074,979932681,4213039946,977163566,2246981567,1227198190,4245442695,2196478292,2236131633,810547195,4246987123,2246981567,2718029348,810547195,2600104674,1312329493,1865836986,1339745406,722245873],"yt-bug":[3482226373,763615137,815359760,1546335897,351912539,2371348074,661988003,2371348074,1907917685,627652297,171406884,78913227,3108290207,211685249,4071479190,3336181867,810547195,378691691,171406884,1312329493,810547195,3075058808,811015810,722245873],"va-is":[2888351474,2431966415,269324869,877087803,3471697824,1312329493,269324869,2839884955,2276990430,2018410193,2371348074,3284879740,3307046418,3323824037,3453902341,3545275723,2541049336,1361642341,3453902341,899461656,3622199782,722245873,3122420884,2431966415,1105637784,1312329493,589325184,810547195,1485115149],"va-rules":[3679509368,1797529133,2881888035,2935834556,3950465139,767370131,266367750,254395046,2369371622,1423320747,2142055753,3645289596,71049485,3100441105,598353226,3255890751,2755381495,2872970239,3529904145,271643968,3529904145,722312991,3529904145,1486781557,1173818176,2766036987,3529904145,3044061221,83888080,348217208,83888080,689725929,83888080,4250675639],"va-conv":[3286096861,1013597508,1173818176,2823458221,2324761460,3201041397,249243345,1331884108,3428718901,3210591361,946878301,1694460993,3574626366,2904453635],"va-keywords":[1683494475,4240770189,564319658,851169457,1080682772,722245873,1446800387,755801111,3658226030,688690635,2602907825,688690635,2116038550,688690635,1361572173,1852751999,2116038550,4088748535,2116038550,3280656334,2116038550,722245873],"va-kwcode":[67361191,4142733692,453108228,2058082187,2542930986,2371348074],"va-print":[1092375296,1394079595,940478041,2018410193,2371348074,3391556943,1861967872,3391556943,4205423643,1787721130,2035581109,3320630461,1394079595,3243297180],"yt-print":[3695500046,3443219271,1394079595,302764238,2617331466,3049043166,1907917685,2096081100,1394079595,4227529413,3108290207,1109641862,3391556943,665291059,1787721130,523188186],"nx-next":[1743497904,4128584528,383896283,264184880,1494801687,2333797153,951424309,3376277399,3189216751,1522058410,1037500902,58675071,722245873],"nx-resources":[2506401938,3472564334,3261257268,445007636,1990151025,3261257268,1045626412,2063819031,3096526898,3439109578,784813851,940356593,1942107636,2699427807,3096526898,3306860235,1333600756],"nx-credits":[261807733,2354781775]}, KEY = "enpm605-l1-edits-1";
+  var SRC = {"toc":[2266982339],"dv-course":[3151173548,3261257268],"ci-disclaimer":[2030860370,1361366673,1556721525,699505802,1525364779,2927313287,2638127997,4116622383],"ci-instructor":[596289640,3805532490,731537486,1127555431,3519489978,3734901226,3054750601,185345359,3834292705,3137079997,805349409,827007405,124513946,3201021677],"ci-agility":[4191088922,1079974194,1421671804,4090239774,1392215664,949719952,1162609499,3208312654,639624672,1011427862,680999459,3634228737],"ci-av":[38541340,1048722367,2240490454,729479307,53108466,2406790759,699101059,2690275786],"ci-you":[3222301333,3195066987,873244444,973497277,923577301,2705945366,1725866507,906799682,3050694804,3243538823,822911587,1405966327,795579599],"ci-overview":[3838800790,2126021519,873244444,3822946231,516671472,3955077858,923577301,3876041773,758488299,467784378,906799682,3604037717,1852834709,254395046,4064409554,722245873,1000613920,822911587,3498645955,3634873312,254395046,201781138,722245873,2291815756,806133968,177457558,2110459547,4067733934,552420714,684312232],"ct-python":[2469228280,1283351585,873244444,3822946231,2643866438,4200204142,3032772290,3700492751,2820957982,3605146141,3468469470,1775736558,1105584180,484561997,2740092487,677234645,2863256190,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934,3628818465],"ct-data":[3694805111,2815930429,923577301,3876041773,3861752161,3227431082,2069089966,608099761,3242962665,2301946448,142727981,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934],"ct-ros":[3717678366,1852834709,2057462990,4064409554,2345231723,906799682,3604037717,2514038376,863213273,2294651333,283230569,3383767308,4225813138,867438027,1205718454,2193588051,4151622029,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934,506173346],"ct-nav":[2978906983,3634873312,2111993372,1456330005,247662569,822911587,3498645955,898420683,1641213098,2346256758,4101289172,3634873312,488978186,4101289172,1138109746,648792605,4118066791,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934,3119148465],"ct-models":[4231329901,3427850092,806133968,177457558,891912170,4261297818,696552965,3514988487,548260263,857207180,2790231688,935822730,400673902,383896283,367118664,484561997,467784378,451006759,434229140,283230569,266452950,4134844410,4151622029,4101289172,4118066791,4067733934],"ci-prereq":[781716313,3298059663,4016290844,1814115223,237371549,3457168887],"ci-structure":[979818365,2893844669,873244444,2486401706,3333001750,1916856511,923577301,2956347536,1589317181,773899154,4184405954,906799682,1125620861,310997905,2727702195,3833302677],"ci-grading":[1383886823,1033585348,2468587273,1380976041,128507732,3895218410,1167914598,2564907439,2704206863,1380976041,3236102542,3471272110,109059118,1412675251,1720030305,3290566535,1380976041,484868786,3225073787,2339366755,722245873],"ci-ai":[1702203047,3088337753,3591243722,624375436,3315450724,3428330229,299378502,3710628925,2738371859,901063546,2194078474,811502386,2676025810,722245873,3653699967,175285019,3015045049],"ci-sched1":[552420714,2134709435,400673902,1116306814,383896283,965308243,367118664,3364654855,484561997,3415134807,467784378,3240331427,451006759,3391329998,2648272152,1126204338,434229140,3492289902,351366259,368143878,1282872087,1299649706,159927501,2822182236],"ci-sched2":[684312232,2747549880,283230569,3374699474,266452950,2791248456,4134844410,325188726,4151622029,2690288552,4101289172,2807731885,4118066791,593975831,4067733934,442830165,1230369454,1213591835,4052475182,1316427325,1198983992,1215761611,159927501,2822182236],"ci-quiz":[2145972842,1263088321,2359124208,1445310788,1161655314,722245873,3520435777,2161351156,1924583915],"ci-pledge":[714291878,2866892533,432108120,3549011173,1600442559,2739079644,2745097016,2880299367,3334411990,3484689853],"ci-peer":[68042515,1376526753,2410751280,1911196600,4036259056,2197012505,192249439,3440036833,3468114842,3828751451,498440003,111178509,2929625942],"ci-peerscore":[3510986795,451443326,1738372571,4258776482,722245873,1020230708,3313676777,1437528996,4272237628,4238682390,4277533923,637694986,581413454,3285672775,694950241,1644290004,752715143,3955990900,255748530,1073976489],"ci-project":[3016509353,910013539,873244444,2424405304,1572593636,923577301,3971247064,1001857254,906799682,3498645955,3634873312,546850807,822911587,3676742965,248329191,1456330005,31125868,3221950568,722245873,1583136840,1438549387,722245873],"ci-project2":[3357897611,1289795735,1226395966,3983040838,2900314567,869889703,722245873,3760540342,452575053,3856387091,3357261049,4206211843,4063994404,98356039,979932681,1005760368,3634873312,4133912800,769913189],"ci-preread":[3833617556,3084411044,2636385772,2102772529,1430314406,2961793268,2367659789,3544732891,1324275918],"ev-run":[848598005,2031222469,977219198,2576249845,4269416486,847707695,3189216751,2371348074,3189216751,2371348074,3723821254,2074200812,1308114935,436706789,2087697757],"dv-pipe":[4224439891,574006009,607837319],"px-stages":[839203056,2232602590,873244444,4137983821,923577301,328203073,906799682,3042572762,822911587,3813203834,806133968,3977980836,856466825,2449305309,3289118412,251021821,3339451269,1835113284,1000297420,379144636,1457164254,137595643,4040472727,2253404908,2095650219,302577157,2222646897,760254787,913895382,605483974,371594335,3249806474],"px-phases":[779963140,1922457702,981542678,3064240965,716808009,1076791331,3739002042,1842535143,1166642898,2129492309,3608374288,688690635,355238489,3150022489,979932681,1927144624,4116459851,2621622631,4116459851,1698410242,3013883440,1642511898,2602172147],"yt-phase":[881857456,776796242,1697318111,665738863,152924912,203257769,186480150,896558451,2371348074,2971397220,2371348074,2938789717,2371348074,1907917685,1182199540,1697318111,2352654380,3108290207,3267456507,1697318111,387828643,3555383970,688690635,3608374288,3390215905,1080682772,2075809283],"px-languages":[1078632891,3846269291,2098677745,1642243064,3977980836,547910631,1009062057,3698149804,2600992600,3834129617,3952321500,1642243064,3977980836,3572832462,2332968525,1009062057,2520511018,2452221445,3413799457,1622962942],"px-cpython":[2222224244,2222224244,2764101239,2262593324,529236002,1091559889,1093438392,3240016313,2373663376,1944190261,2133454426,2062211707,611905496,2716344565],"px-tokens":[2573104499,3621414134,1614417042,4052365671,3608670031,2120169494,1387956774,688690635,2128915754,688690635,4080797600,2865553354,3864133969,2787053445,774802717,2802273801,1042818638,2059313203,722245873,3312257438,2371348074],"yt-tokens":[2898620351,2602331701,2922271787,4292539426,2371348074,1907917685,3978971202,3108290207,4253937950,1387956774,4064428213,2128915754,2610119835,4080797600,2594318106,2495514987,254395046,3942323072,3630718410,230313139,2678109801],"px-ast":[1629689881,52651495,1659508004,522850154,3304874173,3085559276,266367750,4245442695,3364312009,48081733,806133968,2646845972,48081733,906799682,3304874173,4005499834,3085559276,2893579598,4245442695,722245873,266367750,3295086339,4245442695,722245873,1839410638,519341823,3364312009,863221899,806133968,2646845972,906799682,722245873,48081733,1209133355,2646845972,3644387968,48081733,1329091270],"px-bytecode":[3924990416,4188166984,2347908769,2847308091,3932336935,3847264352,2033268999,1612880318,1057798253,808747253,3209591069,3312257438,2371348074],"px-folding":[2420100316,874700653,4052365671,432067055,979932681,1088435985,3108290207,4192181321,3472360242,3542263008,700582118,258582332,722245873],"yt-bytecode":[651487783,3869134147,1907917685,1180087078,3108290207,2282597599,4261716237,1723256298,1956056640,1240541750,2575245492,3927663722,722245873,1988196557,2371348074],"dv-vars":[252312262,4089075477,1399627637,4052365671,2756670600,4083638769,2963856211,1236501984,722245873],"va-name":[384250974,3289118412,423121669,650873518,2219705504,755801111,940354920,1544424982,2756227327,1118704427,1611208469,1353368200,2831134053,3708756504,1432597371],"va-assign":[676498866,940354920,1550856758,2018410193,2371348074,1821350935,2369371622,3317454992,3259748752,3099987130,1160153895,722245873,176997178,4245442695,254395046,4228665076,3376579670,2515107422,1942342908,1821645125,2787700560,4199783342,4013501927,3826002220,3344936591,3876335077,2804775987,1485672,3239804407,4117937925,3843674990],"yt-swap":[3671267322,771237129,1266288454,3583062763,3443166787,3688880857,2371348074,1907917685,1547996927,3108290207,1037206254,2990755271],"va-object":[601326674,3462572656,77459378,2194488816,1123442174,4245442695,2765841930,2369371622,722245873,923577301,3915525996,3099987130,722245873,2619088838,873244444,2432619667,923577301,1137648533,4245442695,3843301963],"va-type":[4152539388,1948863945,171303906,2675107629,979932681,2277328848,372738696,3018737589,3013883440,1642511898,1910460810,372738696,943656373,3670930089,722245873,2018410193,2371348074],"va-id":[420342956,2382972310,2839884955,586437109,373733908,491902368,2018410193,2371348074,2018410193,2371348074,187255748,664224611,1765031016,2743008753,254395046,3746033291,688460465,468396612,2832853578],"va-dynamic":[3500867501,2599710238,1083267216,2969621874,1737351992,4031431255,2018410193,2371348074,2666576963,2700132201,4245442695,2071649648,3259748752,1942342908,4245442695,2071649648,2797886853,252117490,3746033291,326313725,1366876524,117165919,423474367],"va-types":[3482790770,2223584641,1954138852,2662313183,1760283465,2947802513,3512062061,1871132598,267393898,1760283465,2153040648,2515107422,2279835011,688690635,449647517,688690635,890022063,740874428,1642511898,2153040648,2797886853,677429313,688690635,2698296953,2489215356,1642511898,2153040648,3365180733,3453902341,688690635,2541049336,1237008592,2515107422,1642511898,1041509726,3259748752,3746033291,688690635,2457619319,1824542272,1642511898,4147353540,2804187843,810547195,1739572549,1642511898,1691271560,217798785,3507393745,4106673842,3013883440,1691271560,2456953649,1090672296,1360317257,1642511898,2896610597,1278716217,3566380255,1892340677,3013883440,682729123,3324446467,58544657,475824324,3013883440,562341195],"va-immutable":[2320491299,1087717638,2049070911,558258932,681154065,668576851,2515107422,688690635,2797886853,688690635,3259748752,688690635,2456953649,722245873,2018410193,2371348074,2767242677,2800797915,4245442695,3317454992,2515107422,3752551435,217301053,3145918832,4245442695,3008934041],"yt-rebind":[3681585699,4286184297,1980277850,2371348074,1907917685,741881631,3108290207,3814946704,2594318106,2541049336,3255670894,2515107422,2910422931,853203252,1411014132],"va-mutable":[1379827081,3289118412,990065577,355231546,217798785,688690635,1278716217,688690635,3324446467,722245873,2018410193,2371348074,2852263605,2751597891,3142193612,2071649648,217798785,1942342908,110723809,567587187,3656128924],"va-alias":[2274792186,806862528,4038876734,722245873,3307046418,197535860,2018410193,2371348074,2521062554,709711489,692933870,525010585,3826002220,2071649648,217798785,1942342908,2352893376,3876335077,2206391833,3826002220,722245873,1949353390,3876335077,1459226691,3826002220,722245873,694423933,2657586999,1563699588,2725459488,1791099201],"yt-alias":[1971674216,3848007230,110723809,32108828,4089731430,2371348074,1907917685,3629714612,3108290207,850372319,254395046,840613662,1366154297,3848464964,4206620204],"va-none":[2825934665,810547195,612022723,3935842835,3137587162,2804187843,3048583076,622135554,722245873,2018410193,2371348074,979932681,4213039946,977163566,2246981567,1227198190,4245442695,2196478292,2236131633,810547195,4246987123,2246981567,2718029348,810547195,2600104674,1312329493,1865836986,1339745406,722245873],"yt-bug":[3482226373,763615137,815359760,1546335897,351912539,2371348074,661988003,2371348074,1907917685,627652297,171406884,78913227,3108290207,211685249,4071479190,3336181867,810547195,378691691,171406884,1312329493,810547195,3075058808,811015810,722245873],"va-is":[2888351474,2431966415,269324869,877087803,3471697824,1312329493,269324869,2839884955,2276990430,2018410193,2371348074,3284879740,3307046418,3323824037,3453902341,3545275723,2541049336,1361642341,3453902341,899461656,3622199782,722245873,3122420884,2431966415,1105637784,1312329493,589325184,810547195,1485115149],"va-rules":[3679509368,1797529133,2881888035,2935834556,3950465139,767370131,266367750,254395046,2369371622,1423320747,2142055753,3645289596,71049485,3100441105,598353226,3255890751,2755381495,2872970239,3529904145,271643968,3529904145,722312991,3529904145,1486781557,1173818176,2766036987,3529904145,3044061221,83888080,348217208,83888080,689725929,83888080,4250675639],"va-conv":[3286096861,1013597508,1173818176,2823458221,2324761460,3201041397,249243345,1331884108,3428718901,3210591361,946878301,1694460993,3574626366,2904453635],"va-keywords":[1683494475,4240770189,564319658,851169457,1080682772,722245873,1446800387,755801111,3658226030,688690635,2602907825,688690635,2116038550,688690635,1361572173,1852751999,2116038550,4088748535,2116038550,3280656334,2116038550,722245873],"va-kwcode":[67361191,4142733692,453108228,2058082187,2542930986,2371348074],"va-print":[1092375296,1394079595,940478041,2018410193,2371348074,3391556943,1861967872,3391556943,4205423643,1787721130,2035581109,3320630461,1394079595,3243297180],"yt-print":[3695500046,3443219271,1394079595,302764238,2617331466,3049043166,1907917685,2096081100,1394079595,4227529413,3108290207,1109641862,3391556943,665291059,1787721130,523188186],"nx-next":[1743497904,4128584528,383896283,264184880,1494801687,2333797153,951424309,3376277399,3189216751,1522058410,1037500902,58675071,722245873],"nx-resources":[2506401938,3472564334,3261257268,445007636,1990151025,3261257268,1045626412,2063819031,3096526898,3439109578,784813851,940356593,1942107636,2699427807,3096526898,3306860235,1333600756],"nx-credits":[261807733,2354781775]}, KEY = "enpm605-l1-edits-1";
   var WS = /[ \t\n\r\f]+/g;
   function norm(s) { return s.replace(WS, " ").replace(/^ | $/g, ""); }
   function fnv(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { var c = s.codePointAt(i); if (c > 0xFFFF) i++; h = Math.imul(h ^ c, 16777619) >>> 0; } return h; }
@@ -7519,20 +7539,26 @@ window.addEventListener("hashchange", function(){ var h = location.hash.slice(1)
 </div>
 
 <div data-for="ci-sched1">
-<p>This is the first half of the semester. Each card is a week, with its lecture and its date. The bars under the cards are the two individual assignments, from the day I post one to the day it is due. Two individual assignments and two quizzes fall in this half. The dots are the quizzes.</p>
+<p>This is the first half of the semester. Each card is a week, with its lecture and its date. The bars under the cards are the two individual assignments, from the day I post one to the day it is due. Two individual assignments and two quizzes fall in this half. The dots are the quizzes. The small marks in a card have a color: blue for work in progress, green for work that is due, amber for a quiz.</p>
 <p><span class="cue">Click the card "L3", then the bar "Assignment 1"</span> Each card says what the lecture covers and what is due that week. Click an assignment or a quiz to read its dates. Assignment 1 is posted in Week 3, so you have two weeks for it.</p>
 <p>Week 7 is spring break. There is no class.</p>
 </div>
 
 <div data-for="ci-sched2">
-<p>The second half is ROS 2, on a simulated mobile robot. The two team projects, the final project and three quizzes fall in it. The work changes too: the bars are now team projects, and the last one is the final project, due on the day of the last lecture. Click a project or a quiz to read its dates.</p>
+<p>The second half is ROS 2, on a simulated mobile robot. The two team projects, the final project and three quizzes fall in it. The work changes too: the bars are now team projects, and the last one is the final project, due on the day of the last lecture. Click a project or a quiz to read its dates. A bar is a project, from posted to due, and a dot is a quiz. The colors in a card are the same as in the first half: blue, in progress; green, due; amber, a quiz.</p>
 <p><span class="cue">Click the bar "Final Project"</span> It is posted two weeks before it is due. By then your team has done two projects together.</p>
 </div>
 
 <div data-for="ci-quiz">
-<p>A quiz takes the first twenty minutes of class, so on a quiz day, be on time. It is closed notes, and you cannot run code. I am checking what you understood, not what you can look up.</p>
+<p>A quiz takes the first twenty minutes of class, so on a quiz day, be on time. It is closed notes, and you cannot run code. Each quiz opens with an honor pledge, which is the next slide. I am checking what you understood, not what you can look up.</p>
 <p>If you miss one, you take it another day with a 10% penalty, unless you are excused: a doctor's note, a supervisor's note, and so on. No proctor is needed. If you are in the online section, tell me by email when you plan to take each quiz.</p>
 <p>The five quiz days are February 23, March 9, March 30, April 20 and May 4. They are the dots on the two calendars.</p>
+</div>
+
+<div data-for="ci-pledge">
+<p>The first question of each quiz is an honor pledge. It says: "I pledge on my honor that I have not given or received any unauthorized assistance on this examination".</p>
+<p>For a quiz, unauthorized means three things: notes, slides, books or websites; an AI tool; help from another person. You also pledge this: "I will not share or discuss the questions or the answers with any other student".</p>
+<p>You answer True to accept the pledge. Answering False, or breaking the pledge, gives a grade of zero on that quiz.</p>
 </div>
 
 <div data-for="ci-peer">

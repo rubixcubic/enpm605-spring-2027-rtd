@@ -85,6 +85,14 @@ Course Policies
           you are excused (doctor's note, supervisor's note, and so on).
         - Online/remote students: email me the day and time you plan to
           take each quiz.
+        - Each quiz opens with an honor pledge: "I pledge on my honor
+          that I have not given or received any unauthorized assistance
+          on this examination". For a quiz, unauthorized means notes,
+          slides, books or websites; an AI tool; help from another
+          person. You also pledge not to share or discuss the questions
+          or the answers with any other student.
+        - You answer True to accept the pledge. Answering False, or
+          breaking the pledge, gives a grade of zero on that quiz.
 
     .. grid-item-card:: Peer Review
         :class-card: sd-border-info
