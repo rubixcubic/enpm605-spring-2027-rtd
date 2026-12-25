@@ -50,7 +50,8 @@ All notable changes to the ENPM605 Spring 2027 course documentation are recorded
      Lecture 3's quiz have ROSbot names (``rosbot_01``,
      ``"Husarion ROSbot"``). In Lecture 3's Exercise 1, the count of the
      letter ``o`` is now 2.
-
+   - Lecture 1's deck opens in the Navy theme. The T key still goes through
+     the other themes.
 
 .. dropdown:: v1.3.0: Lecture 1 as an Animated Deck (2026-12-23)
    :icon: tag
