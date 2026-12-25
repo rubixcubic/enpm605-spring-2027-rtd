@@ -42,6 +42,10 @@ All notable changes to the ENPM605 Spring 2027 course documentation are recorded
    - A lecture's page is its deck: ``lectures/lectureN/lN_lecture.html``
      opens the deck of Lecture N. For a lecture whose deck is not posted
      yet, the page says so and links the schedule.
+   - The left bar of the Lectures pages has one row for each lecture, with
+     its deck, its exercises and its self-check quiz. A grey word there is
+     not posted yet. The quiz pages of Lectures 1 to 11 are back on the
+     site: a self-check quiz is practice, and it is not graded.
 
 
 .. dropdown:: v1.3.0: Lecture 1 as an Animated Deck (2026-12-23)

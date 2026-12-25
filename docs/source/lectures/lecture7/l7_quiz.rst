@@ -1,8 +1,8 @@
 ====================================================
-Quiz
+L7: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 7 <l7_lecture>`.
+This self-check quiz covers Lecture 7. It is practice: it is not graded.
 
 .. note::
 

@@ -1,9 +1,9 @@
 ====================================================
-Quiz
+L5: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 5 <l5_lecture>`. Every code
-snippet starts with ``import numpy as np``.
+This self-check quiz covers Lecture 5. It is practice: it is not graded.
+Every code snippet starts with ``import numpy as np``.
 
 .. note::
 

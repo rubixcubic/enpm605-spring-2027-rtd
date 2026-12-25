@@ -1,8 +1,8 @@
 ====================================================
-Quiz
+L3: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 3 <l3_lecture>`.
+This self-check quiz covers Lecture 3. It is practice: it is not graded.
 
 .. note::
 

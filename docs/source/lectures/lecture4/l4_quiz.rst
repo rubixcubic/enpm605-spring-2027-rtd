@@ -1,8 +1,8 @@
 ====================================================
-Quiz
+L4: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 4 <l4_lecture>`.
+This self-check quiz covers Lecture 4. It is practice: it is not graded.
 
 .. note::
 

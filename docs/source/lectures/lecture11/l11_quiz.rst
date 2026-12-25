@@ -1,8 +1,8 @@
 ====================================================
-Quiz
+L11: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 11 <l11_lecture>`.
+This self-check quiz covers Lecture 11. It is practice: it is not graded.
 
 .. note::
 

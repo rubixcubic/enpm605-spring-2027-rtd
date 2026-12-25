@@ -1,8 +1,8 @@
 ====================================================
-Quiz
+L9: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 9 <l9_lecture>`.
+This self-check quiz covers Lecture 9. It is practice: it is not graded.
 
 .. note::
 

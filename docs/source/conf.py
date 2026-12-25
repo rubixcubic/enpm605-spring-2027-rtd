@@ -45,15 +45,16 @@ templates_path = ["_templates"]
 # Since 2026-12-21 no lecture is published as documentation pages, as in
 # ENPM663: each lecture is offered as an animated slide deck, linked from
 # lectures/index.rst when it is posted (the decks go in _static/decks).
-# The lecture, quiz, references and index pages of every lecture are
-# hidden, and stay on disk. One exception: each lecture keeps its
-# exercises page (lN_exercises.rst).
+# The lecture, references and index pages of every lecture are hidden,
+# and stay on disk. Each lecture keeps its exercises page
+# (lN_exercises.rst) and, since 2026-12-24, its self-check quiz
+# (lN_quiz.rst).
 # The glossary shows only the lectures whose deck is posted: glossary.rst
 # is written from glossary_all.rst (the full glossary, hidden here) by
 # claude-spring2027/ENPM605/rtd/glossary_publish.py.
 # ---------------------------------------------------------------------------
 HIDDEN_LECTURES = list(range(1, 15))
-HIDDEN_LECTURE_PAGES = ("index", "lecture", "quiz", "references")
+HIDDEN_LECTURE_PAGES = ("index", "lecture", "references")
 
 exclude_patterns = [
     f"lectures/lecture{n}/l{n}_{page}.rst"
@@ -120,6 +121,30 @@ html_context = {
     "doc_path": "docs/source",
     "default_mode": "dark",
 }
+
+# ---------------------------------------------------------------------------
+# Left bar of the Lectures pages: one row per lecture, with its deck, its
+# exercises and its quiz (_templates/lecture-links.html). A row links what
+# exists on disk: a deck in _static/decks, an exercises page, a quiz page.
+# Posting a deck or writing a page needs no change here.
+# ---------------------------------------------------------------------------
+def _lecture_links():
+    from pathlib import Path
+
+    src = Path(__file__).parent
+    rows = []
+    for n in range(1, 15):
+        deck = f"_static/decks/L{n}_interactive.html"
+        row = {"n": n, "deck": deck if (src / deck).is_file() else ""}
+        for page in ("exercises", "quiz"):
+            doc = f"lectures/lecture{n}/l{n}_{page}"
+            row[page] = doc if (src / f"{doc}.rst").is_file() else ""
+        rows.append(row)
+    return rows
+
+
+html_context["lecture_links"] = _lecture_links()
+html_sidebars = {"lectures/**": ["lecture-links"]}
 
 numfig = True
 numfig_format = {

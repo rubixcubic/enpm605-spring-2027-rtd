@@ -1,8 +1,8 @@
 ====================================================
-Quiz
+L2: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 2 <l2_lecture>`.
+This self-check quiz covers Lecture 2. It is practice: it is not graded.
 
 .. note::
 

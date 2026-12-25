@@ -1,8 +1,8 @@
 ====================================================
-Quiz
+L6: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 6 <l6_lecture>`.
+This self-check quiz covers Lecture 6. It is practice: it is not graded.
 
 .. note::
 

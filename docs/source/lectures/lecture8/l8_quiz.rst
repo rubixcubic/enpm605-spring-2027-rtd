@@ -1,8 +1,8 @@
 ====================================================
-Quiz
+L8: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 8 <l8_lecture>`.
+This self-check quiz covers Lecture 8. It is practice: it is not graded.
 
 .. note::
 

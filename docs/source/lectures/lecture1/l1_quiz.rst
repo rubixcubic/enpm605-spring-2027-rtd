@@ -1,8 +1,10 @@
 ====================================================
-Quiz
+L1: Self-Check Quiz
 ====================================================
 
-This self-check quiz covers :doc:`Lecture 1 <l1_lecture>`.
+This self-check quiz covers Lecture 1 and the
+:doc:`Python Tools pre-read </preread/python-tools>`. It is practice: it is
+not graded.
 
 .. note::
 

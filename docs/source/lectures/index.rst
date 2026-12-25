@@ -12,8 +12,9 @@ Harmonic.
 
 Each lecture is an **animated slide deck** that opens in your web browser.
 A deck is posted here when its lecture is given, and it is the lecture's
-material: this site has no separate lecture notes. The Exercises column
-of the schedule links a lecture's exercises, with solutions.
+material: this site has no separate lecture notes. The left bar has one
+row for each lecture, with its deck, its exercises (with solutions) and
+its self-check quiz. A grey word there is not posted yet.
 
 Before Lecture 1, read the :doc:`Pre-Read pages </preread/index>`: they
 install and explain the tools of the course. Lecture 1 does not.
@@ -99,16 +100,27 @@ Lectures meet on **Tuesdays**. There is no class on **March 16**
 .. toctree::
    :hidden:
    :maxdepth: 1
-   :caption: Exercises
+   :caption: Exercises and quizzes
 
    L1 exercises <lecture1/l1_exercises>
+   L1 quiz <lecture1/l1_quiz>
    L2 exercises <lecture2/l2_exercises>
+   L2 quiz <lecture2/l2_quiz>
    L3 exercises <lecture3/l3_exercises>
+   L3 quiz <lecture3/l3_quiz>
    L4 exercises <lecture4/l4_exercises>
+   L4 quiz <lecture4/l4_quiz>
    L5 exercises <lecture5/l5_exercises>
+   L5 quiz <lecture5/l5_quiz>
    L6 exercises <lecture6/l6_exercises>
+   L6 quiz <lecture6/l6_quiz>
    L7 exercises <lecture7/l7_exercises>
+   L7 quiz <lecture7/l7_quiz>
    L8 exercises <lecture8/l8_exercises>
+   L8 quiz <lecture8/l8_quiz>
    L9 exercises <lecture9/l9_exercises>
+   L9 quiz <lecture9/l9_quiz>
    L10 exercises <lecture10/l10_exercises>
+   L10 quiz <lecture10/l10_quiz>
    L11 exercises <lecture11/l11_exercises>
+   L11 quiz <lecture11/l11_quiz>
