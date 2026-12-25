@@ -167,7 +167,7 @@ Multiple Choice
 .. admonition:: Question 9
    :class: hint
 
-   ``robot = {"name": "waffle_01"}``. What does ``print(robot.get("battery_pct", 100), "waffle_01" in robot)`` print?
+   ``robot = {"name": "rosbot_01"}``. What does ``print(robot.get("battery_pct", 100), "rosbot_01" in robot)`` print?
 
    A. ``100 True``
    B. ``None False``
@@ -179,7 +179,7 @@ Multiple Choice
 
    **C**, ``100 False``
 
-   *Explanation:* ``get()`` returns the default for a missing key instead of raising a ``KeyError``. ``in`` tests the keys, and ``"waffle_01"`` is a value.
+   *Explanation:* ``get()`` returns the default for a missing key instead of raising a ``KeyError``. ``in`` tests the keys, and ``"rosbot_01"`` is a value.
 
 
 .. admonition:: Question 10
