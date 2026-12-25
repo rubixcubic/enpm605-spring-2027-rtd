@@ -291,7 +291,7 @@ from the slides. Run every program inside the course environment.
 
        # 2. Sort these robots by battery, highest first, with a lambda.
        #    (Values chosen for this exercise.)
-       robots = [("waffle_01", 87), ("burger_02", 15), ("waffle_03", 52)]
+       robots = [("rosbot_01", 87), ("rosbot_02", 15), ("rosbot_03", 52)]
 
        # 3. Write make_accumulator(start), which returns a function.
        #    Each call of that function adds its argument to a running
@@ -315,7 +315,7 @@ from the slides. Run every program inside the course environment.
            print(sum_digits(605), sum_digits(7), sum_digits(1234))
 
            # 2. Robots sorted by battery, highest first (chosen for this exercise)
-           robots = [("waffle_01", 87), ("burger_02", 15), ("waffle_03", 52)]
+           robots = [("rosbot_01", 87), ("rosbot_02", 15), ("rosbot_03", 52)]
            print(sorted(robots, key=lambda r: r[1], reverse=True))
 
 
@@ -341,7 +341,7 @@ from the slides. Run every program inside the course environment.
         .. code-block:: text
 
            11 7 10
-           [('waffle_01', 87), ('waffle_03', 52), ('burger_02', 15)]
+           [('rosbot_01', 87), ('rosbot_03', 52), ('rosbot_02', 15)]
            110 130
            5 130
 

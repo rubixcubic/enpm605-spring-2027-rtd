@@ -31,7 +31,7 @@ from the slides. Run every program inside the course environment.
        # 1. With range(), print the multiples of 3 from 3 to 30.
 
        # 2. With a for loop, count the letter "o" in this string.
-       robot_name = "TurtleBot3 Waffle Robot"
+       robot_name = "Husarion ROSbot"
 
        # 3. With a while loop, print the characters before the
        #    first space.
@@ -60,7 +60,7 @@ from the slides. Run every program inside the course environment.
            print(list(range(3, 31, 3)))
 
            # 2. Count the letter "o"
-           robot_name = "TurtleBot3 Waffle Robot"
+           robot_name = "Husarion ROSbot"
            count = 0
            for ch in robot_name:
                if ch == "o":
@@ -108,7 +108,7 @@ from the slides. Run every program inside the course environment.
         .. code-block:: text
 
            [3, 6, 9, 12, 15, 18, 21, 24, 27, 30]
-           3 3
+           2 2
            Robotics
            506MPNE
            Obstacle at index 3: 0.4 m
@@ -116,9 +116,10 @@ from the slides. Run every program inside the course environment.
 
         1. ``range(3, 31, 3)`` starts at 3 and steps by 3. The stop, 31,
            is not included, so the last number is 30.
-        2. The loop counts 3 lowercase ``o``: one in ``TurtleBot3`` and two
-           in ``Robot``. ``str.count()`` (Lecture 2) gives the same
-           number.
+        2. The loop counts 2 lowercase ``o``: one in ``Husarion`` and one
+           in ``ROSbot``. The uppercase ``O`` of ``ROSbot`` is not counted:
+           ``"O" == "o"`` is ``False``. ``str.count()`` (Lecture 2) gives
+           the same number.
         3. The ``while`` condition stops at the end of the string or at the
            first space, whichever comes first. ``sentence[:i]`` is the
            part before index ``i``.

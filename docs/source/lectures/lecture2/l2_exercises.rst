@@ -280,12 +280,12 @@ from the slides. Run every program inside the course environment.
 
     .. code-block:: python
 
-       robot_name = "waffle_01"
+       robot_name = "rosbot_01"
        battery_pct = 65
        speed_mps = 0.8
        status_log = "IDLE:MOVING:CHARGING:MOVING:IDLE"
 
-    1. Print with an f-string: ``Robot waffle_01 | Battery: 65%``.
+    1. Print with an f-string: ``Robot rosbot_01 | Battery: 65%``.
     2. Classify the battery with ``if``/``elif``/``else``: 80 or more is
        ``OK``, 50 to 79 is ``LOW``, 20 to 49 is ``WARNING``, below 20 is
        ``CRITICAL``.
@@ -293,7 +293,7 @@ from the slides. Run every program inside the course environment.
        ``status_log``, split ``status_log`` at ``:`` into a list, and
        check whether ``status_log`` ends with ``IDLE``.
     4. With a slice, extract the first status in ``status_log``.
-    5. Print: ``waffle_01 | Battery: LOW | Speed: 0.80 m/s | States: 5``.
+    5. Print: ``rosbot_01 | Battery: LOW | Speed: 0.80 m/s | States: 5``.
 
     Put the program in a module of a package ``monitor/``, with a main
     guard, and import it from a file next to the package.
@@ -317,7 +317,7 @@ from the slides. Run every program inside the course environment.
            """Print a robot's status from its parameters."""
 
            # Robot parameters (chosen for this exercise)
-           robot_name = "waffle_01"
+           robot_name = "rosbot_01"
            battery_pct = 65
            speed_mps = 0.8
            status_log = "IDLE:MOVING:CHARGING:MOVING:IDLE"
@@ -357,13 +357,13 @@ from the slides. Run every program inside the course environment.
 
         .. code-block:: text
 
-           Robot waffle_01 | Battery: 65%
+           Robot rosbot_01 | Battery: 65%
            Battery level: LOW
            MOVING appears 2 times
            ['IDLE', 'MOVING', 'CHARGING', 'MOVING', 'IDLE']
            Ends with IDLE: True
            First status: IDLE
-           waffle_01 | Battery: LOW | Speed: 0.80 m/s | States: 5
+           rosbot_01 | Battery: LOW | Speed: 0.80 m/s | States: 5
 
         .. code-block:: python
            :caption: run_monitor.py
@@ -380,7 +380,7 @@ from the slides. Run every program inside the course environment.
 
         .. code-block:: text
 
-           waffle_01 | Battery: LOW
+           rosbot_01 | Battery: LOW
 
         - ``status_log.find(":")`` is 4, the index of the first ``:``, so
           the slice ``status_log[:4]`` is ``IDLE``.
