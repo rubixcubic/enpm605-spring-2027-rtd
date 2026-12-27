@@ -1,5 +1,5 @@
 ====================================================
-L13: Behavior Trees
+L13: Mapping and Navigation
 ====================================================
 
 .. note::
@@ -11,22 +11,24 @@ L13: Behavior Trees
 Overview
 --------
 
-This lecture covers behavior trees, the tool the Final Project uses to
-decide what the robot does next. You build a tree with ``py_trees`` that
-sends the robot to a sequence of waypoints through Nav2, reacts to
-events, and lets a high-priority task interrupt the patrol.
+This lecture covers how a robot builds a map and then navigates it with
+Nav2.
 
 Planned Topics
 --------------
 
-- Behavior tree concepts
-- ``py_trees`` and ``py_trees_ros``
-- Calling a Nav2 action server from a tree: ``NavigateToPose``
-- A patrol: a sequence of waypoints
-- Reacting to events
-- A high-priority task that interrupts the patrol
+- Occupancy grid maps
+- The ``map`` frame
+- SLAM with SLAM Toolbox
+- Saving and loading maps
+- Localization with AMCL
+- Lifecycle nodes: how Nav2 starts its servers in order
+- Costmaps
+- Planning and control
+- Nav2 behavior trees and recovery
+- Sending goals from Python: the ``NavigateToPose`` action
 
 Next Steps
 ----------
 
-- Next lecture (**May 11**): :doc:`L14: ROS 2 Bags and AI in the Robot Stack </lectures/lecture14/l14_index>`.
+- Next lecture (**May 11**): :doc:`L14: Behavior Trees </lectures/lecture14/l14_index>`.

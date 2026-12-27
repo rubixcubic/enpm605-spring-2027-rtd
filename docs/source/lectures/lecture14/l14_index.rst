@@ -1,5 +1,5 @@
 ====================================================
-L14: ROS 2 Bags and AI in the Robot Stack
+L14: Behavior Trees
 ====================================================
 
 .. note::
@@ -11,25 +11,23 @@ L14: ROS 2 Bags and AI in the Robot Stack
 Overview
 --------
 
-This lecture has two parts. The first covers ROS 2 bags: recording a
-run, replaying it, and analyzing it with pandas. The second is new for
-2027. It shows where learned models fit in a ROS 2 system, and how to
-check what a model outputs before the robot acts on it.
+This lecture covers behavior trees, the tool the Final Project uses to
+decide what the robot does next. You build a tree with ``py_trees`` that
+sends the robot to a sequence of waypoints through Nav2, reacts to
+events, and lets a high-priority task interrupt the patrol.
 
 Planned Topics
 --------------
 
-- ROS 2 bags: storage formats, recording, inspecting, and replaying
-- Foxglove
-- Analyzing a recorded run with pandas
-- Where learned models fit in a ROS 2 system
-- A perception node: a pretrained vision model on camera images
-- Publishing detections as ROS 2 messages
-- Language commands: a large language model that calls ROS 2 actions
-- Checking model outputs before the robot acts
+- Behavior tree concepts
+- ``py_trees`` and ``py_trees_ros``
+- Calling a Nav2 action server from a tree: ``NavigateToPose``
+- A patrol: a sequence of waypoints
+- Reacting to events
+- A high-priority task that interrupts the patrol
 
 Next Steps
 ----------
 
-- This is the last lecture. See the :doc:`syllabus </syllabus/syllabus>`
-  for the Final Project.
+- This is the last lecture. The Final Project is due on **May 18**: see the
+  :doc:`syllabus </syllabus/syllabus>`.

@@ -3,6 +3,10 @@ L6: Self-Check Quiz
 ====================================================
 
 This self-check quiz covers Lecture 6. It is practice: it is not graded.
+Every code snippet starts with ``import numpy as np``. The snippets
+on files also start with ``import json`` and
+``from pathlib import Path``, and ``tmp`` is the ``Path`` of an empty
+folder.
 
 .. note::
 
@@ -27,44 +31,38 @@ Multiple Choice
 
    .. code-block:: python
 
-      class Robot:
-          def __init__(self, name):
-              self.name = name
+      a = np.array([0.5, 1.0])
+      print(a * 2)
 
-
-      a = Robot("Scout")
-      b = Robot("Scout")
-      print(a == b, a.name == b.name)
-
-   A. ``True True``
-   B. ``False True``
-   C. ``False False``
-   D. ``True False``
+   A. ``[0.5, 1.0, 0.5, 1.0]``
+   B. ``[1. 2.]``
+   C. ``[0.5 1.  0.5 1. ]``
+   D. Nothing: it raises ``TypeError``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``False True``
+   **B**, ``[1. 2.]``
 
-   *Explanation:* ``Robot`` has no ``__eq__``, so ``==`` compares identity, and ``a`` and ``b`` are two objects. Their ``name`` attributes are equal strings.
+   *Explanation:* For an array, ``* 2`` multiplies each number by 2. For a list, ``* 2`` would repeat the list (answer A).
 
 
 .. admonition:: Question 2
    :class: hint
 
-   Which call is the same as ``scout.perform_task("pick widget", 5)``, where ``scout`` is a ``Robot``?
+   What is the shape of ``np.zeros((4, 3))[:, 1]``?
 
-   A. ``Robot.perform_task("pick widget", 5)``
-   B. ``Robot.perform_task(scout, "pick widget", 5)``
-   C. ``perform_task(scout, "pick widget", 5)``
-   D. ``scout.perform_task(scout, "pick widget", 5)``
+   A. ``(3,)``
+   B. ``(4,)``
+   C. ``(4, 1)``
+   D. ``(1, 3)``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``Robot.perform_task(scout, "pick widget", 5)``
+   **B**, ``(4,)``
 
-   *Explanation:* A method call passes the object as the first argument, ``self``. Answer D would pass ``scout`` twice, and answer C looks for a function that is not defined outside the class.
+   *Explanation:* ``:`` keeps every one of the 4 rows, and the single index ``1`` picks one column, so the result is a 1D array of 4 items.
 
 
 .. admonition:: Question 3
@@ -74,29 +72,22 @@ Multiple Choice
 
    .. code-block:: python
 
-      class Counter:
-          total = 0
+      r = np.array([2.5, 0.9, 3.1])
+      part = r[0:2]
+      part[1] = 0.0
+      print(r)
 
-          def __init__(self):
-              Counter.total += 1
-
-
-      c1 = Counter()
-      c2 = Counter()
-      c1.total = 10
-      print(Counter.total, c1.total, c2.total)
-
-   A. ``10 10 10``
-   B. ``2 10 2``
-   C. ``2 2 2``
-   D. ``3 10 3``
+   A. ``[2.5 0.9 3.1]``
+   B. ``[2.5 0.  3.1]``
+   C. ``[0.  0.9 3.1]``
+   D. ``[2.5 0. ]``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``2 10 2``
+   **B**, ``[2.5 0.  3.1]``
 
-   *Explanation:* Two objects were made, so the class attribute is 2. ``c1.total = 10`` adds an instance attribute to ``c1`` only; ``c2.total`` is not in ``c2``, so Python finds the class's 2.
+   *Explanation:* A slice of an array is a view: ``part`` uses the numbers of ``r``, so ``part[1] = 0.0`` changes ``r[1]``. A slice of a list would be a copy (answer A).
 
 
 .. admonition:: Question 4
@@ -106,246 +97,267 @@ Multiple Choice
 
    .. code-block:: python
 
-      class Robot:
-          tasks = []
+      r = np.array([0.05, 2.0, 15.0, 1.0])
+      print(r[(r >= 0.12) & (r <= 12.0)])
 
-          def add(self, t):
-              self.tasks.append(t)
-
-
-      a = Robot()
-      b = Robot()
-      a.add("pick")
-      print(b.tasks)
-
-   A. ``[]``
-   B. ``['pick']``
-   C. Nothing: ``AttributeError``
-   D. ``None``
+   A. ``[2. 1.]``
+   B. ``[0.05 15.  ]``
+   C. ``[False  True False  True]``
+   D. ``[2. 15. 1.]``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``['pick']``
+   **A**, ``[2. 1.]``
 
-   *Explanation:* ``tasks`` is a class attribute: one list for every robot. ``self.tasks.append(t)`` changes that list; it does not make an instance attribute. Make the list in ``__init__`` instead.
+   *Explanation:* The mask is ``True`` where both tests pass: 2.0 and 1.0. Indexing with the mask keeps those items; answer C is the mask itself.
 
 
 .. admonition:: Question 5
    :class: hint
 
-   What does this program print?
+   With ``r = np.array([0.05, 2.0, 15.0, 1.0])``, which expression raises an error?
 
-   .. code-block:: python
-
-      class Robot:
-          def __repr__(self):
-              return "Robot('Scout')"
-
-
-      r = Robot()
-      print(r, [r])
-
-   A. ``Robot('Scout') [Robot('Scout')]``
-   B. ``<__main__.Robot object at 0x...> [Robot('Scout')]``
-   C. ``Robot('Scout') [<__main__.Robot object at 0x...>]``
-   D. Nothing: ``TypeError``, because ``__str__`` is missing
+   A. ``(r > 1) & (r < 3)``
+   B. ``r > 1 and r < 3``
+   C. ``~(r > 1)``
+   D. ``(r > 1) | (r < 3)``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **A**, ``Robot('Scout') [Robot('Scout')]``
+   **B**, ``r > 1 and r < 3``
 
-   *Explanation:* A list uses ``__repr__`` for its items, and ``print(r)`` uses ``__repr__`` when the class has no ``__str__``.
+   *Explanation:* ``and`` needs one ``True`` or ``False``, and an array of 4 Booleans is not one answer: ``ValueError: The truth value of an array with more than one element is ambiguous``. ``&``, ``|``, and ``~`` work item by item.
 
 
 .. admonition:: Question 6
    :class: hint
 
-   A class defines ``__str__`` and no ``__repr__``. Which of these does **not** use its ``__str__``?
+   What is the shape of ``np.zeros((5, 1)) + np.zeros(3)``?
 
-   A. ``print(x)``
-   B. ``str(x)``
-   C. ``f"{x}"``
-   D. ``print([x])``
+   A. ``(5, 1)``
+   B. ``(3,)``
+   C. ``(5, 3)``
+   D. It raises ``ValueError``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **D**, ``print([x])``
+   **C**, ``(5, 3)``
 
-   *Explanation:* A list shows its items with ``__repr__``, so ``print([x])`` shows the default ``<__main__... object at 0x...>`` text.
+   *Explanation:* From the right: 1 and 3 are compatible (one is 1), giving 3; then 5 and a missing size (1), giving 5. The column is used for every column and the row for every row.
 
 
 .. admonition:: Question 7
    :class: hint
 
-   What does this program print?
+   What does ``np.array([np.nan, 1.0, 2.0]).min()`` return?
 
-   .. code-block:: python
-
-      class Sensor:
-          def __init__(self, r):
-              self.r = r
-
-          def __lt__(self, other):
-              return self.r < other.r
-
-
-      print(Sensor(4.0) > Sensor(12.0))
-
-   A. ``True``
-   B. ``False``
-   C. Nothing: ``TypeError``, because ``__gt__`` is missing
-   D. ``NotImplemented``
+   A. ``1.0``
+   B. ``nan``
+   C. ``0``
+   D. It raises ``ValueError``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``False``
+   **B**, ``nan``
 
-   *Explanation:* ``Sensor`` defines no ``__gt__``, so Python calls the reflected method, ``Sensor(12.0).__lt__(Sensor(4.0))``: 12.0 < 4.0 is ``False``.
+   *Explanation:* A NaN in the array makes ``.min()`` return ``nan``. Drop invalid readings with a mask first, as the lecture's valid mask does.
 
 
 .. admonition:: Question 8
    :class: hint
 
-   What does this program print?
+   ``R`` is a 2 by 2 rotation matrix and ``p`` a vector of shape ``(2,)``. Which expression gives ``p`` turned by ``R``?
 
-   .. code-block:: python
-
-      class Robot:
-          def __init__(self, battery):
-              if not 0 <= battery <= 100:
-                  raise ValueError("bad battery")
-              self.battery = battery
-
-
-      try:
-          r = Robot(150)
-          print("made")
-      except ValueError as err:
-          print("error:", err)
-      print("end")
-
-   A. ``made`` then ``end``
-   B. ``error: bad battery`` then ``end``
-   C. ``error: bad battery`` only
-   D. A traceback ending in ``ValueError: bad battery``
+   A. ``R * p``
+   B. ``p * R``
+   C. ``R @ p``
+   D. ``R.T * p``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``error: bad battery`` then ``end``
+   **C**, ``R @ p``
 
-   *Explanation:* ``raise`` stops ``__init__``, so the rest of the ``try`` block (``print("made")``) is skipped. The ``except`` block handles the error, and the program goes on.
+   *Explanation:* ``@`` is the matrix product. ``*`` broadcasts ``p`` to each row of ``R`` and multiplies item by item: the result has shape ``(2, 2)``, not a vector.
 
 
 .. admonition:: Question 9
    :class: hint
 
-   What happens at the last line?
+   A robot is at (1.0, 0.0) m in the world frame, heading 90° (it faces +y). A point is 2.0 m straight ahead of it. Where is the point in the world frame?
 
-   .. code-block:: python
-
-      class Robot:
-          def __init__(self, name):
-              self._name = name
-
-          @property
-          def name(self):
-              return self._name
-
-
-      r = Robot("Scout")
-      r.name = "Bob"
-
-   A. ``r.name`` is now ``"Bob"``
-   B. ``r._name`` is now ``"Bob"``
-   C. ``AttributeError``: the property has no setter
-   D. A new instance attribute ``name`` hides the property
+   A. (3.0, 0.0)
+   B. (1.0, 2.0)
+   C. (−1.0, 0.0)
+   D. (2.0, 1.0)
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**, ``AttributeError``: the property has no setter
+   **B**, (1.0, 2.0)
 
-   *Explanation:* A property with no setter is read-only. Python 3.12 says: ``property 'name' of 'Robot' object has no setter``.
+   *Explanation:* In the robot's frame the point is (2.0, 0.0). Turned by 90° it is (0.0, 2.0); plus the robot's position (1.0, 0.0), it is (1.0, 2.0).
 
 
 .. admonition:: Question 10
    :class: hint
 
-   In the design phase, you read "a robot carries out tasks in an arena". Which is the best candidate for a method of the ``Robot`` class?
+   What does ``np.array([250], dtype=np.uint8) + 10`` give?
 
-   A. ``arena()``, from "arena"
-   B. ``task()``, from "tasks"
-   C. ``perform_task()``, from "carries out"
-   D. ``robot()``, from "robot"
+   A. ``[260]``
+   B. ``[255]``
+   C. ``[4]``
+   D. It raises ``OverflowError``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**, ``perform_task()``
+   **C**, ``[4]``
 
-   *Explanation:* A verb is a candidate method of the class that does it. The nouns are candidate classes or attributes.
+   *Explanation:* ``uint8`` holds 0 to 255. 250 + 10 = 260, which is 256 too many, so the item wraps around to 260 − 256 = 4, with no error.
 
-
-True/False
-==========
 
 .. admonition:: Question 11
    :class: hint
 
-   **True or False:** An attribute with one leading underscore, such as
-   ``_battery``, cannot be changed from outside the class.
+   What does this program print?
+
+   .. code-block:: python
+
+      pose = {"xy": (1.0, 2.0), "ok": True}
+      with open(tmp / "pose.json", "w") as f:
+          json.dump(pose, f)
+      with open(tmp / "pose.json") as f:
+          back = json.load(f)
+      print(back["xy"], back == pose)
+
+   A. ``(1.0, 2.0) True``
+   B. ``[1.0, 2.0] True``
+   C. ``[1.0, 2.0] False``
+   D. Nothing: ``json.dump`` raises ``TypeError`` for a tuple
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **False**
+   **C**, ``[1.0, 2.0] False``
 
-   *Explanation:* One underscore is a convention: "should be treated as a non-public part of the API". Python allows ``scout._battery = 5``; Ruff's rule SLF001 can report it.
+   *Explanation:* JSON has arrays and no tuples. ``json.dump`` writes the tuple as an array (the file holds ``{"xy": [1.0, 2.0], "ok": true}``), and ``json.load`` reads an array as a list. A list is not equal to a tuple, so the two dictionaries are not equal.
 
 
 .. admonition:: Question 12
    :class: hint
 
-   **True or False:** Inside a class ``Robot``, the attribute name
-   ``__battery`` is stored as ``_Robot__battery``.
+   The file ``path.csv`` has four lines:
+
+   .. code-block:: text
+
+      t,x,y
+      0.0,1.0,2.0
+      0.1,1.5,2.0
+      0.2,2.0,2.5
+
+   What does this program print?
+
+   .. code-block:: python
+
+      p = np.loadtxt(tmp / "path.csv", delimiter=",", skiprows=1)
+      print(p.shape, p.dtype)
+
+   A. ``(4, 3) float64``
+   B. ``(3, 3) float64``
+   C. ``(3, 3) <U3``
+   D. ``(9,) float64``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **True**
+   **B**, ``(3, 3) float64``
 
-   *Explanation:* This is name mangling: ``vars()`` of such an object shows ``{'_Robot__battery': 100}`` for a battery of 100.
+   *Explanation:* ``skiprows=1`` leaves out the header line. The three lines of numbers become three rows, and the three values of a line three columns. Without ``skiprows=1``, ``np.loadtxt`` raises ``ValueError``: ``t`` is not a number.
 
 
 .. admonition:: Question 13
    :class: hint
 
-   **True or False:** An object of a class that defines ``__eq__`` but
-   not ``__hash__`` cannot be a dictionary key.
+   What does ``log.txt`` hold after this program?
+
+   .. code-block:: python
+
+      log = tmp / "log.txt"
+      with open(log, "w") as f:
+          f.write("start\n")
+      with open(log, "w") as f:
+          f.write("goal 1\n")
+      with open(log, "a") as f:
+          f.write("goal 2\n")
+
+   A. Three lines: ``start``, ``goal 1``, ``goal 2``
+   B. Two lines: ``goal 1``, ``goal 2``
+   C. One line: ``goal 2``
+   D. Two lines: ``start``, ``goal 2``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **True**
+   **B**, two lines: ``goal 1``, ``goal 2``
 
-   *Explanation:* Defining ``__eq__`` without ``__hash__`` sets ``__hash__`` to ``None``, so the object is unhashable: ``TypeError: unhashable type``.
+   *Explanation:* The mode ``"w"`` empties a file that exists, so the second block removes ``start``. The mode ``"a"`` adds to the end of the file, so ``goal 1`` stays.
 
+
+True or False
+=============
 
 .. admonition:: Question 14
    :class: hint
 
-   **True or False:** For a class ``Vec2`` that defines ``__mul__`` and
-   ``__rmul__``, the first method Python calls for ``4 * v`` is
-   ``v.__mul__(4)``.
+   ``np.arange(0.0, 1.0, 0.25)`` includes 1.0.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* The left operand, ``4``, goes first: Python first calls ``int``'s ``__mul__``, which returns ``NotImplemented`` for a ``Vec2``, and then the reflected method, ``v.__rmul__(4)``. Python does not call ``v.__mul__`` here; the lecture's ``__rmul__`` calls it.
+   *Explanation:* As with ``range()``, ``stop`` is left out: the result is ``[0.   0.25 0.5  0.75]``. ``np.linspace(0.0, 1.0, 5)`` includes 1.0.
+
+
+.. admonition:: Question 15
+   :class: hint
+
+   Indexing an array with a Boolean mask returns a view, so changing the result changes the original array.
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **False**
+
+   *Explanation:* A mask is advanced indexing, and NumPy's guide says "Advanced indexing, on the other hand, always creates copies." Only basic indexing (an integer or a slice) gives a view.
+
+
+.. admonition:: Question 16
+   :class: hint
+
+   The test ``(r >= range_min) & (r <= range_max)`` is ``False`` for NaN, +inf, and −inf readings.
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **True**
+
+   *Explanation:* Every ``<``, ``<=``, ``>``, ``>=``, and ``==`` with NaN is ``False`` (only ``!=`` is ``True``); +inf is above any ``range_max``, and −inf below any ``range_min``. REP 117 says this check "will successfully reject all errors cases."
+
+
+.. admonition:: Question 17
+   :class: hint
+
+   After the block ``with open(log) as f:`` ends, the program can still read from ``f``.
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **False**
+
+   *Explanation:* ``with`` closes the file when its block ends: ``f.closed`` is ``True``, and ``f.readline()`` raises ``ValueError: I/O operation on closed file.`` What the block read into a variable stays.

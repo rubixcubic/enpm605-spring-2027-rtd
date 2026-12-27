@@ -1,23 +1,23 @@
-=====================================================
-L11: Coordinate Frames, TF2, and Mobile Robot Control
-=====================================================
+=========================================================
+L11: Parameters, Custom Interfaces, Services, and Actions
+=========================================================
 
 Overview
 --------
 
-Lecture 10's action server only pretended to drive. This lecture drives
-a simulated Husarion ROSbot in Gazebo Harmonic, to a goal in front of
-the competition's task site. It starts with a robot's pose: a position
-and a quaternion. It then starts the simulation and RViz2, drives the
-robot with ``/cmd_vel``, and checks the differential drive model against
-the wheel speeds Gazebo reports. Odometry adds up the robot's motion and
-drifts, measured against Gazebo's own pose of the robot: wheel-only
-odometry drifts, and the robot's filter (an EKF with an IMU) stays close. A proportional
-controller drives the robot to the goal, with three gains compared. The
-last two parts are coordinate frames (REP 105 and the robot's frame tree)
-and TF2: a static broadcaster that makes the goal a frame, a listener
-that finds the goal from the robot, and the same controller with TF2
-doing the geometry.
+Lecture 10 set a parameter's value when a node starts, on a demo node
+that keeps any parameter. This lecture starts with your own nodes:
+declaring a parameter with a type, a range, and a description, then
+setting it at start, from a file, and while the node runs. It then
+defines the competition's own message, service, and action in an
+interface package, and uses them: a service server that assigns tasks
+with Lecture 7's battery rules, and an action server that drives a
+distance, sends feedback, and accepts a cancel. A service client inside a
+node shows why ``call()`` deadlocks in a callback, and an action server
+shows why it needs a multi-threaded executor. The last part is Quality of
+Service (QoS): which publisher and subscriber settings connect, measured
+on seven pairs, and what a subscriber that starts late receives, which
+Lecture 13's map saver needs.
 
 
 .. admonition:: Learning Objectives
@@ -25,16 +25,17 @@ doing the geometry.
 
    By the end of this lecture, you will be able to:
 
-   - Describe a robot's pose with a position and a quaternion, and
-     convert a yaw to a quaternion and back.
-   - Start the Husarion ROSbot in Gazebo Harmonic, drive it with
-     ``/cmd_vel``, and show its data in RViz2.
-   - Compute wheel speeds from a linear and an angular velocity with the
-     differential drive model.
-   - Read odometry, and say why it drifts.
-   - Write a proportional controller that drives the robot to a goal.
-   - Broadcast a static transform, look up a transform with a listener,
-     and read the frame tree.
+   - Declare a node's parameters with a type, a range, and a
+     description; set them at start, from a file, and while the node
+     runs.
+   - Define a message, a service, and an action in an interface package,
+     and use the classes colcon generates.
+   - Write a service server and a client that does not block its own
+     executor.
+   - Write an action server that sends feedback and accepts a cancel,
+     and a client that sends a goal and reads the result.
+   - Choose a QoS profile (reliability, durability, depth), and predict
+     whether a publisher and a subscriber connect.
 
 
 .. toctree::
@@ -51,22 +52,21 @@ Next Steps
 ----------
 
 - In the next lecture (**Apr 27**), we will cover
-  :doc:`L12: Mapping and Navigation </lectures/lecture12/l12_index>`.
-- **Team Project 2** is due at the next class (**Apr 27**), and the
-  **Final Project** is posted that day (:doc:`Assignments </assignments/index>`).
+  :doc:`L12: Coordinate Frames, TF2, and Mobile Robot Control </lectures/lecture12/l12_index>`.
+- **Team Project 1** is due today (**Apr 20**), and **Team Project 2** is
+  posted today, due **May 4** (:doc:`Assignments </assignments/index>`).
+- **Quiz 4** is at the start of the next class (**Apr 27**).
 - **Pre-work:**
 
-  - Set up the ROSbot simulation once: the steps are on the
-    :ref:`ROS 2 setup page <setup-rosbot>` (``sudo apt install
-    ros-jazzy-ros-gz``, then ``rosdep install``, ``colcon build`` and
-    ``source``).
+  - Set up the simulation that Lecture 12 uses (Gazebo Harmonic's ROS
+    packages and the ROSbot simulation in the course ROS repository): the
+    steps are on the :ref:`ROS 2 setup page <setup-rosbot>`.
   - ``git pull`` in the
     `ROS repository <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_,
-    build it, start the arena, and run every executable of
-    ``lecture11/``.
+    build it, and run every executable of ``lecture11/``.
   - Complete the Lecture 11 :doc:`Python exercises <l11_exercises>`,
-    Exercises 3 and 4 included, and the :doc:`self-check quiz <l11_quiz>`.
-  - Read "Reference Counting" in the
-    :doc:`Memory reading </reading_material/memory/mem_lecture>`:
-    ``go_to_goal`` replaces its pose tuple about 20 times a second, and
-    each old tuple is freed when its reference count drops to 0.
+    Exercise 4 included, and the :doc:`self-check quiz <l11_quiz>`.
+  - Read the :doc:`Memory reading </reading_material/memory/mem_index>`'s
+    "Objects Live on the Heap" again: a server's battery is one
+    attribute of one node object, seen by every request and changed by
+    each accepted task.

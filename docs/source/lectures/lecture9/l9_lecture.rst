@@ -6,647 +6,915 @@ This lecture uses two repositories:
 
 - The ROS repository,
   `enpm605-spring-2027-ros <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_,
-  holds two new packages in ``lecture9/``: ``competition_bringup``
-  (launch files only) and ``competition_executors`` (a robot controller
-  run by different executors). They use Lecture 8's
-  ``competition_nodes``. Run ``git pull`` in the clone in
-  ``~/ros_ws/src``, then build the workspace with
-  ``colcon build --symlink-install``.
+  holds the ROS 2 package of this lecture, ``lecture9/competition_nodes``.
+  Clone it into the ``src`` folder of a workspace (see
+  `A Workspace Is a Folder with Your Packages in src`_).
 - The course repository,
   `enpm605-spring-2027-python <https://github.com/rubixcubic/enpm605-spring-2027-python>`_,
-  holds two plain Python programs in ``lecture9/``. Run them from its
-  root folder. ``gil_demo.py`` needs nothing else
-  (``uv run lecture9/gil_demo.py``); ``ros_args_demo.py`` needs ROS 2
-  sourced.
+  holds four plain Python programs in ``lecture9/``. Run them from its
+  root folder, for example ``uv run lecture9/message_demo.py``.
+  ``process_demo.py`` needs nothing else; ``message_demo.py``,
+  ``spin_probe.py``, and ``errors/bad_publish.py`` need ROS 2 sourced
+  first.
 
 Every output on this page was printed by running the code with ROS 2
 Jazzy on Ubuntu 24.04, with ``ROS_DOMAIN_ID=77`` and
-``ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST``. Log lines were recorded
-without their time stamp (Lecture 8, "Reading a Log Line"), and a node
-that runs until Ctrl+C shows its first lines only. In paths, ``...``
-marks a path shortened to fit; in ``ros2 launch`` output, process IDs and
-the dated log folder are replaced by ``...``. The periods and durations
-of the robot controller (1.0 s, 0.1 s, 0.5 s, 1.5 s) are chosen for the
-example. Times measured on one run say so; the executor outputs were
-compared over five runs of each (`Five Runs of Each`_).
+``ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST``. Log lines were
+recorded without their time stamp (see `Reading a Log Line`_), and a
+node that runs until Ctrl+C shows its first lines only. In paths,
+``...`` marks a path shortened to fit. The values in the examples
+(battery levels, ranges, the domain ID 77) are chosen for the examples.
 
 
-ROS Arguments
+What Is ROS?
 ====================================================
 
-Where Lecture 8 Stopped
------------------------
+ROS Is a Set of Libraries and Tools for Robot Software
+------------------------------------------------------
 
-In Lecture 8, each node had its own terminal and its own ``ros2 run``,
-and ran under the name written in its code. Two copies of one node
-therefore had one name. With two listeners, each started with
-``ros2 run demo_nodes_py listener``:
+The ROS 2 Jazzy documentation's home page: "The Robot Operating System
+(ROS) is a set of software libraries and tools for building robot
+applications. From drivers and state-of-the-art algorithms to powerful
+developer tools, ROS has the open source tools you need for your next
+robotics project."
 
-.. code-block:: bash
+- **Libraries** you import in your code. This course uses ``rclpy``, the
+  library for Python.
+- **Tools** you run in a terminal: the ``ros2`` command and the
+  ``colcon`` build tool, both in this lecture.
+- **Packages** that other people wrote: sensor drivers, navigation,
+  simulation (Lectures 12 and 13).
 
-   ros2 node list
+The same page: "Since ROS was started in 2007, a lot has changed in the
+robotics and ROS community. The goal of the ROS 2 project is to adapt to
+these changes". This course uses ROS 2 only.
 
-.. output: same_name_list.txt all
+A Distribution Is a Versioned Set of Packages
+---------------------------------------------
 
-.. code-block:: text
-
-   WARNING: Be aware that there are nodes in the graph that share an exact name, which can have unintended side effects.
-   /listener
-   /listener
-
-The same problem comes with topics: two robots running Lecture 8's
-battery publisher would both publish on ``/battery``. This lecture
-changes names when a node starts, without changing its code; starts many
-nodes with one command; and chooses how a node's callbacks run.
-
-The ROS Arguments of a Node
----------------------------
-
-The ROS 2 how-to "Passing ROS arguments to nodes via the command-line":
-"All ROS-specific arguments have to be specified after a ``--ros-args``
-flag". They configure "the name/namespace of the node, topic/service
-names used, and parameters on the node."
+The ROS 2 documentation: "A ROS distribution is a versioned set of ROS
+packages." Each one has a name, a release date, and an end-of-life (EOL)
+date, after which it gets no more fixes. From the
+`Distributions <https://docs.ros.org/en/jazzy/Releases.html>`_ page,
+read on October 14, 2026:
 
 .. list-table::
    :header-rows: 1
-   :widths: 40 60
+   :widths: 40 30 30
    :class: compact-table
 
-   * - Argument
-     - What it changes (section)
-   * - ``-r __node:=<name>``
-     - The node's name (`Remapping`_)
-   * - ``-r __ns:=/<namespace>``
-     - The node's namespace (`Namespaces`_)
-   * - ``-r <old>:=<new>``
-     - A topic or service name (`Remapping`_)
-   * - ``-p <name>:=<value>``
-     - The value of a parameter (`Remapping`_)
+   * - Distribution
+     - Released
+     - End of life
+   * - Humble Hawksbill
+     - May 23, 2022
+     - May 2027
+   * - Jazzy Jalisco
+     - May 23, 2024
+     - May 2029
+   * - Kilted Kaiju
+     - May 23, 2025
+     - December 2026
+   * - Lyrical Luth
+     - May 22, 2026
+     - May 2031
+
+This course uses **Jazzy Jalisco**, on Ubuntu Noble (24.04).
+`REP 2000 <https://www.ros.org/reps/rep-2000.html>`_ lists Ubuntu Noble
+as a Tier 1 platform for Jazzy: "Tier 1 platforms are subjected to our
+unit test suite and other testing tools on a frequent basis". Jazzy's
+fixes run past the end of the semester (May 2027).
+
+Sourcing Sets Up a Terminal for ROS 2
+-------------------------------------
+
+In every new terminal:
 
 .. code-block:: bash
 
-   ros2 run competition_nodes minimal_node --ros-args -r __node:=hello_node
+   source /opt/ros/jazzy/setup.bash
+   printenv ROS_DISTRO ROS_VERSION ROS_PYTHON_VERSION
 
-.. output: minimal_renamed.txt all
-
-.. code-block:: text
-
-   [INFO] [hello_node]: Hello from ROS 2
-
-Lecture 8's ``minimal_node.py`` writes the name ``minimal_node``; this
-run's node is ``hello_node``, and the code did not change.
-
-Without ``--ros-args``, Jazzy still reads the rule, but warns that the
-syntax is deprecated:
-
-.. code-block:: bash
-
-   ros2 run competition_nodes minimal_node -r __node:=hello_node
-
-.. output: deprecated_remap.txt all
+.. output: printenv.txt all
 
 .. code-block:: text
 
-   [WARN] [rcl]: Found remap rule '__node:=hello_node'. This syntax is deprecated. Use '--ros-args --remap __node:=hello_node' instead.
-   [INFO] [hello_node]: Hello from ROS 2
+   jazzy
+   2
+   3
 
-Always write ``--ros-args``.
-
-What rclpy.init() Reads
------------------------
-
-.. code: lecture9/ros_args_demo.py all
-
-.. code-block:: python
-   :caption: lecture9/ros_args_demo.py
-
-   """What rclpy.init() reads from the command line.
-
-   Needs ROS 2 Jazzy sourced. Run it with arguments of its own and ROS
-   arguments, for example:
-
-       python3 lecture9/ros_args_demo.py --laps 3 --ros-args -r __node:=scout_1
-   """
-
-   import sys
-
-   import rclpy
-   from rclpy.utilities import remove_ros_args
-
-   print("sys.argv[1:]:", sys.argv[1:])
-   rclpy.init(args=None)  # None: rclpy reads sys.argv itself
-   node = rclpy.create_node("scout")  # The name written in the code
-   print("node name:", node.get_fully_qualified_name())
-   print("program's own arguments:", remove_ros_args(sys.argv)[1:])
-   node.destroy_node()
-   rclpy.shutdown()
-
-.. code-block:: bash
-
-   python3 lecture9/ros_args_demo.py --laps 3 --ros-args -r __node:=scout_1
-
-.. output: ros_args_demo.txt all
-
-.. code-block:: text
-
-   sys.argv[1:]: ['--laps', '3', '--ros-args', '-r', '__node:=scout_1']
-   node name: /scout_1
-   program's own arguments: ['--laps', '3']
-
-Run with no arguments:
-
-.. output: ros_args_none.txt all
-
-.. code-block:: text
-
-   sys.argv[1:]: []
-   node name: /scout
-   program's own arguments: []
-
-- ``sys.argv`` holds every word after the program's name. With
-  ``args=None``, ``rclpy.init()`` reads it and keeps what follows
-  ``--ros-args``.
-- ``remove_ros_args()`` gives the program's own arguments, here
-  ``--laps 3``, for the program to read.
-
-From ros2 run to main(args=None)
---------------------------------
-
-1. ``ros2 run <package> <executable> <words>`` runs the executable with
-   the words: they are its ``sys.argv``, as for ``python3`` in
-   `What rclpy.init() Reads`_.
-2. The executable that colcon wrote calls ``main()`` with no argument
-   (Lecture 8, "What Each Call in minimal_node.py Does"), so ``args`` is
-   ``None``.
-3. ``rclpy.init(args=None)`` reads ``sys.argv``: ``rclpy/context.py``
-   uses ``args if args is not None else sys.argv``.
-4. The node is made after ``rclpy.init()``, so the name and the
-   namespace on the command line replace the ones in the code.
-
-A list passed on is read instead of ``sys.argv``. With
-``rclpy.init(args=[])``, the same
-``--ros-args -r __node:=scout_1`` left the node named:
-
-.. output: init_empty_args.txt all
-
-.. code-block:: text
-
-   /scout
+- ``source`` runs the file in the current shell, so the variables it
+  sets stay set. The ROS 2 docs: "Without sourcing the setup files, you
+  won't be able to access ROS 2 commands, or find or use ROS 2
+  packages."
+- To source it in every new terminal, add the line to ``~/.bashrc``
+  once: ``echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc``. A zsh
+  user sources ``setup.zsh`` instead.
 
 
-Namespaces
+ROS 2 Architecture
 ====================================================
 
-Two Robots, One Topic Name
---------------------------
+A Process Is a Running Program with Its Own Memory
+--------------------------------------------------
 
-Terminal 1 first, then terminals 2 and 3 at the same time:
+.. code: lecture9/process_demo.py all
 
-.. code-block:: bash
+.. code-block:: python
+   :caption: lecture9/process_demo.py
 
-   ros2 run competition_nodes battery_monitor       # Terminal 1
-   ros2 run competition_nodes battery_publisher     # Terminals 2 and 3
+   """Two processes do not share memory: a change in one stays in it."""
 
-.. output: two_pubs_monitor.txt all
+   import multiprocessing
+   import os
 
-.. code-block:: text
+   readings = [3.2]  # Range readings in meters, chosen for this example
 
-   [INFO] [battery_monitor]: 16%: active
-   [INFO] [battery_monitor]: 16%: active
-   [INFO] [battery_monitor]: 14%: active
-   [INFO] [battery_monitor]: 14%: active
 
-.. code-block:: bash
+   def child():
+       readings.append(2.8)  # Changes the child's copy of the list
+       print(f"child sees  {readings}")
 
-   ros2 topic info /battery
 
-.. output: two_pubs_info.txt all
+   if __name__ == "__main__":
+       process = multiprocessing.Process(target=child)
+       process.start()  # A new process, with its own copy of memory
+       process.join()  # Wait for it to finish
+       print(f"parent sees {readings}")
+       print("different process IDs:", process.pid != os.getpid())
 
-.. code-block:: text
-
-   Type: sensor_msgs/msg/BatteryState
-   Publisher count: 2
-   Subscription count: 1
-
-Both publishers use the topic ``/battery``, so the monitor gets every
-message of both (rule 4 of Lecture 8's "Four Rules of a Topic"). A
-message does not say which robot sent it.
-
-A Namespace Is a Prefix for Names
----------------------------------
-
-Four terminals, a monitor and a publisher for each robot:
-
-.. code-block:: bash
-
-   ros2 run competition_nodes battery_monitor --ros-args -r __ns:=/robot1
-   ros2 run competition_nodes battery_publisher --ros-args -r __ns:=/robot1
-   ros2 run competition_nodes battery_monitor --ros-args -r __ns:=/robot2
-   ros2 run competition_nodes battery_publisher --ros-args -r __ns:=/robot2
-
-``ros2 node list``:
-
-.. output: ns_node_list.txt all
+.. output: process_demo.txt all
 
 .. code-block:: text
 
-   /robot1/battery_monitor
-   /robot1/battery_publisher
-   /robot2/battery_monitor
-   /robot2/battery_publisher
+   child sees  [3.2, 2.8]
+   parent sees [3.2]
+   different process IDs: True
 
-``ros2 topic list``:
+- A program on disk is a file. When the operating system runs it, it
+  becomes a **process**: it gets its own memory and its own process ID
+  (PID).
+- The child's ``append()`` changed only the child's list. Two processes
+  share data only by sending it to each other. The output is the same
+  with or without ROS 2 sourced (checked when it was recorded).
 
-.. output: ns_topic_list.txt all
+A Monolithic Design: One Program Does Everything
+------------------------------------------------
 
-.. code-block:: text
-
-   /parameter_events
-   /robot1/battery
-   /robot2/battery
-   /rosout
-
-The design doc "Topic and Service name mapping to DDS": "A relative name
-does not begin with a forward slash (/) and does respect the namespace
-of the node which created them." The code says ``'battery'``, a relative
-name, so robot1's topic is ``/robot1/battery``. ``/rosout`` and
-``/parameter_events`` start with ``/``: no prefix.
-
-Each Robot Has Its Own Topic
-----------------------------
-
-.. figure:: /_static/images/l9/namespaces.svg
-   :alt: Two dashed boxes, one above the other, each a namespace. Tag 1: the box /robot1 holds the node battery_publisher, an arrow to the topic battery, and an arrow from battery to the node battery_monitor. Tag 2: the box /robot2 holds the same two nodes and the same topic.
+.. figure:: /_static/images/l8/monolithic.svg
+   :alt: Tag 1: a large gray box, one process, labeled robot_program.py: one program, one process. Inside it, four white boxes in a row, tag 2 next to the first: lidar driver, battery check, task planner and motor control, with an arrow from each box to the next.
    :width: 90%
 
-   1: the namespace ``/robot1``; its nodes are
-   ``/robot1/battery_publisher`` and ``/robot1/battery_monitor``, its
-   topic ``/robot1/battery``. 2: the namespace ``/robot2``, the same code
-   with the prefix ``/robot2``.
+   1: one process, the whole robot program, started and stopped as one.
+   2: one part of it, a function or a class. The gray arrows are calls
+   from one part to the next.
 
-Each Robot's Monitor Hears Only Its Robot
------------------------------------------
+- An exception that no part handles stops the whole process (Lecture 7),
+  so a bug in the battery check also stops motor control.
+- A change to one part means stopping and restarting all four.
 
-robot1's publisher and monitor, the first lines of each:
+A Distributed Design: One Node per Job
+--------------------------------------
 
-.. output: ns_publisher.txt all
+.. figure:: /_static/images/l8/distributed.svg
+   :alt: A graph of four nodes, drawn as ellipses, and three topics, drawn as gray rectangles. Tag 1 marks the node lidar, tag 2 the topic /scan. Arrows: lidar to /scan, /scan to planner, planner to /cmd_vel, /cmd_vel to motors, battery to /battery, and /battery to planner.
+   :width: 90%
 
-.. code-block:: text
+   1: a **node**, a program that does one job; here each node runs in
+   its own process. 2: a **topic**, a named channel. An arrow into a
+   topic means "sends messages on it"; an arrow out means "receives
+   them".
 
-   [INFO] [robot1.battery_publisher]: Published 16%
-   [INFO] [robot1.battery_publisher]: Published 14%
-   [INFO] [robot1.battery_publisher]: Published 12%
+The ROS 2 docs: "each node should do one logical thing." This graph is
+a sketch; its four nodes are not course code.
 
-.. output: ns_monitor.txt all
+What Splitting into Nodes Gives, and What It Costs
+--------------------------------------------------
 
-.. code-block:: text
+.. list-table::
+   :header-rows: 1
+   :widths: 26 34 40
+   :class: compact-table
 
-   [INFO] [robot1.battery_monitor]: 16%: active
-   [INFO] [robot1.battery_monitor]: 14%: active
-   [INFO] [robot1.battery_monitor]: 12%: active
+   * -
+     - Monolithic
+     - Distributed (nodes)
+   * - An unhandled error
+     - Stops the whole program
+     - Stops one node's process
+   * - A change to one part
+     - Restart everything
+     - Restart one node
+   * - Languages
+     - One
+     - Each node its own (Python or C++)
+   * - Computers
+     - One
+     - Nodes can run on several
+   * - Data between parts
+     - A function call
+     - A message, copied between processes
+   * - Starting the system
+     - One command
+     - One command per node (Lecture 10: one launch file)
+
+The ROS 2 docs: "Nodes can communicate with other nodes within the same
+process, in a different process, or on a different machine." This
+lecture runs one node per process.
+
+
+Core Components and DDS
+====================================================
+
+Nodes Talk Through Topics, Services, and Actions
+------------------------------------------------
+
+The ROS 2 docs: "Nodes can publish to named topics to deliver data to
+other nodes, or subscribe to named topics to get data from other nodes."
+A node that sends is a **publisher**; a node that receives is a
+**subscriber**.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 44 24 18
+   :class: compact-table
+
+   * - Kind
+     - What it is for (ROS 2 docs, Topics and Nodes)
+     - Competition example
+     - Taught
+   * - Topic
+     - "continuous data streams, like sensor data, robot state"
+     - Battery level
+     - Now
+   * - Service
+     - "to have another node perform a computation on their behalf"
+     - Assign a task
+     - Lecture 11
+   * - Action
+     - "For long-running computations"
+     - Drive to a goal
+     - Lecture 11
+
+The data on a topic travels as **messages**. The docs on interfaces:
+"ROS applications typically communicate through interfaces of one of
+three types: topics, services, or actions."
+
+A Message Type Lists Typed Fields
+---------------------------------
 
 .. code-block:: bash
 
-   ros2 topic info /robot1/battery
+   ros2 interface show sensor_msgs/msg/BatteryState
 
-.. output: ns_topic_info.txt all
+The fields of the output (lines 36 to 58 of 58; lines 1 to 34 define
+constants):
+
+.. output: interface_battery.txt 36-58
 
 .. code-block:: text
 
-   Type: sensor_msgs/msg/BatteryState
+   std_msgs/Header  header
+   	builtin_interfaces/Time stamp
+   		int32 sec
+   		uint32 nanosec
+   	string frame_id
+   float32 voltage          # Voltage in Volts (Mandatory)
+   float32 temperature      # Temperature in Degrees Celsius (If unmeasured NaN)
+   float32 current          # Negative when discharging (A)  (If unmeasured NaN)
+   float32 charge           # Current charge in Ah  (If unmeasured NaN)
+   float32 capacity         # Capacity in Ah (last full capacity)  (If unmeasured NaN)
+   float32 design_capacity  # Capacity in Ah (design capacity)  (If unmeasured NaN)
+   float32 percentage       # Charge percentage on 0 to 1 range  (If unmeasured NaN)
+   uint8   power_supply_status     # The charging status as reported. Values defined above
+   uint8   power_supply_health     # The battery health metric. Values defined above
+   uint8   power_supply_technology # The battery chemistry. Values defined above
+   bool    present          # True if the battery is present
+
+   float32[] cell_voltage   # An array of individual cell voltages for each cell in the pack
+                            # If individual voltages unknown but number of cells known set each to NaN
+   float32[] cell_temperature # An array of individual cell temperatures for each cell in the pack
+                              # If individual temperatures unknown but number of cells known set each to NaN
+   string location          # The location into which the battery is inserted. (slot number or plug)
+   string serial_number     # The best approximation of the battery serial number
+
+- A message type is written in a ``.msg`` file: one field per line, its
+  type and then its name; ``#`` starts a comment. The docs: ".msg files
+  are simple text files that describe the fields of a ROS message."
+- ``sensor_msgs/msg/BatteryState``: the package, then ``msg``, then the
+  type. A field can be another message: ``header`` is a
+  ``std_msgs/Header``, shown indented.
+- The field this lecture uses is ``float32 percentage``, "Charge
+  percentage on 0 to 1 range".
+
+The Layers Under a Python Node
+------------------------------
+
+.. figure:: /_static/images/l8/layers.svg
+   :alt: Five boxes stacked from top to bottom, joined by arrows going down. Tag 1: battery_publisher.py, your node. Tag 2: rclpy, Python client library. Tag 3: rcl, C library: rclpy and rclcpp. Tag 4: rmw_fastrtps_cpp, ROS middleware interface. Tag 5: Fast DDS, sends the messages on the network.
+   :width: 55%
+
+   1: your code, which imports ``rclpy``. 2: ``rclpy``, "the Python
+   counterpart to the C++ client library", ``rclcpp``. 3: ``rcl``: the
+   docs say ``rclpy`` "builds on top of the rcl C API". 4: the ROS
+   middleware interface (rmw), which hides which DDS is used. 5: the DDS
+   that sends the messages on the network.
+
+A Python node and a C++ node can talk to each other. The docs: "all
+client libraries implement code generators that provide users with the
+capability to interact with ROS 2 interface files in the respective
+language": both send the messages that the same ``.msg`` files describe.
+
+DDS Finds Nodes and Carries Their Messages
+------------------------------------------
+
+- The Data Distribution Service (DDS) is a standard for publish/subscribe
+  communication. The ROS 2 docs: "DDS is an industry standard which is
+  implemented by a range of vendors".
+- What it gives ROS 2: "distributed discovery (not centralized like in
+  ROS 1) and control over different 'Quality of Service' options for the
+  transportation." Quality of Service (QoS): settings for how messages
+  are delivered, such as how many wait in a queue.
+- Jazzy's default: "The default is Fast DDS, which works without any
+  additional installation steps". ``ros2 doctor`` names the rmw on this
+  PC:
+
+.. code-block:: bash
+
+   ros2 doctor --report | grep -A1 "RMW MIDDLEWARE"
+
+.. output: doctor_rmw.txt all
+
+.. code-block:: text
+
+      RMW MIDDLEWARE
+   middleware name    : rmw_fastrtps_cpp
+
+The docs' table of middleware lists ``rmw_fastrtps_cpp`` as the rmw of
+eProsima Fast DDS, "Default RMW." Quality of Service comes back in
+`Step 1 of a Publisher: create_publisher() and a Timer`_.
+
+Discovery: Nodes on the Same Domain Find Each Other
+---------------------------------------------------
+
+- The docs on discovery: "When a node is started, it advertises its
+  presence to other nodes on the network with the same ROS domain (set
+  with the ROS_DOMAIN_ID environment variable)."
+- The docs on domains: "ROS 2 nodes on the same domain can freely
+  discover and send messages to each other, while ROS 2 nodes on
+  different domains cannot. All ROS 2 nodes use domain ID 0 by default."
+- So in a classroom on one network, every node of every student on
+  domain 0 sees every other one.
+
+The course's two lines in ``~/.bashrc`` (77 is the domain of this
+lecture's examples):
+
+.. code-block:: bash
+
+   export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+   export ROS_DOMAIN_ID=77
+   printenv ROS_AUTOMATIC_DISCOVERY_RANGE ROS_DOMAIN_ID
+
+.. output: printenv_domain.txt all
+
+.. code-block:: text
+
+   LOCALHOST
+   77
+
+- The docs: "LOCALHOST means a node will only try to discover other
+  nodes on the same machine." Your nodes no longer see your classmates'
+  computers. The ROS 2 setup file sets this variable to ``SUBNET`` only
+  when it is not set yet, so the ``export`` line may come before or after
+  the ``source`` line (checked).
+- The domain keeps you apart from other ROS 2 programs on the same
+  computer. The instructor gives each student a domain number from 1 to
+  101 (the docs: "simply choose a domain ID between 0 and 101,
+  inclusive").
+
+
+The Publish/Subscribe Model
+====================================================
+
+Publishers and Subscribers Meet at a Topic Name
+-----------------------------------------------
+
+The ROS 2 docs, Topics: "A publish/subscribe system is one in which
+there are producers of data (publishers) and consumers of data
+(subscribers). The publishers and subscribers know how to contact each
+other through the concept of a 'topic', which is a common name so that
+the entities can find each other."
+
+- A publisher does not call a subscriber, and does not know it exists.
+  Both use the same topic name, and discovery connects them.
+- The docs call this "anonymous": "when a subscriber gets a piece of
+  data, it doesn't generally know or care which publisher originally
+  sent it".
+- So you can replace a node with another one that publishes on the same
+  topic, and the subscribers do not change.
+
+Four Rules of a Topic
+---------------------
+
+1. **Same name.** "Any publishers and subscribers that are on the same
+   topic name can directly communicate with each other."
+2. **Same message type.** A subscriber receives only from publishers of
+   its own message type (measured in
+   `Rule 2, Measured: Two Types on One Topic`_).
+3. **Zero or more of each.** "There may be zero or more publishers and
+   zero or more subscribers on any particular topic." A publisher sends
+   even when no one listens; a subscriber waits when no one sends.
+4. **Every subscriber gets each message.** "When data is published to
+   the topic by any of the publishers, all subscribers in the system will
+   receive the data."
+
+The quotes are from the Topics page. The discovery page adds a
+condition to rule 4: "Nodes will only establish connections with other
+nodes if they have compatible Quality of Service settings." Every node in
+this lecture uses the default settings.
+
+Rule 2, Measured: Two Types on One Topic
+----------------------------------------
+
+Terminal 1, started first: an ``Int32`` subscriber. It printed nothing.
+
+.. code-block:: bash
+
+   ros2 topic echo /mix std_msgs/msg/Int32
+
+Terminal 2: a ``String`` publisher, 2 messages per second:
+
+.. code-block:: bash
+
+   ros2 topic pub -r 2 /mix std_msgs/msg/String '{data: hello}'
+
+.. output: mix_pub.txt all
+
+.. code-block:: text
+
+   publisher: beginning loop
+   publishing #1: std_msgs.msg.String(data='hello')
+
+Terminal 3, while both run:
+
+.. code-block:: bash
+
+   ros2 topic info /mix
+
+.. output: mix_topic_info.txt all
+
+.. code-block:: text
+
+   Type: ['std_msgs/msg/Int32', 'std_msgs/msg/String']
    Publisher count: 1
    Subscription count: 1
 
-- Each level arrives once: robot2's messages are on
-  ``/robot2/battery``, a topic robot1's monitor does not subscribe to.
-- The logger name is the node's full name with dots:
-  ``robot1.battery_monitor``.
-
-Relative, Absolute, and Private Names
--------------------------------------
-
-A node ``battery_monitor`` in ``/robot1`` completes three names
-(``Node.resolve_topic_name()``, run in a short script):
-
-.. output: names_resolved.txt all
-
-.. code-block:: text
-
-   battery    /robot1/battery
-   /rosout    /rosout
-   ~/status   /robot1/battery_monitor/status
-
-- **Relative**: no ``/`` at the start. The design doc: it "does respect
-  the namespace of the node which created them."
-- **Absolute**: "An absolute name begins with a forward slash (/) and
-  does not respect namespaces". Every node logs to the same ``/rosout``.
-- **Private**: starts with ``~``, which "will be replaced with a
-  namespace snippet that is a concatenation of the namespace for the
-  node and the node name."
-
-``ros2 node info /robot1/battery_monitor`` shows the three kinds at
-work: its subscription is in the namespace, its log publisher is not,
-and its parameter services start with the node's full name.
-
-.. output: ns_node_info.txt 1-15
-
-.. code-block:: text
-
-   /robot1/battery_monitor
-     Subscribers:
-       /robot1/battery: sensor_msgs/msg/BatteryState
-     Publishers:
-       /parameter_events: rcl_interfaces/msg/ParameterEvent
-       /rosout: rcl_interfaces/msg/Log
-     Service Servers:
-       /robot1/battery_monitor/describe_parameters: rcl_interfaces/srv/DescribeParameters
-       /robot1/battery_monitor/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
-       /robot1/battery_monitor/get_parameters: rcl_interfaces/srv/GetParameters
-       /robot1/battery_monitor/get_type_description: type_description_interfaces/srv/GetTypeDescription
-       /robot1/battery_monitor/list_parameters: rcl_interfaces/srv/ListParameters
-       /robot1/battery_monitor/set_parameters: rcl_interfaces/srv/SetParameters
-       /robot1/battery_monitor/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
-     Service Clients:
+- ``ros2 topic pub`` publishes from the command line. The topic has two
+  types, one publisher and one subscriber, and no message reached the
+  subscriber in 6 s of publishing.
+- "Strongly-typed", in the Topics page, is about fields: "The types of
+  each field in a ROS message are typed, and that type is enforced at
+  various levels."
 
 
-Remapping
-====================================================
+One Topic, Many Subscribers or Many Publishers
+----------------------------------------------
 
-A Rule Replaces a Name When the Node Starts
--------------------------------------------
+.. figure:: /_static/images/l8/patterns.svg
+   :alt: Two graphs, nodes drawn as ellipses and topics as gray rectangles. Tag 1: the node battery_publisher has an arrow to the topic /battery, which has arrows to two nodes, battery_monitor and low_battery_alarm. Tag 2: three nodes, talker, listener and battery_monitor, each have an arrow to the topic /rosout.
+   :width: 85%
 
-The design doc "Remapping Names": "Names are hard coded in ROS nodes, but
-they can be changed at runtime through remapping. Without remapping
-every instance of a node would require changes in code."
+   1: one publisher, two subscribers: both receive every battery message
+   (rule 4). These nodes are written later in this lecture and in
+   Exercise 3. 2: many publishers, one topic: by default, every node
+   sends its log messages to ``/rosout``.
 
-- A rule is ``match:=replacement``, given after ``-r``. Two names are
-  special: ``__node`` (the node's name) and ``__ns`` (its namespace).
-- The ROS 2 how-to: "these remappings are 'static' remappings, in that
-  they apply for the lifetime of the node." To change a name again,
-  restart the node.
+The ROS 2 docs on logging: "By default, log messages in ROS 2 nodes will
+go out to the console (on stderr), to log files on disk, and to the
+/rosout topic on the ROS 2 network."
 
-Lecture 8's Exercise 1 ran two listeners with one name. Renamed with
-``__node``, the second one is ``/listener2``, and the warning is gone:
+A First Run: the Talker and the Listener
+----------------------------------------
+
+Terminal 1, started first:
 
 .. code-block:: bash
 
-   # Terminals 1 and 2
    ros2 run demo_nodes_py listener
-   ros2 run demo_nodes_py listener --ros-args -r __node:=listener2
-   # Terminal 3
+
+.. output: listener.txt all
+
+.. code-block:: text
+
+   [INFO] [listener]: I heard: [Hello World: 0]
+   [INFO] [listener]: I heard: [Hello World: 1]
+   [INFO] [listener]: I heard: [Hello World: 2]
+
+Terminal 2:
+
+.. code-block:: bash
+
+   ros2 run demo_nodes_py talker
+
+.. output: talker.txt all
+
+.. code-block:: text
+
+   [INFO] [talker]: Publishing: "Hello World: 0"
+   [INFO] [talker]: Publishing: "Hello World: 1"
+   [INFO] [talker]: Publishing: "Hello World: 2"
+
+- ``ros2 run <package> <executable>`` starts one node. ``demo_nodes_py``
+  comes with ROS 2: ``talker`` publishes a ``std_msgs/msg/String`` on
+  ``/chatter`` every 1.0 s; ``listener`` subscribes to it.
+- Both terminals sourced ROS 2 and use the same domain. Each node runs
+  until Ctrl+C; the first three lines of each are shown.
+
+Reading a Log Line
+------------------
+
+The talker's first line, as ROS 2 prints it by default (one run):
+
+.. output: talker_default_format.txt all
+
+.. code-block:: text
+
+   [INFO] [1791963070.982392390] [talker]: Publishing: "Hello World: 0"
+
+- ``[INFO]``: the severity. The ones in this lecture are ``INFO`` and
+  ``WARN``.
+- The number: "The time in seconds since the epoch" (January 1, 1970).
+  It changes on every run; this one is from one run on the instructor's
+  PC.
+- ``[talker]``: the name of the node's logger, which is the node's name.
+  Then the message.
+
+The docs: "If no format is given, a default of
+``[{severity}] [{time}] [{name}]: {message}`` is used." The outputs on
+this page were recorded with a format that leaves out the time, so they
+are the same on every run:
+
+.. code-block:: bash
+
+   export RCUTILS_CONSOLE_OUTPUT_FORMAT="[{severity}] [{name}]: {message}"
+
+Two Domains Do Not See Each Other
+---------------------------------
+
+.. code-block:: bash
+
+   # Terminal 1
+   export ROS_DOMAIN_ID=77
+   ros2 run demo_nodes_py talker
+
+.. code-block:: bash
+
+   # Terminal 2: no output in 4 s
+   export ROS_DOMAIN_ID=78
+   ros2 run demo_nodes_py listener
+
+- The listener on domain 78 printed nothing in 4 s, then was stopped
+  with Ctrl+C. The talker was publishing on domain 77 the whole time. On
+  domain 77, the same listener prints the lines of
+  `A First Run: the Talker and the Listener`_.
+- Both terminals had ``ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST``, so
+  only the domain kept them apart. The ROS 2 docs on that variable: it
+  "is helpful in certain settings, such as classrooms, where multiple
+  robots may publish to the same topic causing strange behaviors."
+
+
+Introspection Tools
+====================================================
+
+The ros2 Command Inspects a Running System
+------------------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 55
+   :class: compact-table
+
+   * - Command
+     - What it prints
+   * - ``ros2 node list``
+     - The names of the running nodes
+   * - ``ros2 node info <node>``
+     - A node's publishers, subscribers, and services
+   * - ``ros2 topic list -t``
+     - The topics, each with its message type
+   * - ``ros2 topic info <topic>``
+     - A topic's type, and how many publishers and subscribers it has
+   * - ``ros2 topic echo <topic>``
+     - Each message on the topic, as it arrives
+   * - ``ros2 topic hz <topic>``
+     - How many messages per second arrive
+   * - ``ros2 interface show <type>``
+     - The fields of a message type
+   * - ``ros2 run rqt_graph rqt_graph``
+     - A window with the graph of nodes and topics
+
+Each command sees only the nodes of its own domain. The commands below
+ran while the talker and the listener ran, all on domain 77.
+
+ros2 node list and ros2 topic list
+----------------------------------
+
+.. code-block:: bash
+
    ros2 node list
 
-.. output: renamed_list.txt all
+.. output: node_list.txt all
 
 .. code-block:: text
 
    /listener
-   /listener2
-
-Remapping a Topic Name
-----------------------
-
-Terminal 1: Lecture 8's monitor, renamed, watching robot2's battery:
+   /talker
 
 .. code-block:: bash
 
-   ros2 run competition_nodes battery_monitor --ros-args \
-       -r __node:=robot2_watch -r battery:=/robot2/battery
+   ros2 topic list -t
 
-.. output: watch_cli.txt all
+.. output: topic_list_t.txt all
 
 .. code-block:: text
 
-   [INFO] [robot2_watch]: 16%: active
-   [INFO] [robot2_watch]: 14%: active
-   [INFO] [robot2_watch]: 12%: active
+   /chatter [std_msgs/msg/String]
+   /parameter_events [rcl_interfaces/msg/ParameterEvent]
+   /rosout [rcl_interfaces/msg/Log]
 
-Terminal 2: robot2's publisher; terminal 3: ``ros2 node info``:
+- A name that starts with ``/`` is a full name. ``-t`` adds each topic's
+  message type.
+- ``/chatter`` is the talker's topic. ``/rosout`` carries log messages;
+  ``/parameter_events`` belongs to parameters, in Lecture 11.
+
+ros2 node info and ros2 topic info
+----------------------------------
 
 .. code-block:: bash
 
-   ros2 run competition_nodes battery_publisher --ros-args -r __ns:=/robot2
-   ros2 node info /robot2_watch
+   ros2 node info /talker
 
-.. output: watch_info.txt 1-6
+.. output: node_info_talker.txt 1-20
 
 .. code-block:: text
 
-   /robot2_watch
+   /talker
      Subscribers:
-       /robot2/battery: sensor_msgs/msg/BatteryState
+
      Publishers:
+       /chatter: std_msgs/msg/String
        /parameter_events: rcl_interfaces/msg/ParameterEvent
        /rosout: rcl_interfaces/msg/Log
+     Service Servers:
+       /talker/describe_parameters: rcl_interfaces/srv/DescribeParameters
+       /talker/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+       /talker/get_parameters: rcl_interfaces/srv/GetParameters
+       /talker/get_type_description: type_description_interfaces/srv/GetTypeDescription
+       /talker/list_parameters: rcl_interfaces/srv/ListParameters
+       /talker/set_parameters: rcl_interfaces/srv/SetParameters
+       /talker/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+     Service Clients:
 
-The node is outside every namespace, so its ``'battery'`` would be
-``/battery``. The rule replaces it with ``/robot2/battery``, and the code
-is unchanged.
+     Action Servers:
 
-How the Rule Matched
---------------------
+     Action Clients:
 
-.. figure:: /_static/images/l9/remap.svg
-   :alt: A dashed box, the namespace /robot2, holds the node battery_publisher with an arrow to the topic battery. Below the box, outside it, the node robot2_watch, tag 1, gets an arrow from battery. Next to that arrow, tag 2, the rule battery:=/robot2/battery.
-   :width: 75%
 
-   1: ``__node:=robot2_watch`` replaced the name in the code,
-   ``battery_monitor``. 2: ``battery:=/robot2/battery``.
-
-The left side of the rule is completed like the node's own names
-(``/battery``), and every name of the node that is ``/battery`` becomes
-``/robot2/battery``. The design doc calls this "Exact Relative Name
-Replacement": "It works by first expanding the relative name and then
-doing FQN replacement." FQN is a fully qualified name, the name that
-starts with ``/``. Both sides are completed in the node's namespace: in
-``/robot1``, the rule ``battery:=status`` makes the topic
-``/robot1/status`` (quiz question 4).
-
-Parameters: Settings That Belong to a Node
-------------------------------------------
-
-The ROS 2 documentation on parameters: "Parameters in ROS 2 are
-associated with individual nodes. Parameters are used to configure nodes
-at startup (and during runtime), without changing the code."
-
-``parameter_blackboard``, a node of ``demo_nodes_cpp``, keeps any
-parameter it is given:
 
 .. code-block:: bash
 
-   ros2 run demo_nodes_cpp parameter_blackboard --ros-args \
-       -r __ns:=/robot1 -p max_speed_mps:=2.0
-   ros2 param get /robot1/parameter_blackboard max_speed_mps
+   ros2 topic info /chatter
 
-.. output: param_get.txt all
+.. output: topic_info.txt all
 
 .. code-block:: text
 
-   Double value is: 2.0
+   Type: std_msgs/msg/String
+   Publisher count: 1
+   Subscription count: 1
 
-``-p name:=value`` sets a parameter's value when the node starts; 2.0 is
-Lecture 7's scout speed. ``ros2 param get`` reads it by the node's full
-name and the parameter's name. Your own nodes declare and read
-parameters in Lecture 10.
+- The talker publishes ``/chatter``, its log on ``/rosout``, and
+  ``/parameter_events``. Its 7 service servers are for parameters
+  (Lecture 11) and for ``get_type_description``.
+- ``/chatter`` has one publisher, the talker, and one subscriber, the
+  listener: same name, same type (rules 1 and 2 of
+  `Four Rules of a Topic`_).
 
-A Parameter Follows Its Node's Name
------------------------------------
+ros2 topic echo and ros2 topic hz
+---------------------------------
 
-The same node, with one more rule, ``-r max_speed_mps:=top_speed``:
+Started before the talker, with the type, so that it gets the first
+message:
 
 .. code-block:: bash
 
-   ros2 param list /robot1/parameter_blackboard
+   ros2 topic echo --once /chatter std_msgs/msg/String
 
-.. output: param_remap.txt all
-
-.. code-block:: text
-
-     max_speed_mps
-     qos_overrides./parameter_events.publisher.depth
-     qos_overrides./parameter_events.publisher.durability
-     qos_overrides./parameter_events.publisher.history
-     qos_overrides./parameter_events.publisher.reliability
-     start_type_description_service
-     use_sim_time
-
-- The parameter is still ``max_speed_mps``: the rule did not rename it.
-  The Jazzy how-to names what rules rename: "Names within a node (e.g.
-  topics/services) can be remapped". The design doc's example: a rule
-  remaps a namespace, "but the parameter name remains unchanged".
-- A parameter is found by its node's full name, so namespaces and
-  ``__node`` move it: here it is a parameter of
-  ``/robot1/parameter_blackboard``.
-- The node made the other parameters itself. Started without ``-p``, it
-  lists them and no ``max_speed_mps``:
-
-.. output: param_list_plain.txt all
+.. output: topic_echo.txt all
 
 .. code-block:: text
 
-     qos_overrides./parameter_events.publisher.depth
-     qos_overrides./parameter_events.publisher.durability
-     qos_overrides./parameter_events.publisher.history
-     qos_overrides./parameter_events.publisher.reliability
-     start_type_description_service
-     use_sim_time
+   data: 'Hello World: 0'
+   ---
+
+While the talker runs (one run; stopped with Ctrl+C):
+
+.. code-block:: bash
+
+   ros2 topic hz /chatter
+
+.. output: topic_hz.txt all
+
+.. code-block:: text
+
+   average rate: 1.000
+   	min: 1.000s max: 1.000s std dev: 0.00018s window: 2
+
+- ``echo`` prints each field as ``name: value``, and ``---`` after each
+  message; ``--once`` stops after one. ``echo`` is itself a subscriber.
+- 1.000 messages per second: the talker's timer period is 1.0 s. Every
+  number on the second line (min, max, std dev, window) changes from run
+  to run.
+
+The Talker's Message Type Is Deprecated
+---------------------------------------
+
+.. code-block:: bash
+
+   ros2 interface show std_msgs/msg/String
+
+.. output: interface_string.txt all
+
+.. code-block:: text
+
+   # This was originally provided as an example message.
+   # It is deprecated as of Foxy
+   # It is recommended to create your own semantically meaningful message.
+   # However if you would like to continue using this please use the equivalent in example_msgs.
+
+   string data
+
+- Foxy is the ROS 2 distribution of 2020, before Jazzy. A ``String``
+  says nothing about what the text means; a semantically meaningful
+  message names its fields and units.
+- This lecture's battery nodes use ``sensor_msgs/msg/BatteryState``
+  (`A Message Type Lists Typed Fields`_), whose ``percentage`` field
+  says "0 to 1 range".
 
 
-Launch Files
+Workspaces and Packages
 ====================================================
 
-One Command for Many Nodes
---------------------------
+A Workspace Is a Folder with Your Packages in src
+-------------------------------------------------
 
-The ROS 2 documentation on launch: "The launch system in ROS 2 is meant
-to automate the running of many nodes with a single command. It helps
-the user describe the configuration of their system and then executes it
-as described."
+The ROS 2 docs: "'Workspace' is a ROS term for the location on your
+system where you're developing with ROS 2." A **package** is a folder of
+code that is built and installed as one unit. The course's packages are
+in a Git repository. Clone it into the ``src`` folder of a new
+workspace, ``~/ros_ws``:
 
-- The configuration: "what programs to run, where to run them, what
-  arguments to pass them", and the names of `Namespaces`_ and
-  `Remapping`_.
-- Launch also watches the processes it started: "monitoring the state of
-  the processes launched, and reporting and/or reacting to changes".
-- A launch file "can be written in XML, YAML, or Python". This course
-  writes them in Python.
-- Lecture 8's table, "What Splitting into Nodes Gives, and What It
-  Costs", listed one command per node as a cost. Exercise 1 needs five
-  terminals; a launch file needs one.
+.. code-block:: bash
 
-A Launch File Is a Python Module
---------------------------------
+   mkdir -p ~/ros_ws/src
+   cd ~/ros_ws/src
+   git clone https://github.com/rubixcubic/enpm605-spring-2027-ros.git
 
-.. code: ros/lecture9/competition_bringup/launch/battery_launch.py all
+Clone it once. Later, ``git pull`` in ``enpm605-spring-2027-ros`` gets
+each new lecture's packages.
 
-.. code-block:: python
-   :caption: competition_bringup/launch/battery_launch.py
+ros2 pkg create Makes a Python Package
+--------------------------------------
 
-   """Start the battery monitor and the battery publisher (Lecture 9)."""
+How the course's package was made. Do not run this command: see
+`One Name per Package in a Workspace`_.
 
-   from launch import LaunchDescription
-   from launch_ros.actions import Node
+.. code-block:: bash
+
+   ros2 pkg create competition_nodes --build-type ament_python \
+       --dependencies rclpy sensor_msgs --license Apache-2.0 \
+       --description "Lecture 9 nodes: robotics competition" \
+       --maintainer-name "Zeid Kootbally" --maintainer-email zeidk@umd.edu
+
+.. output: pkg_create.txt all
+
+.. code-block:: text
+
+   going to create a new package
+   package name: competition_nodes
+   destination directory: .../src
+   package format: 3
+   version: 0.0.0
+   description: Lecture 9 nodes: robotics competition
+   maintainer: ['Zeid Kootbally <zeidk@umd.edu>']
+   licenses: ['Apache-2.0']
+   build type: ament_python
+   dependencies: ['rclpy', 'sensor_msgs']
+   creating folder ./competition_nodes
+   creating ./competition_nodes/package.xml
+   creating source folder
+   creating folder ./competition_nodes/competition_nodes
+   creating ./competition_nodes/setup.py
+   creating ./competition_nodes/setup.cfg
+   creating folder ./competition_nodes/resource
+   creating ./competition_nodes/resource/competition_nodes
+   creating ./competition_nodes/competition_nodes/__init__.py
+   creating folder ./competition_nodes/test
+   creating ./competition_nodes/test/test_copyright.py
+   creating ./competition_nodes/test/test_flake8.py
+   creating ./competition_nodes/test/test_pep257.py
+
+``ament_python``: a package of Python code. ``--dependencies``: the
+packages it imports. Path shortened.
+
+One Name per Package in a Workspace
+-----------------------------------
+
+A new ``competition_nodes`` next to the clone of the course repository:
+
+.. code-block:: bash
+
+   cd ~/ros_ws/src
+   ros2 pkg create competition_nodes --build-type ament_python
+   cd ~/ros_ws
+   colcon build --symlink-install
+
+.. output: dup_package.txt all
+
+.. code-block:: text
+
+   ERROR:colcon:colcon build: Duplicate package names not supported:
+   - competition_nodes:
+     - src/competition_nodes
+     - src/enpm605-spring-2027-ros/lecture9/competition_nodes
+
+- colcon builds nothing: two packages in one workspace may not share a
+  name. The course's ``competition_nodes`` is already in the clone.
+- Your own packages get their own names, such as ``my_competition`` in
+  Exercise 2. colcon's time prefix, such as ``[0.2s]``, is left out.
 
 
-   def generate_launch_description():
-       monitor = Node(package='competition_nodes',
-                      executable='battery_monitor')
-       publisher = Node(package='competition_nodes',
-                        executable='battery_publisher')
-       return LaunchDescription([monitor, publisher])
+The Files of a Python Package
+-----------------------------
 
-- The tutorial "Integrating launch files into ROS 2 packages": "Your
-  launch file should define the ``generate_launch_description()``
-  function which returns a ``launch.LaunchDescription()`` to be used by
-  the ros2 launch verb."
-- ``Node(...)`` is a launch **action**: a step the launch system carries
-  out. This one starts an executable of a package, like ``ros2 run``.
-- The list gives the order in which the processes start: the monitor
-  first. The file name "needs to end with launch.py to be recognized and
-  autocompleted by ros2 launch."
+.. code-block:: bash
 
-Installing the Launch Files
----------------------------
+   find competition_nodes | LC_ALL=C sort
 
-``competition_bringup`` was made with ``ros2 pkg create``, then two
-lines were added to its ``setup.py``:
+The package in the ROS repository, after its nodes were added (the
+``__pycache__`` folders that running a node writes are left out):
 
-.. code: ros/lecture9/competition_bringup/setup.py all
+.. output: pkg_tree_full.txt all
 
-.. code-block:: python
-   :caption: competition_bringup/setup.py
+.. code-block:: text
 
-   from glob import glob
+   competition_nodes
+   competition_nodes/LICENSE
+   competition_nodes/competition_nodes
+   competition_nodes/competition_nodes/__init__.py
+   competition_nodes/competition_nodes/battery_monitor.py
+   competition_nodes/competition_nodes/battery_publisher.py
+   competition_nodes/competition_nodes/heartbeat_node.py
+   competition_nodes/competition_nodes/minimal_node.py
+   competition_nodes/competition_nodes/scout_node.py
+   competition_nodes/package.xml
+   competition_nodes/resource
+   competition_nodes/resource/competition_nodes
+   competition_nodes/setup.cfg
+   competition_nodes/setup.py
+   competition_nodes/test
+   competition_nodes/test/test_copyright.py
+   competition_nodes/test/test_flake8.py
+   competition_nodes/test/test_pep257.py
 
-   from setuptools import find_packages, setup
+- The inner ``competition_nodes/``: the Python package (Lecture 7), with
+  one module per node. The five node files were added after
+  ``ros2 pkg create``.
+- ``package.xml``: the package's name, version, and dependencies.
+- ``setup.py``, ``setup.cfg``: how to install it.
+- ``resource/competition_nodes``: an empty file that marks the package
+  as installed.
+- ``test/``: style checks that ``colcon test`` runs.
 
-   package_name = 'competition_bringup'
+package.xml: Name, Version, and Dependencies
+--------------------------------------------
 
-   setup(
-       name=package_name,
-       version='0.0.0',
-       packages=find_packages(exclude=['test']),
-       data_files=[
-           ('share/ament_index/resource_index/packages',
-               ['resource/' + package_name]),
-           ('share/' + package_name, ['package.xml']),
-           ('share/' + package_name + '/launch', glob('launch/*')),
-       ],
-       install_requires=['setuptools'],
-       zip_safe=True,
-       maintainer='Zeid Kootbally',
-       maintainer_email='zeidk@umd.edu',
-       description='Lecture 9 launch files: robotics competition',
-       license='Apache-2.0',
-       extras_require={
-           'test': [
-               'pytest',
-           ],
-       },
-       entry_points={
-           'console_scripts': [
-           ],
-       },
-   )
-
-and its ``package.xml`` lists what launching needs:
-
-.. code: ros/lecture9/competition_bringup/package.xml 3-23
+.. code: ros/lecture9/competition_nodes/package.xml all
 
 .. code-block:: xml
-   :caption: competition_bringup/package.xml, after its first two lines
+   :caption: lecture9/competition_nodes/package.xml
 
+   <?xml version="1.0"?>
+   <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
    <package format="3">
-     <name>competition_bringup</name>
+     <name>competition_nodes</name>
      <version>0.0.0</version>
-     <description>Lecture 9 launch files: robotics competition</description>
+     <description>Lecture 9 nodes: robotics competition</description>
      <maintainer email="zeidk@umd.edu">Zeid Kootbally</maintainer>
      <license>Apache-2.0</license>
 
-     <exec_depend>launch</exec_depend>
-     <exec_depend>launch_ros</exec_depend>
-     <exec_depend>competition_nodes</exec_depend>
-     <exec_depend>demo_nodes_cpp</exec_depend>
+     <depend>rclpy</depend>
+     <depend>sensor_msgs</depend>
 
      <test_depend>ament_copyright</test_depend>
      <test_depend>ament_flake8</test_depend>
@@ -658,1279 +926,842 @@ and its ``package.xml`` lists what launching needs:
      </export>
    </package>
 
-- The tutorial: "By convention, all launch files for a package are
-  stored in the launch directory inside of the package." ``colcon
-  build`` copies them to ``share/competition_bringup/launch`` in the
-  install folder, where ``ros2 launch`` looks.
-- ``<exec_depend>``: needed to run, not to build.
-- With ``--symlink-install``, the installed launch files are links. The
-  launch folder in the install folder, and where its
-  ``battery_launch.py`` leads in the end:
+``<depend>``: a package this one needs to build and to run.
+``<test_depend>``: needed only for the tests. Add a ``<depend>`` line
+when a node imports from another package.
 
-.. output: launch_installed.txt all
+setup.py: Entry Points Name the Executables
+-------------------------------------------
+
+.. code: ros/lecture9/competition_nodes/setup.py all
+
+.. code-block:: python
+   :caption: lecture9/competition_nodes/setup.py
+
+   from setuptools import find_packages, setup
+
+   package_name = 'competition_nodes'
+
+   setup(
+       name=package_name,
+       version='0.0.0',
+       packages=find_packages(exclude=['test']),
+       data_files=[
+           ('share/ament_index/resource_index/packages',
+               ['resource/' + package_name]),
+           ('share/' + package_name, ['package.xml']),
+       ],
+       install_requires=['setuptools'],
+       zip_safe=True,
+       maintainer='Zeid Kootbally',
+       maintainer_email='zeidk@umd.edu',
+       description='Lecture 9 nodes: robotics competition',
+       license='Apache-2.0',
+       extras_require={
+           'test': [
+               'pytest',
+           ],
+       },
+       entry_points={
+           'console_scripts': [
+               'minimal_node = competition_nodes.minimal_node:main',
+               'scout_node = competition_nodes.scout_node:main',
+               'heartbeat_node = competition_nodes.heartbeat_node:main',
+               'battery_publisher = competition_nodes.battery_publisher:main',
+               'battery_monitor = competition_nodes.battery_monitor:main',
+           ],
+       },
+   )
+
+- ``ros2 pkg create`` wrote ``setup.py`` with an empty
+  ``console_scripts`` list. The five lines in it were added by hand; the
+  difference from the generated file:
+
+.. output: setup_py_diff.txt all
 
 .. code-block:: text
 
-   battery_launch.py
-   robot_launch.py
-   settings_launch.py
-   team_launch.py
-   two_robots_launch.py
-   watch_launch.py
-   lecture9/competition_bringup/launch/battery_launch.py
+   26a27,31
+   >             'minimal_node = competition_nodes.minimal_node:main',
+   >             'scout_node = competition_nodes.scout_node:main',
+   >             'heartbeat_node = competition_nodes.heartbeat_node:main',
+   >             'battery_publisher = competition_nodes.battery_publisher:main',
+   >             'battery_monitor = competition_nodes.battery_monitor:main',
 
-So an edited launch file needs no new build. A new one does: ``glob()``
-in ``setup.py`` runs at build time (Exercise 4's solution shows the
-error).
+- Each line is ``executable = package.module:function``.
+  ``ros2 run competition_nodes battery_publisher`` runs ``main()`` of
+  ``competition_nodes/battery_publisher.py``.
+- ``setup.cfg`` sends the executables to ``lib/competition_nodes`` in
+  the install folder, where ``ros2 run`` looks for them:
 
-Running a Launch File
----------------------
+.. code: ros/lecture9/competition_nodes/setup.cfg all
+
+.. code-block:: text
+   :caption: lecture9/competition_nodes/setup.cfg
+
+   [develop]
+   script_dir=$base/lib/competition_nodes
+   [install]
+   install_scripts=$base/lib/competition_nodes
+
+Build with colcon, Then Source the Workspace
+--------------------------------------------
 
 .. code-block:: bash
 
-   ros2 launch competition_bringup battery_launch.py
+   cd ~/ros_ws
+   colcon build --symlink-install
 
-.. output: launch_battery.txt all
-
-.. code-block:: text
-
-   [INFO] [launch]: All log files can be found below ~/.ros/log/...
-   [INFO] [launch]: Default logging verbosity is set to INFO
-   [INFO] [battery_monitor-1]: process started with pid [...]
-   [INFO] [battery_publisher-2]: process started with pid [...]
-   [battery_monitor-1] [INFO] [battery_monitor]: 16%: active
-   [battery_publisher-2] [INFO] [battery_publisher]: Published 16%
-   [battery_publisher-2] [INFO] [battery_publisher]: Published 14%
-   [battery_monitor-1] [INFO] [battery_monitor]: 14%: active
-   [battery_publisher-2] [INFO] [battery_publisher]: Published 12%
-   [battery_monitor-1] [INFO] [battery_monitor]: 12%: active
-
-- ``ros2 launch <package> <file>``. Each process gets a label, its
-  executable and a number in start order: ``[battery_monitor-1]``. Its
-  log lines follow the label.
-- This is one run's first lines: the order of lines from two processes
-  can change from run to run.
-
-Ctrl+C Stops Every Node of the Launch
--------------------------------------
-
-The last lines of the same run, after Ctrl+C:
-
-.. output: launch_battery_end.txt all
+.. output: colcon_build.txt all
 
 .. code-block:: text
 
-   [INFO] [battery_monitor-1]: process has finished cleanly [pid ...]
-   [INFO] [battery_publisher-2]: process has finished cleanly [pid ...]
+   Starting >>> competition_nodes
+   Finished <<< competition_nodes [-.--s]
 
-Ctrl+C in a terminal sends the signal ``SIGINT`` to the terminal's
-**foreground process group**: every process of the command running in
-that terminal. The nodes that launch starts are in launch's process group
-(measured, while ``battery_launch.py`` ran):
-
-.. output: launch_pgid.txt all
-
-.. code-block:: text
-
-   children: 2; in launch's process group: yes
-
-So each node gets the ``SIGINT``; its first ``except`` of Lecture 8
-catches it, and its ``finally`` cleans up. Ten more runs, recorded with
-the other outputs (one recording), each stopped with one ``SIGINT`` to all
-its processes:
-
-.. output: launch_runs.txt all
-
-.. code-block:: text
-
-   run  1: first: 16%: active, clean exits: 2, errors: none
-   run  2: first: 16%: active, clean exits: 2, errors: none
-   run  3: first: 16%: active, clean exits: 2, errors: none
-   run  4: first: 16%: active, clean exits: 2, errors: none
-   run  5: first: 16%: active, clean exits: 2, errors: none
-   run  6: first: 16%: active, clean exits: 2, errors: none
-   run  7: first: 16%: active, clean exits: 2, errors: none
-   run  8: first: 16%: active, clean exits: 2, errors: none
-   run  9: first: 16%: active, clean exits: 2, errors: none
-   run 10: first: 16%: active, clean exits: 2, errors: none
-
-``code/launch_ctrl_c.sh`` in the slides repository stopped the same launch
-the same way 40 times; the last line of its record:
-
-.. output: launch_ctrl_c.txt 41
-
-.. code-block:: text
-
-   40 of 40 runs: both processes finished cleanly, no error
-
-An Error Raised by the Shutdown Itself
---------------------------------------
-
-The ``SIGINT`` can shut ROS 2 down while ``spin()`` starts its next wait,
-or while a callback runs. ``spin()`` then raises
-``rclpy._rclpy_pybind11.RCLError``, with one of two messages (each cut
-after its first comma):
-
-.. output: shutdown_errors.txt all
-
-.. code-block:: text
-
-   failed to initialize wait set: the given context is not valid, ...
-   Failed to publish: publisher's context is invalid, ...
-
-- With only the first ``except`` (Lecture 8's code before 2026-10-16),
-  two such nodes under launch printed this traceback in 9 of 107 runs (the
-  independent check) and in 3 of 40 runs (2026-10-16), and two
-  ``ros2 run`` commands in 1 of 40 runs. The traceback of the first
-  message, recorded on 2026-10-14 (folders shortened):
-
-.. output: shutdown_traceback_wait.txt all
-
-.. code-block:: text
-
-   [battery_monitor-1] Traceback (most recent call last):
-   [battery_monitor-1]   File ".../ros_ws/install/competition_nodes/lib/competition_nodes/battery_monitor", line 33, in <module>
-   [battery_monitor-1]     sys.exit(load_entry_point('competition-nodes', 'console_scripts', 'battery_monitor')())
-   [battery_monitor-1]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   [battery_monitor-1]   File ".../ros_ws/build/competition_nodes/competition_nodes/battery_monitor.py", line 31, in main
-   [battery_monitor-1]     rclpy.spin(node)
-   [battery_monitor-1]   File ".../rclpy/__init__.py", line 247, in spin
-   [battery_monitor-1]     executor.spin_once()
-   [battery_monitor-1]   File ".../rclpy/executors.py", line 926, in spin_once
-   [battery_monitor-1]     self._spin_once_impl(timeout_sec)
-   [battery_monitor-1]   File ".../rclpy/executors.py", line 907, in _spin_once_impl
-   [battery_monitor-1]     handler, entity, node = self.wait_for_ready_callbacks(
-   [battery_monitor-1]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   [battery_monitor-1]   File ".../rclpy/executors.py", line 877, in wait_for_ready_callbacks
-   [battery_monitor-1]     return next(self._cb_iter)
-   [battery_monitor-1]            ^^^^^^^^^^^^^^^^^^^
-   [battery_monitor-1]   File ".../rclpy/executors.py", line 757, in _wait_for_ready_callbacks
-   [battery_monitor-1]     wait_set = _rclpy.WaitSet(
-   [battery_monitor-1]                ^^^^^^^^^^^^^^^
-   [battery_monitor-1] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutdown() was called., at ./src/rcl/wait.c:130
-   [INFO] [battery_publisher-2]: process has finished cleanly [pid ...]
-   [ERROR] [battery_monitor-1]: process has died [pid ..., exit code 1, cmd '.../ros_ws/install/competition_nodes/lib/competition_nodes/battery_monitor --ros-args'].
-
-- The second ``except`` of Lecture 8's ``main()`` drops any error once
-  ``rclpy.ok()`` is ``False``, and raises it again while ROS 2 still
-  runs. With it: 0 tracebacks in 40 launch runs and in 40 ``ros2 run``
-  runs, every exit code 0.
-- Without the second ``except``, a run is clean with a chance of about
-  1 - 9/107 = 0.916, so ten clean runs in a row still happen about 4
-  times in 10 (0.916 to the power 10 is 0.42). Ten clean runs alone prove
-  little; the 40-run counts are the evidence.
-
-What a Node Action Can Set
---------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 40 28 32
-   :class: compact-table
-
-   * - Argument of ``Node()``
-     - Command line
-     - Example
-   * - ``package=``, ``executable=``
-     - ``ros2 run``
-     - ``battery_launch.py``
-   * - ``namespace='robot1'``
-     - ``-r __ns:=/robot1``
-     - ``two_robots_launch.py``
-   * - ``name='robot2_watch'``
-     - ``-r __node:=...``
-     - ``watch_launch.py``
-   * - ``remappings=[(old, new)]``
-     - ``-r old:=new``
-     - ``watch_launch.py``
-   * - ``parameters=[{name: value}]``
-     - ``-p name:=value``
-     - ``settings_launch.py``
-
-Each argument does what the command line of `Namespaces`_ and
-`Remapping`_ did; the next sections check that launch passes them to the
-node as ROS arguments. A namespace in ``Node()`` may leave out the first
-``/``: ``'robot1'`` gave ``/robot1``.
-
-Two Robots from One Launch File
--------------------------------
-
-.. code: ros/lecture9/competition_bringup/launch/two_robots_launch.py all
-
-.. code-block:: python
-   :caption: competition_bringup/launch/two_robots_launch.py
-
-   """Two robots, each with its battery nodes in its own namespace (Lecture 9)."""
-
-   from launch import LaunchDescription
-   from launch_ros.actions import Node
-
-
-   def generate_launch_description():
-       nodes = []
-       for robot in ['robot1', 'robot2']:  # A launch file is Python code
-           nodes.append(Node(package='competition_nodes', namespace=robot,
-                             executable='battery_publisher'))
-           nodes.append(Node(package='competition_nodes', namespace=robot,
-                             executable='battery_monitor'))
-       return LaunchDescription(nodes)
-
-``ros2 node list`` while it runs:
-
-.. output: two_robots_nodes.txt all
-
-.. code-block:: text
-
-   /robot1/battery_monitor
-   /robot1/battery_publisher
-   /robot2/battery_monitor
-   /robot2/battery_publisher
-
-The command line of each process it started (``ps -o args``, with the
-folders left out):
-
-.. output: launch_ps.txt all
-
-.. code-block:: text
-
-   battery_publisher --ros-args -r __ns:=/robot1
-   battery_monitor --ros-args -r __ns:=/robot1
-   battery_publisher --ros-args -r __ns:=/robot2
-   battery_monitor --ros-args -r __ns:=/robot2
-
-A launch file is Python: a loop makes four ``Node`` actions, and launch
-turned ``namespace=`` into ``-r __ns:=``.
-
-Renaming and Remapping in a Launch File
----------------------------------------
-
-.. code: ros/lecture9/competition_bringup/launch/watch_launch.py all
-
-.. code-block:: python
-   :caption: competition_bringup/launch/watch_launch.py
-
-   """Watch robot2's battery from outside its namespace (Lecture 9)."""
-
-   from launch import LaunchDescription
-   from launch_ros.actions import Node
-
-
-   def generate_launch_description():
-       watch = Node(
-           package='competition_nodes',
-           executable='battery_monitor',
-           name='robot2_watch',  # Replaces the name written in the code
-           remappings=[('battery', '/robot2/battery')],
-       )
-       return LaunchDescription([watch])
-
-Its process (``ps``, one ROS argument per line), and its first lines,
-while ``two_robots_launch.py`` runs:
-
-.. output: watch_ps.txt all
-
-.. code-block:: text
-
-   battery_monitor --ros-args
-       -r __node:=robot2_watch
-       -r battery:=/robot2/battery
-
-.. output: watch_launch.txt all
-
-.. code-block:: text
-
-   [battery_monitor-1] [INFO] [robot2_watch]: 16%: active
-   [battery_monitor-1] [INFO] [robot2_watch]: 14%: active
-   [battery_monitor-1] [INFO] [robot2_watch]: 12%: active
-
-The same rules as in `Remapping a Topic Name`_, now in a file:
-``remappings`` is a list of pairs, the name in the code and its
-replacement.
-
-A Parameter Set in a Launch File
---------------------------------
-
-.. code: ros/lecture9/competition_bringup/launch/settings_launch.py all
-
-.. code-block:: python
-   :caption: competition_bringup/launch/settings_launch.py
-
-   """A settings node for robot1, with a parameter set at start (Lecture 9)."""
-
-   from launch import LaunchDescription
-   from launch_ros.actions import Node
-
-
-   def generate_launch_description():
-       settings = Node(
-           package='demo_nodes_cpp',
-           executable='parameter_blackboard',  # Accepts any parameter
-           namespace='robot1',
-           parameters=[{'max_speed_mps': 2.0}],  # Lecture 7's scout speed
-       )
-       return LaunchDescription([settings])
+   Summary: 1 package finished [-.--s]
 
 .. code-block:: bash
 
-   ros2 launch competition_bringup settings_launch.py         # Terminal 1
-   ros2 param get /robot1/parameter_blackboard max_speed_mps  # Terminal 2
+   source install/setup.bash
+   ros2 pkg executables competition_nodes
 
-.. output: settings_param.txt all
-
-.. code-block:: text
-
-   Double value is: 2.0
-
-.. output: settings_ps.txt all
+.. output: pkg_executables.txt all
 
 .. code-block:: text
 
-   parameter_blackboard --ros-args
-       -r __ns:=/robot1
-       --params-file /tmp/launch_params_...
+   competition_nodes battery_monitor
+   competition_nodes battery_publisher
+   competition_nodes heartbeat_node
+   competition_nodes minimal_node
+   competition_nodes scout_node
 
-``parameters`` is a list of dictionaries. Launch wrote them to a file and
-passed it with ``--params-file`` (the ``ps`` lines; the file's random
-name is replaced by ``...``).
+Build from the workspace folder: colcon writes ``build``, ``install``, and
+``log`` into the folder it runs in. Run in ``src``, it put them there:
+
+.. output: build_in_src_ls.txt all
+
+.. code-block:: text
+
+   build
+   enpm605-spring-2027-ros
+   install
+   log
+
+The build times are blanked: they change on every build.
+
+The package's style tests pass:
+
+.. code-block:: bash
+
+   colcon test --packages-select competition_nodes
+   colcon test-result --all
+
+.. output: colcon_test.txt all
+
+.. code-block:: text
+
+   build/competition_nodes/pytest.xml: 3 tests, 0 errors, 0 failures, 1 skipped
+
+   Summary: 3 tests, 0 errors, 0 failures, 1 skipped
+
+The skipped test is ``test_copyright.py``, which ``ros2 pkg create``
+writes with a ``skip`` mark until the files have a copyright header.
+
+The Four Folders of a Workspace, After a Build
+----------------------------------------------
+
+.. code-block:: bash
+
+   cd ~/ros_ws
+   ls
+
+.. output: ws_ls.txt all
+
+.. code-block:: text
+
+   build
+   install
+   log
+   src
+
+- ``src``: your packages, as source code. You edit only this folder.
+- The colcon tutorial: "The build directory will be where intermediate
+  files are stored." "The install directory is where each package will
+  be installed to." "The log directory contains various logging
+  information about each colcon invocation."
+- ``build``, ``install``, and ``log`` are made again by the next
+  ``colcon build``: never edit or commit them. The course repository is
+  inside ``src``, so they are not in it.
+
+Underlay and Overlay: Source ROS 2 First, Then Your Workspace
+-------------------------------------------------------------
+
+The ROS 2 docs: "In a typical ROS 2 setup, the core ROS 2 installation
+is the underlay. A local
+workspace sourced after that installation is an overlay".
+
+A terminal that sourced ROS 2 but not the workspace:
+
+.. code-block:: bash
+
+   ros2 run competition_nodes minimal_node
+
+.. output: run_unsourced.txt all
+
+.. code-block:: text
+
+   Package 'competition_nodes' not found
+
+After ``source install/setup.bash`` (paths shortened):
+
+.. code-block:: bash
+
+   ros2 pkg prefix competition_nodes
+   printenv AMENT_PREFIX_PATH
+
+.. output: pkg_prefix.txt all
+
+.. code-block:: text
+
+   .../ros_ws/install/competition_nodes
+   .../ros_ws/install/competition_nodes:/opt/ros/jazzy
+
+``AMENT_PREFIX_PATH`` lists where ROS 2 looks for packages: the overlay
+first, then the underlay ``/opt/ros/jazzy``. Source your workspace in
+every new terminal, after ROS 2.
+
+A Symlink Install, and the Python That Runs a Node
+--------------------------------------------------
+
+- The colcon tutorial: ``--symlink-install`` "allows the installed files
+  to be changed by changing the files in the source space (e.g. Python
+  files or other non-compiled resources) for faster iteration." Edit a
+  node's ``.py`` file and run it again, with no new build (Exercise 2
+  does this).
+- A new entry point in ``setup.py`` needs ``colcon build`` again: the
+  build writes the executable file.
+
+The first line of the executable the build wrote:
+
+.. code-block:: bash
+
+   cd install/competition_nodes/lib/competition_nodes
+   head -n 1 battery_publisher
+
+.. output: shebang.txt all
+
+.. code-block:: text
+
+   #!/usr/bin/python3
+
+``ros2 run`` runs that file with Ubuntu's Python, ``/usr/bin/python3``,
+not the course's uv environment (``.venv``, Lecture 1). A node imports
+Ubuntu's and ROS 2's packages; a package added with ``uv add`` is not
+there.
 
 
-Arguments, Conditions, Groups, Includes
+Writing Nodes with rclpy
 ====================================================
 
-A Launch Argument Is Declared, Then Read
-----------------------------------------
-
-.. code: ros/lecture9/competition_bringup/launch/robot_launch.py all
-
-.. code-block:: python
-   :caption: competition_bringup/launch/robot_launch.py
-
-   """One robot: its battery nodes in a namespace you choose (Lecture 9)."""
-
-   from launch import LaunchDescription
-   from launch.actions import DeclareLaunchArgument, GroupAction
-   from launch.conditions import IfCondition
-   from launch.substitutions import LaunchConfiguration
-   from launch_ros.actions import Node, PushROSNamespace
-
-
-   def generate_launch_description():
-       robot = LaunchConfiguration('robot')
-       with_monitor = LaunchConfiguration('with_monitor')
-       return LaunchDescription([
-           DeclareLaunchArgument('robot', default_value='robot1',
-                                 description='Namespace of the robot'),
-           DeclareLaunchArgument('with_monitor', default_value='true',
-                                 description='Start the battery monitor'),
-           GroupAction([
-               PushROSNamespace(robot),  # For every node in this group
-               Node(package='competition_nodes',
-                    executable='battery_publisher'),
-               Node(package='competition_nodes',
-                    executable='battery_monitor',
-                    condition=IfCondition(with_monitor)),
-           ]),
-       ])
-
-- ``DeclareLaunchArgument()``: the argument's name, its default value,
-  and a description. A value is always a string.
-- ``LaunchConfiguration('robot')`` is a **substitution**. The tutorial
-  "Using substitutions": "Substitutions are variables that are only
-  evaluated during execution of the launch description".
-- So ``robot`` holds no value yet when ``generate_launch_description()``
-  returns; launch reads the value later, when it starts the nodes.
-
-Seeing and Setting Launch Arguments
+A Minimal Node, Written as a Script
 -----------------------------------
 
-.. code-block:: bash
-
-   ros2 launch competition_bringup robot_launch.py --show-args
-
-.. output: show_args.txt all
-
-.. code-block:: text
-
-   Arguments (pass arguments as '<name>:=<value>'):
-
-       'robot':
-           Namespace of the robot
-           (default: 'robot1')
-
-       'with_monitor':
-           Start the battery monitor
-           (default: 'true')
-
-.. code-block:: bash
-
-   ros2 launch competition_bringup robot_launch.py robot:=robot2
-   ros2 node list  # In a second terminal
-
-.. output: robot2_nodes.txt all
-
-.. code-block:: text
-
-   /robot2/battery_monitor
-   /robot2/battery_publisher
-
-``name:=value`` after the file name sets an argument; an argument not
-given keeps its default.
-
-A Group with Its Own Namespace, and a Condition
------------------------------------------------
-
-- ``GroupAction``: a list of actions handled together.
-  ``PushROSNamespace(robot)`` gives every node after it in the group the
-  namespace. The tutorial "Managing large projects": it "has to be the
-  first action in the list for the following actions to apply the
-  namespace."
-- ``condition=IfCondition(with_monitor)``: the monitor starts only if
-  the argument is true. ``UnlessCondition`` does the opposite.
-
-What Counts as True
--------------------
-
-.. code-block:: bash
-
-   ros2 launch competition_bringup robot_launch.py with_monitor:=false
-   ros2 node list
-
-.. output: no_monitor_nodes.txt all
-
-.. code-block:: text
-
-   /robot1/battery_publisher
-
-With ``with_monitor:=yes``:
-
-.. output: bad_condition.txt all
-
-.. code-block:: text
-
-   [INFO] [launch]: All log files can be found below ~/.ros/log/...
-   [INFO] [launch]: Default logging verbosity is set to INFO
-   [ERROR] [launch]: Caught exception in launch (see debug for traceback): invalid condition expression, expected one of [true, 1, false, 0] but got 'yes', expanded from '<launch.substitutions.launch_configuration.LaunchConfiguration object at 0x...>'
-   ros2 launch exit status: 1
-
-``ros2 node list`` a few seconds after ``ros2 launch`` ended:
-
-.. output: bad_condition_after.txt all
-
-.. code-block:: text
-
-   /robot1/battery_publisher
-
-1. launch's source (``evaluate_condition_expression()``): the value is
-   stripped and lowercased; ``true`` and ``1`` are true, ``false`` and
-   ``0`` are false. Any other value is an error.
-2. The publisher had started before launch read the condition, and it
-   kept running after launch ended. ``ros2 launch`` printed no process
-   ID for it: find it with ``ps -ef | grep battery_publisher``, and stop it
-   with ``kill`` and the process ID that shows.
-
-Including a Launch File
------------------------
-
-.. code: ros/lecture9/competition_bringup/launch/team_launch.py all
+.. code: ros/lecture9/competition_nodes/competition_nodes/minimal_node.py all
 
 .. code-block:: python
-   :caption: competition_bringup/launch/team_launch.py
+   :caption: competition_nodes/minimal_node.py
 
-   """A team of two robots: robot_launch.py, included twice (Lecture 9)."""
+   """A node written as a script, without a class (Lecture 9)."""
 
-   from launch import LaunchDescription
-   from launch.actions import GroupAction, IncludeLaunchDescription
-   from launch.substitutions import PathJoinSubstitution
-   from launch_ros.substitutions import FindPackageShare
-
-
-   def generate_launch_description():
-       robot_launch = PathJoinSubstitution([
-           FindPackageShare('competition_bringup'), 'launch',
-           'robot_launch.py'])
-       # Each include is in a group, so its arguments stay in that group
-       robot1 = GroupAction([IncludeLaunchDescription(
-           robot_launch, launch_arguments={'robot': 'robot1'}.items())])
-       robot2 = GroupAction([IncludeLaunchDescription(
-           robot_launch, launch_arguments={
-               'robot': 'robot2', 'with_monitor': 'false'}.items())])
-       return LaunchDescription([robot2, robot1])
-
-- ``FindPackageShare('competition_bringup')``: the package's ``share``
-  folder in the install folder. ``PathJoinSubstitution`` adds
-  ``launch/robot_launch.py`` to it.
-- ``IncludeLaunchDescription``: the actions of ``robot_launch.py``, with
-  ``launch_arguments`` as if typed as ``name:=value``.
-- Each include is in its own ``GroupAction``: `Each Include in Its Own
-  Group`_ shows why.
-
-Running the Team
-----------------
-
-.. figure:: /_static/images/l9/launch_tree.svg
-   :alt: A tree of launch files. Tag 1: the box team_launch.py, with arrows down to two boxes. Tag 2: robot_launch.py with robot:=robot2 and with_monitor:=false, with an arrow down to a dashed box, the namespace /robot2, holding the node battery_publisher. Tag 3: robot_launch.py with robot:=robot1, with an arrow down to the dashed box /robot1, holding the nodes battery_publisher and battery_monitor.
-   :width: 75%
-
-   1: ``team_launch.py``, run with
-   ``ros2 launch competition_bringup team_launch.py``. 2: robot2,
-   ``with_monitor:=false``, so only its publisher starts. 3: robot1,
-   ``with_monitor`` keeps its default, ``true``.
-
-The Team's Nodes and Topics
----------------------------
-
-.. output: team_started.txt all
-
-.. code-block:: text
-
-   [INFO] [battery_publisher-1]: process started with pid [...]
-   [INFO] [battery_publisher-2]: process started with pid [...]
-   [INFO] [battery_monitor-3]: process started with pid [...]
-
-``ros2 node list``:
-
-.. output: team_nodes.txt all
-
-.. code-block:: text
-
-   /robot1/battery_monitor
-   /robot1/battery_publisher
-   /robot2/battery_publisher
-
-``ros2 topic list``:
-
-.. output: team_topics.txt all
-
-.. code-block:: text
-
-   /parameter_events
-   /robot1/battery
-   /robot2/battery
-   /rosout
-
-- Three processes from one command: robot2 first, as in the list of
-  ``team_launch.py``. The labels number the processes of the whole
-  launch, across both includes.
-- ``/robot2/battery`` has a publisher and no subscriber: robot2 has no
-  monitor.
-
-Each Include in Its Own Group
------------------------------
-
-``lecture9/errors/team_leak_launch.py`` makes the same includes, without
-groups. Run it by its path, from the ROS repository's folder:
-
-.. code: ros/lecture9/errors/team_leak_launch.py all
-
-.. code-block:: python
-   :caption: lecture9/errors/team_leak_launch.py
-
-   """An include's arguments reach the next include (Lecture 9)."""
-
-   # robot2 is included first, with with_monitor false; robot1 is included
-   # next and does not set with_monitor. Run it by its path, from the ROS
-   # repository's folder: ros2 launch lecture9/errors/team_leak_launch.py
-
-   from launch import LaunchDescription
-   from launch.actions import IncludeLaunchDescription
-   from launch.substitutions import PathJoinSubstitution
-   from launch_ros.substitutions import FindPackageShare
-
-
-   def generate_launch_description():
-       robot_launch = PathJoinSubstitution([
-           FindPackageShare('competition_bringup'), 'launch',
-           'robot_launch.py'])
-       robot2 = IncludeLaunchDescription(
-           robot_launch, launch_arguments={
-               'robot': 'robot2', 'with_monitor': 'false'}.items())
-       robot1 = IncludeLaunchDescription(  # Does not set with_monitor
-           robot_launch, launch_arguments={'robot': 'robot1'}.items())
-       return LaunchDescription([robot2, robot1])
-
-.. code-block:: bash
-
-   ros2 launch lecture9/errors/team_leak_launch.py
-   ros2 node list  # In a second terminal
-
-.. output: leak_nodes.txt all
-
-.. code-block:: text
-
-   /robot1/battery_publisher
-   /robot2/battery_publisher
-
-- robot1 has no monitor. The include of robot2 set ``with_monitor`` to
-  ``false``, and the value stayed set for the next include.
-- The docstring of ``GroupAction``: "When scoped=True, changes to launch
-  configurations and environment variables are limited to the scope of
-  actions in the group action." ``scoped`` is ``True`` by default.
-
-
-Executors
-====================================================
-
-An Executor Runs the Callbacks
-------------------------------
-
-The ROS 2 documentation on executors: "Execution management in ROS 2 is
-handled by Executors. An Executor uses one or more threads of the
-underlying operating system to invoke the callbacks of subscriptions,
-timers, service servers, action servers, etc. on incoming messages and
-events."
-
-- A **thread** is one sequence of steps inside a process. A process can
-  run several threads at once; they share the process's memory, so they
-  see the same objects (the
-  :doc:`Memory reading </reading_material/memory/mem_index>`,
-  "Objects Live on the Heap").
-- Lecture 8's ``rclpy.spin(node)`` used an executor: it adds the node to
-  a ``SingleThreadedExecutor`` that rclpy makes once
-  (``get_global_executor()`` in ``rclpy/__init__.py``).
-- rclpy's docstring: a ``SingleThreadedExecutor`` "Runs callbacks in the
-  thread that calls" ``spin()``. One thread: one callback at a time.
-
-Step 1: A Controller with Two Timers
-------------------------------------
-
-.. code: ros/lecture9/competition_executors/competition_executors/robot_controller.py all
-
-.. code-block:: python
-   :caption: competition_executors/robot_controller.py
-
-   """A controller with a slow callback and a fast one (Lecture 9)."""
-
-   import time
-
-   from rclpy.node import Node
-
-   PLAN_PERIOD_S = 1.0  # One plan per second, chosen for this example
-   CHECK_PERIOD_S = 0.1  # Ten checks per second, chosen for this example
-
-
-   class RobotController(Node):
-       """Plans a route every 1.0 s and checks safety every 0.1 s."""
-
-       def __init__(self, plan_s=0.5, plan_group=None, check_group=None):
-           super().__init__('robot_controller')
-           self._groups = (plan_group, check_group)  # Keep both groups
-           self._plan_s = plan_s  # How long one plan takes, in seconds
-           self._plans_done = 0
-           self._t0 = time.monotonic()
-           self._last_check = self._t0
-           self._plan_timer = self.create_timer(
-               PLAN_PERIOD_S, self._plan, callback_group=plan_group)
-           self._check_timer = self.create_timer(
-               CHECK_PERIOD_S, self._check_safety,
-               callback_group=check_group)
-
-       def _plan(self):
-           done = self._plans_done  # Read at the start of the plan
-           self._log('plan start')
-           time.sleep(self._plan_s)  # Stands for the work of planning a route
-           self._plans_done = done + 1  # Written back plan_s seconds later
-           self._log(f'plan end, plans done: {self._plans_done}')
-
-       def _check_safety(self):
-           now = time.monotonic()
-           gap = now - self._last_check
-           self._last_check = now
-           if gap > 1.5 * CHECK_PERIOD_S:  # Late: over 0.15 s since the last
-               self._log(f'check late: {gap:.2f} s since the last')
-
-       def _log(self, text):
-           elapsed = time.monotonic() - self._t0
-           self.get_logger().info(f'{elapsed:.2f} s: {text}')
-
-- One plan per second, and ten safety checks per second (both chosen for
-  this example). A plan takes ``plan_s`` seconds: 0.5 by default
-  (chosen).
-- ``plan_group`` and ``check_group`` are callback groups: sets of
-  callbacks (`Callback Groups`_). Left as ``None``, both timers go to the
-  node's **default group**, the one group every node has from the start.
-
-Step 2: The Slow Callback and the Fast One
-------------------------------------------
-
-- ``time.sleep()`` stands for the work of planning: the thread waits for
-  ``plan_s`` seconds. A plan reads the count of plans done at its start
-  and writes it back at its end.
-- A check logs only when it is late: more than 1.5 periods (0.15 s)
-  since the check before. Every log line starts with the seconds since
-  the node was made.
-
-Step 3: Spinning with an Executor You Make
-------------------------------------------
-
-.. code: ros/lecture9/competition_executors/competition_executors/controller_runs.py all
-
-.. code-block:: python
-   :caption: competition_executors/controller_runs.py
-
-   """One RobotController, run by different executors (Lecture 9)."""
-
-   from competition_executors.robot_controller import RobotController
    import rclpy
-   from rclpy.callback_groups import (
-       MutuallyExclusiveCallbackGroup, ReentrantCallbackGroup)
-   from rclpy.executors import (
-       ExternalShutdownException, MultiThreadedExecutor, SingleThreadedExecutor)
-
-   THREADS = 4  # Threads in the pool, chosen for this example
-
-
-   def spin_until_ctrl_c(node, executor):
-       """Run the node's callbacks with the executor until Ctrl+C."""
-       executor.add_node(node)
-       try:
-           executor.spin()
-       except (KeyboardInterrupt, ExternalShutdownException):
-           pass
-       except Exception:  # Ctrl+C can also end spin() with an RCLError
-           if rclpy.ok():  # ROS 2 still running: a real error
-               raise
-       finally:
-           executor.shutdown()
-           node.destroy_node()
-           rclpy.try_shutdown()
-
-
-   def single_threaded(args=None):
-       rclpy.init(args=args)
-       node = RobotController()  # Both timers in the default group
-       spin_until_ctrl_c(node, SingleThreadedExecutor())
-
-
-   def multi_threaded(args=None):
-       rclpy.init(args=args)
-       node = RobotController()  # Both timers in the default group
-       spin_until_ctrl_c(node, MultiThreadedExecutor(num_threads=THREADS))
-
-
-   def two_groups(args=None):
-       rclpy.init(args=args)
-       node = RobotController(plan_group=MutuallyExclusiveCallbackGroup(),
-                              check_group=MutuallyExclusiveCallbackGroup())
-       spin_until_ctrl_c(node, MultiThreadedExecutor(num_threads=THREADS))
-
-
-   def slow_plan(args=None):
-       rclpy.init(args=args)
-       node = RobotController(plan_s=1.5,  # Longer than its 1.0 s period
-                              plan_group=MutuallyExclusiveCallbackGroup(),
-                              check_group=MutuallyExclusiveCallbackGroup())
-       spin_until_ctrl_c(node, MultiThreadedExecutor(num_threads=THREADS))
-
-
-   def reentrant_plan(args=None):
-       rclpy.init(args=args)
-       node = RobotController(plan_s=1.5,  # Longer than its 1.0 s period
-                              plan_group=ReentrantCallbackGroup(),
-                              check_group=MutuallyExclusiveCallbackGroup())
-       spin_until_ctrl_c(node, MultiThreadedExecutor(num_threads=THREADS))
-
-- ``add_node()`` then ``spin()``: what ``rclpy.spin()`` did in Lecture
-  8. ``executor.shutdown()`` stops the executor; the ``try`` is Lecture
-  8's.
-- The executor is made after ``rclpy.init()``: it needs the **ROS 2
-  context**, the object in which ``init()`` keeps this process's ROS 2
-  state (made by ``init()``, ended by ``shutdown()``). Made before, it
-  fails:
-
-.. output: executor_before_init.txt all
-
-.. code-block:: text
-
-   TypeError: 'NoneType' object does not support the context manager protocol
-
-Single-Threaded: The Check Waits for the Plan
----------------------------------------------
-
-.. code-block:: bash
-
-   ros2 run competition_executors single_threaded
-
-.. output: exec_single_threaded.txt all
-
-.. code-block:: text
-
-   [INFO] [robot_controller]: 1.00 s: plan start
-   [INFO] [robot_controller]: 1.52 s: plan end, plans done: 1
-   [INFO] [robot_controller]: 1.52 s: check late: 0.62 s since the last
-   [INFO] [robot_controller]: 2.00 s: plan start
-   [INFO] [robot_controller]: 2.50 s: plan end, plans done: 2
-   [INFO] [robot_controller]: 2.50 s: check late: 0.60 s since the last
-   [INFO] [robot_controller]: 3.00 s: plan start
-   [INFO] [robot_controller]: 3.50 s: plan end, plans done: 3
-   [INFO] [robot_controller]: 3.50 s: check late: 0.60 s since the last
-
-1. At 1.00 s the plan and a check are both due. One thread: the plan
-   ran first (in all 5 runs of `Five Runs of Each`_), until 1.52 s.
-2. The late check ran at 1.52 s, 0.62 s after the check before it: that
-   one ran at 1.52 - 0.62 = 0.90 s, just before the plan.
-3. The checks due at 1.0 to 1.5 s did not run: a late timer runs once,
-   not once per missed period.
-
-When Each Callback Ran
-----------------------
-
-.. figure:: /_static/images/l9/timeline.svg
-   :alt: A timeline from 0.6 s to 2.6 s after the node was made, in two panels. In each, the top row shows each plan as a bar and the bottom row each safety check as a tick. Tag 1, single-threaded: plans run from 1.00 to 1.52 s and from 2.00 to 2.50 s; no check runs during a plan, and the longest time between two checks is 0.62 s. Tag 2, multi-threaded, each timer in its own callback group: plans run from 1.00 to 1.50 s and from 2.00 to 2.50 s; the ticks go on during each plan, and the longest time between two checks is 0.10 s.
-   :width: 100%
-
-   1: a ``SingleThreadedExecutor``: no check during a plan. 2: a
-   ``MultiThreadedExecutor``, each timer in its own callback group
-   (`Two Groups: The Check Runs During the Plan`_): the checks go on.
-   A bar is one plan, a tick one check, from one run traced by
-   ``code/executor_trace.py`` in the slides repository. This is a time
-   axis, not a map.
-
-One Executor, Two Nodes, One Process
-------------------------------------
-
-.. code: ros/lecture9/competition_executors/competition_executors/battery_pair.py all
-
-.. code-block:: python
-   :caption: competition_executors/battery_pair.py
-
-   """Lecture 8's battery publisher and monitor in one process (Lecture 9)."""
-
-   from competition_nodes.battery_monitor import BatteryMonitor
-   from competition_nodes.battery_publisher import BatteryPublisher
-   import rclpy
-   from rclpy.executors import ExternalShutdownException, SingleThreadedExecutor
 
 
    def main(args=None):
        rclpy.init(args=args)
-       publisher = BatteryPublisher()
-       monitor = BatteryMonitor()
-       executor = SingleThreadedExecutor()
-       executor.add_node(publisher)  # One executor, one thread, two nodes
-       executor.add_node(monitor)
+       node = rclpy.create_node('minimal_node')  # The node's name
+       node.get_logger().info('Hello from ROS 2')
+       node.destroy_node()
+       rclpy.shutdown()
+
+.. code-block:: bash
+
+   ros2 run competition_nodes minimal_node
+
+.. output: minimal_node.txt all
+
+.. code-block:: text
+
+   [INFO] [minimal_node]: Hello from ROS 2
+
+The ROS 2 demos use single quotes, and the package's style test
+(``test_flake8.py``) asks for them: ``ament_flake8`` reports
+``Q000 Double quotes found but single quotes preferred`` for a file in
+double quotes. So the course's ROS code uses single quotes; the course's
+plain Python keeps Ruff's double quotes.
+
+What Each Call in minimal_node.py Does
+--------------------------------------
+
+1. ``rclpy.init(args=args)`` starts ROS 2 in this process. It comes
+   before any node is made.
+2. ``rclpy.create_node('minimal_node')`` makes a node named
+   ``minimal_node``. The name is what ``ros2 node list`` and the log line
+   show.
+3. ``node.get_logger().info(...)`` logs a message with severity ``INFO``:
+   to the terminal and to ``/rosout``
+   (`One Topic, Many Subscribers or Many Publishers`_).
+4. ``node.destroy_node()`` removes the node from the ROS 2 graph.
+5. ``rclpy.shutdown()`` stops ROS 2 in this process.
+
+- ``main(args=None)``: ``ros2 run`` calls ``main()`` with no argument,
+  through the entry point of `setup.py: Entry Points Name the
+  Executables`_. With ``args=None``, ``rclpy.init()`` reads the command
+  line itself (``rclpy/context.py`` passes ``sys.argv`` when ``args`` is
+  ``None``); Lecture 10 adds ROS arguments to it.
+- Use the logger, not ``print()``, in a node: a log line has a severity
+  and a node name, and it also goes to ``/rosout``.
+
+A Node Is an Object of a Subclass of Node
+-----------------------------------------
+
+.. code: ros/lecture9/competition_nodes/competition_nodes/scout_node.py all
+
+.. code-block:: python
+   :caption: competition_nodes/scout_node.py
+
+   """Lecture 8's ScoutNode, run as a node of a package (Lecture 9)."""
+
+   import rclpy
+   from rclpy.node import Node
+
+
+   class ScoutNode(Node):
+       """A node for the competition's scout robot."""
+
+       def __init__(self):
+           super().__init__('scout')  # Node.__init__ takes the node's name
+           self.max_speed_mps = 2.0  # Chosen for this example (Lecture 8)
+           self.get_logger().info(f'Top speed {self.max_speed_mps} m/s')
+
+
+   def main(args=None):
+       rclpy.init(args=args)
+       node = ScoutNode()
+       node.destroy_node()
+       rclpy.shutdown()
+
+.. code-block:: bash
+
+   ros2 run competition_nodes scout_node; ros2 node list
+
+.. output: scout_node.txt all
+
+.. code-block:: text
+
+   [INFO] [scout]: Top speed 2.0 m/s
+
+This is Lecture 8's ``ScoutNode``, now in a package. The class keeps the
+node's data as attributes (``self.max_speed_mps``); every node from now
+on is a class. ``ros2 node list`` printed nothing: the process had
+ended.
+
+A Timer Calls a Method Once per Period
+--------------------------------------
+
+.. code: ros/lecture9/competition_nodes/competition_nodes/heartbeat_node.py all
+
+.. code-block:: python
+   :caption: competition_nodes/heartbeat_node.py
+
+   """A node that stays alive and runs a timer callback (Lecture 9)."""
+
+   import rclpy
+   from rclpy.executors import ExternalShutdownException
+   from rclpy.node import Node
+
+
+   class HeartbeatNode(Node):
+       """Logs a numbered heartbeat once per second."""
+
+       def __init__(self):
+           super().__init__('heartbeat')
+           self._count = 0
+           # Call self._on_timer every 1.0 s (chosen for this example)
+           self._timer = self.create_timer(1.0, self._on_timer)
+
+       def _on_timer(self):
+           self._count += 1
+           self.get_logger().info(f'Heartbeat {self._count}')
+
+
+   def main(args=None):
+       rclpy.init(args=args)
+       node = HeartbeatNode()
        try:
-           executor.spin()
+           rclpy.spin(node)  # Runs callbacks until Ctrl+C
        except (KeyboardInterrupt, ExternalShutdownException):
            pass
        except Exception:  # Ctrl+C can also end spin() with an RCLError
            if rclpy.ok():  # ROS 2 still running: a real error
                raise
        finally:
-           executor.shutdown()
-           monitor.destroy_node()
-           publisher.destroy_node()
+           node.destroy_node()
            rclpy.try_shutdown()
+
+- ``create_timer(1.0, self._on_timer)`` asks ROS 2 to call
+  ``self._on_timer`` every 1.0 s. ``self._on_timer`` has no parentheses:
+  the method is passed, not called. It is a **callback** (Lecture 4, "A
+  Callback Is a Function That Other Code Calls Later").
+- ``self._count`` lives as long as the node, so each call adds 1 to the
+  last count.
+- The node keeps every timer it makes, even one not stored:
+  ``create_timer`` adds it to the node's list. Measured with a timer
+  whose result was not kept:
+
+.. output: timer_kept.txt all
+
+.. code-block:: text
+
+   timers the node keeps: 1
+
+- ``self._timer`` lets the class cancel or reset the timer later.
+
+spin() Runs the Callbacks Until Ctrl+C
+--------------------------------------
 
 .. code-block:: bash
 
-   ros2 run competition_executors battery_pair
+   ros2 run competition_nodes heartbeat_node
 
-.. output: battery_pair.txt all
+.. output: heartbeat.txt all
+
+.. code-block:: text
+
+   [INFO] [heartbeat]: Heartbeat 1
+   [INFO] [heartbeat]: Heartbeat 2
+   [INFO] [heartbeat]: Heartbeat 3
+
+- The ROS 2 tutorial: the node "spins" "(using spin()) so its callbacks
+  are called." Without ``spin()``, the timer never fires.
+- The first ``except`` and the ``finally`` of ``main()`` are those of the
+  talker of ``demo_nodes_py`` in Jazzy
+  (``/opt/ros/jazzy/lib/python3.12/site-packages/demo_nodes_py/topics/talker.py``);
+  `What Ctrl+C Does to spin()`_ explains both ``except`` clauses. The
+  node ran until Ctrl+C; its first three lines are shown.
+
+What Ctrl+C Does to spin()
+--------------------------
+
+.. code: lecture9/spin_probe.py all
+
+.. code-block:: python
+   :caption: lecture9/spin_probe.py
+
+   """What rclpy.spin() raises when the process gets a signal.
+
+   Needs ROS 2 Jazzy sourced. Stop it with Ctrl+C (SIGINT), or with kill
+   (SIGTERM). Prints the exception, whether ROS 2 is still running, and
+   what a second rclpy.shutdown() does.
+   """
+
+   import rclpy
+   from rclpy.executors import ExternalShutdownException
+
+   rclpy.init()
+   node = rclpy.create_node("spin_probe")
+   try:
+       rclpy.spin(node)
+   except (KeyboardInterrupt, ExternalShutdownException) as err:
+       print("spin raised", type(err).__name__, "| rclpy.ok():", rclpy.ok())
+   node.destroy_node()
+   try:
+       rclpy.shutdown()
+   except RuntimeError as err:
+       print("rclpy.shutdown() again:", type(err).__name__)
+   rclpy.try_shutdown()
+   print("rclpy.try_shutdown(): no error")
+
+Run once and stopped with Ctrl+C (SIGINT), then run again and stopped
+with ``kill`` (SIGTERM):
+
+.. output: spin_probe.txt all
+
+.. code-block:: text
+
+   spin raised KeyboardInterrupt | rclpy.ok(): False
+   rclpy.shutdown() again: RCLError
+   rclpy.try_shutdown(): no error
+   spin raised ExternalShutdownException | rclpy.ok(): False
+   rclpy.shutdown() again: RCLError
+   rclpy.try_shutdown(): no error
+
+1. Ctrl+C makes ``spin()`` raise ``KeyboardInterrupt``; the signal
+   ``SIGTERM`` (what ``kill`` sends) makes it raise
+   ``ExternalShutdownException``. The first ``except`` of
+   `spin() Runs the Callbacks Until Ctrl+C`_ catches both.
+2. In both cases ROS 2 is already shut down (``rclpy.ok()`` is
+   ``False``), and a second ``rclpy.shutdown()`` raises ``RCLError``.
+3. ``rclpy.try_shutdown()`` shuts down only if needed, so ``finally``
+   can call it in every case.
+4. Sometimes Ctrl+C shuts ROS 2 down in the middle of a step of
+   ``spin()``: while it starts its next wait, or while a callback
+   publishes. ``spin()`` then raises ``RCLError`` ("failed to initialize
+   wait set: the given context is not valid", or "Failed to publish:
+   publisher's context is invalid"). With only the first ``except``, that
+   printed a traceback in 9 of 107 measured runs of two nodes stopped
+   together by a launch file (Lecture 10), and in 1 of 40 runs of two
+   ``ros2 run`` commands. ``rclpy.ok()`` is ``False`` after the shutdown,
+   so the second ``except`` drops the error; an error raised while ROS 2
+   still runs is raised again. With it, Lecture 10 measured no traceback
+   (Lecture 10, "Ctrl+C Stops Every Node of the Launch").
+
+A Message Is a Python Object with One Attribute per Field
+---------------------------------------------------------
+
+.. code: lecture9/message_demo.py all
+
+.. code-block:: python
+   :caption: lecture9/message_demo.py
+
+   """A ROS 2 message is a Python object with one attribute per field.
+
+   Needs ROS 2 Jazzy sourced. Makes one message; no node, nothing sent.
+   """
+
+   from sensor_msgs.msg import BatteryState
+
+   msg = BatteryState()  # Every field starts at its default
+   print(msg.percentage, msg.present, msg.location == "")
+   msg.percentage = 0.16  # The message uses 0 to 1: 16% is 0.16
+   msg.present = True
+   print(msg.percentage, msg.present)
+   msg.percentage = "full"  # Not a float, and no error yet
+   print(msg.percentage)
+   try:
+       msg.charge_level = 3  # Not a field of BatteryState
+   except AttributeError as err:
+       print(type(err).__name__, err)
+
+.. output: message_demo.txt all
+
+.. code-block:: text
+
+   0.0 False True
+   0.16 True
+   full
+   AttributeError 'BatteryState' object has no attribute 'charge_level'
+
+The package ``sensor_msgs`` has a Python module ``msg`` with one class
+per message type. A wrong field name is refused; a wrong field type is
+not checked here (Lecture 7 found the same for a ``Point``).
+
+A Wrong Field Type Stops the Publisher's Process
+------------------------------------------------
+
+.. code: lecture9/errors/bad_publish.py all
+
+.. code-block:: python
+   :caption: lecture9/errors/bad_publish.py
+
+   """Publishing a message whose field has the wrong type.
+
+   Needs ROS 2 Jazzy sourced, with ROS_DOMAIN_ID set (not 0 in class).
+   """
+
+   import rclpy
+   from sensor_msgs.msg import BatteryState
+
+   rclpy.init()
+   node = rclpy.create_node("bad_publisher")
+   publisher = node.create_publisher(BatteryState, "battery_test", 10)
+   msg = BatteryState()
+   msg.percentage = "full"  # Accepted: fields are not checked here
+   print("publishing", flush=True)
+   publisher.publish(msg)  # The conversion to C checks the type
+   print("published")  # Never printed
+
+.. output: err_bad_publish.txt all
+
+.. code-block:: text
+
+   publishing
+   python: ./.obj-x86_64-linux-gnu/rosidl_generator_py/sensor_msgs/msg/_battery_state_s.c:133: sensor_msgs__msg__battery_state__convert_from_py: Assertion `PyFloat_Check(field)' failed.
+   exit status 134
+
+- The C code that converts the message checks the type, and its failed
+  assertion stops the process: exit status 134 is 128 + 6, the signal
+  ``SIGABRT``. No ``except`` can catch it.
+- With ``ROS_PYTHON_CHECK_FIELDS=1`` set, the assignment in
+  ``message_demo.py`` raises at once, in Python (last line of its
+  traceback):
+
+.. output: message_demo_checked.txt all
+
+.. code-block:: text
+
+   AssertionError: The 'percentage' field must be of type 'float'
+
+Step 1 of a Publisher: create_publisher() and a Timer
+-----------------------------------------------------
+
+.. code: ros/lecture9/competition_nodes/competition_nodes/battery_publisher.py all
+
+.. code-block:: python
+   :caption: competition_nodes/battery_publisher.py
+
+   """Publish a robot's battery level as it drains (Lecture 9)."""
+
+   import rclpy
+   from rclpy.executors import ExternalShutdownException
+   from rclpy.node import Node
+   from sensor_msgs.msg import BatteryState
+
+   DRAIN_PCT_PER_MIN = 2  # Rule 4 of Lecture 7, chosen for that example
+   # One message per second stands for one minute (chosen for this example)
+
+
+   class BatteryPublisher(Node):
+       """Publishes the battery level once per second."""
+
+       def __init__(self):
+           super().__init__('battery_publisher')
+           self._battery = 16  # Percent, chosen to cross 10% soon
+           self._publisher = self.create_publisher(
+               BatteryState, 'battery', 10)  # Topic name, queue size
+           self._timer = self.create_timer(1.0, self._publish_battery)
+
+       def _publish_battery(self):
+           msg = BatteryState()
+           msg.percentage = self._battery / 100  # The message uses 0 to 1
+           msg.present = True
+           self._publisher.publish(msg)
+           self.get_logger().info(f'Published {self._battery}%')
+           self._battery = max(0, self._battery - DRAIN_PCT_PER_MIN)
+
+
+   def main(args=None):
+       rclpy.init(args=args)
+       node = BatteryPublisher()
+       try:
+           rclpy.spin(node)
+       except (KeyboardInterrupt, ExternalShutdownException):
+           pass
+       except Exception:  # Ctrl+C can also end spin() with an RCLError
+           if rclpy.ok():  # ROS 2 still running: a real error
+               raise
+       finally:
+           node.destroy_node()
+           rclpy.try_shutdown()
+
+- ``create_publisher()`` takes the message type, the topic name, and the
+  queue size. ``'battery'`` has no ``/``, so the full name is
+  ``/battery``.
+- The ROS 2 tutorial: the "queue size" is "a required Quality of Service
+  (QoS) setting that limits the amount of queued messages if a
+  subscriber is not receiving them fast enough." 10 is the tutorial's
+  value.
+
+Step 2 of a Publisher: The Timer Callback Publishes a Message
+-------------------------------------------------------------
+
+- Each call of ``_publish_battery()`` makes a new message, fills two
+  fields, publishes it, and logs the level. The other fields keep their
+  defaults.
+- Rule 1 of Lecture 7 keeps the battery a whole percent; the message
+  wants 0 to 1, so 16 is sent as 16 / 100 = 0.16.
+- Rule 4 of Lecture 7: "A task uses 2% of the battery for each minute it
+  takes." The publisher treats the robot as always working on a task,
+  and one call stands for one minute, so the level drops by 2 at each
+  call. ``max(0, ...)`` stops it at 0.
+- ``main()`` is the one of `spin() Runs the Callbacks Until Ctrl+C`_,
+  with ``BatteryPublisher()``.
+
+A Subscriber: create_subscription() and Its Callback
+----------------------------------------------------
+
+.. code: ros/lecture9/competition_nodes/competition_nodes/battery_monitor.py all
+
+.. code-block:: python
+   :caption: competition_nodes/battery_monitor.py
+
+   """Subscribe to the battery level and report the status (Lecture 9)."""
+
+   import rclpy
+   from rclpy.executors import ExternalShutdownException
+   from rclpy.node import Node
+   from sensor_msgs.msg import BatteryState
+
+   LOW_BATTERY_PCT = 10  # Rule 3 of Lecture 7, chosen for that example
+
+
+   class BatteryMonitor(Node):
+       """Logs each battery level it receives, with the robot's status."""
+
+       def __init__(self):
+           super().__init__('battery_monitor')
+           self._subscription = self.create_subscription(
+               BatteryState, 'battery', self._on_battery, 10)
+
+       def _on_battery(self, msg):
+           level = round(msg.percentage * 100)  # A whole percent (rule 1)
+           if level < LOW_BATTERY_PCT:
+               self.get_logger().warning(f'{level}%: needs_recharge')
+           else:
+               self.get_logger().info(f'{level}%: active')
+
+
+   def main(args=None):
+       rclpy.init(args=args)
+       node = BatteryMonitor()
+       try:
+           rclpy.spin(node)
+       except (KeyboardInterrupt, ExternalShutdownException):
+           pass
+       except Exception:  # Ctrl+C can also end spin() with an RCLError
+           if rclpy.ok():  # ROS 2 still running: a real error
+               raise
+       finally:
+           node.destroy_node()
+           rclpy.try_shutdown()
+
+- ``create_subscription()`` takes the type, the topic name, the
+  callback, and the queue size. Type and name match the publisher's
+  (rules 1 and 2 of `Four Rules of a Topic`_).
+- ROS 2 calls ``_on_battery(msg)`` once for each message, while the node
+  spins. Rule 3: below 10%, the status is ``needs_recharge``, logged as a
+  warning.
+
+Running the Publisher and the Monitor
+-------------------------------------
+
+Terminal 1, started first:
+
+.. code-block:: bash
+
+   ros2 run competition_nodes battery_monitor
+
+.. output: battery_monitor.txt all
+
+.. code-block:: text
+
+   [INFO] [battery_monitor]: 16%: active
+   [INFO] [battery_monitor]: 14%: active
+   [INFO] [battery_monitor]: 12%: active
+   [INFO] [battery_monitor]: 10%: active
+   [WARN] [battery_monitor]: 8%: needs_recharge
+
+Terminal 2:
+
+.. code-block:: bash
+
+   ros2 run competition_nodes battery_publisher
+
+.. output: battery_publisher.txt all
 
 .. code-block:: text
 
    [INFO] [battery_publisher]: Published 16%
-   [INFO] [battery_monitor]: 16%: active
    [INFO] [battery_publisher]: Published 14%
-   [INFO] [battery_monitor]: 14%: active
+   [INFO] [battery_publisher]: Published 12%
+   [INFO] [battery_publisher]: Published 10%
+   [INFO] [battery_publisher]: Published 8%
 
-The executors docs, about rclcpp's three executors: "All three executors
-can be used with multiple nodes by calling add_node(..) for each node."
-``battery_pair`` shows the same in rclpy. While it runs,
-``ros2 node list`` shows both nodes:
+Both ran until Ctrl+C; the first five lines of each are shown.
 
-.. output: pair_nodes.txt all
+The Arithmetic Behind the Monitor's Output
+------------------------------------------
+
+1. The publisher starts at 16% (chosen for this example) and sends
+   16 / 100 = 0.16.
+2. Rule 4: "A task uses 2% of the battery for each minute it takes."
+   The robot is always working on a task, and each timer call stands for
+   one minute: 16 - 2 = 14, then 12, then 10, then 10 - 2 = 8.
+3. The monitor turns each message back into a whole percent with
+   ``round()`` (`Why the Monitor Rounds: percentage Is a float32`_ shows
+   why it must round).
+4. Rule 3: below 10%, the status is ``needs_recharge``. 16, 14, and 12
+   are not below 10. 10 is not below 10 either, so 10% is still
+   ``active``.
+5. 8 is below 10: the monitor logs ``8%: needs_recharge`` with severity
+   ``WARN``.
+
+The rule says "below 10%", so the code uses ``<``, not ``<=``. A test at
+exactly 10% is how you check that choice.
+
+Why the Monitor Rounds: percentage Is a float32
+-----------------------------------------------
+
+Started before the publisher, so that it gets the first message:
+
+.. code-block:: bash
+
+   ros2 topic echo --once --field percentage \
+       /battery sensor_msgs/msg/BatteryState
+
+.. output: echo_percentage.txt all
+
+.. code-block:: text
+
+   0.1599999964237213
+   ---
+
+1. The publisher set 0.16, a Python ``float``. The field is ``float32``
+   (`A Message Type Lists Typed Fields`_), so the message carries the
+   nearest ``float32``: 0.1599999964237213 (Lecture 6, "float32 Is Less
+   Precise than float64").
+2. The monitor computes 0.1599999964237213 × 100 = 15.999999642372131,
+   and ``round()`` gives 16.
+3. Without ``round()``, ``int()`` would cut it to 15, one percent too
+   low.
+
+Inspecting the Battery Nodes
+----------------------------
+
+While both nodes run:
+
+.. code-block:: bash
+
+   ros2 node info /battery_monitor
+
+.. output: node_info_monitor.txt 1-19
 
 .. code-block:: text
 
    /battery_monitor
-   /battery_publisher
+     Subscribers:
+       /battery: sensor_msgs/msg/BatteryState
+     Publishers:
+       /parameter_events: rcl_interfaces/msg/ParameterEvent
+       /rosout: rcl_interfaces/msg/Log
+     Service Servers:
+       /battery_monitor/describe_parameters: rcl_interfaces/srv/DescribeParameters
+       /battery_monitor/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+       /battery_monitor/get_parameters: rcl_interfaces/srv/GetParameters
+       /battery_monitor/get_type_description: type_description_interfaces/srv/GetTypeDescription
+       /battery_monitor/list_parameters: rcl_interfaces/srv/ListParameters
+       /battery_monitor/set_parameters: rcl_interfaces/srv/SetParameters
+       /battery_monitor/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+     Service Clients:
 
-and ``ps -o comm= -C battery_pair`` shows one process:
+     Action Servers:
 
-.. output: pair_ps.txt all
+     Action Clients:
 
-.. code-block:: text
 
-   battery_pair
-
-A Multi-Threaded Executor Has a Pool of Threads
------------------------------------------------
-
-- rclpy's docstring: ``MultiThreadedExecutor`` "Runs callbacks in a pool
-  of threads." A ready callback goes to a free thread of the pool.
-- Without ``num_threads``, rclpy uses the number of CPUs the process may
-  use, ``len(os.sched_getaffinity(0))``. On the instructor's PC:
-
-.. output: cpu_affinity.txt all
-
-.. code-block:: text
-
-   32
-
-``multi_threaded`` uses 4 threads (``THREADS``, chosen):
 
 .. code-block:: bash
 
-   ros2 run competition_executors multi_threaded
+   ros2 topic info /battery
 
-.. output: exec_multi_threaded.txt all
-
-.. code-block:: text
-
-   [INFO] [robot_controller]: 1.00 s: plan start
-   [INFO] [robot_controller]: 1.52 s: plan end, plans done: 1
-   [INFO] [robot_controller]: 1.52 s: check late: 0.62 s since the last
-   [INFO] [robot_controller]: 2.00 s: plan start
-   [INFO] [robot_controller]: 2.50 s: plan end, plans done: 2
-   [INFO] [robot_controller]: 2.50 s: check late: 0.60 s since the last
-   [INFO] [robot_controller]: 3.00 s: plan start
-   [INFO] [robot_controller]: 3.50 s: plan end, plans done: 3
-   [INFO] [robot_controller]: 3.50 s: check late: 0.60 s since the last
-
-Four threads, and the check still waits for the plan: the same lines as
-with one thread. `Callback Groups`_ explains why.
-
-
-Callback Groups
-====================================================
-
-Two Kinds of Group
-------------------
-
-A **callback group** is a set of a node's callbacks; it tells a
-multi-threaded executor which of them may run at the same time. From the
-how-to "Using Callback Groups":
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 78
-   :class: compact-table
-
-   * - Group
-     - What the docs say
-   * - Mutually exclusive
-     - "prevents its callbacks from being executed in parallel -
-       essentially making it as if the callbacks in the group were
-       executed by a SingleThreadedExecutor."
-   * - Reentrant
-     - "different callbacks being run parallel to each other, different
-       instances of the same callback may also be executed
-       concurrently."
-   * - Two groups
-     - "Callbacks belonging to different callback groups (of any type)
-       can always be executed parallel to each other."
-
-"In parallel" here means on different threads at the same time. With a
-``SingleThreadedExecutor`` there is one thread, so groups change
-nothing.
-
-The Default Group Is Mutually Exclusive
----------------------------------------
-
-- rclpy's ``node.py``:
-  ``self._default_callback_group = MutuallyExclusiveCallbackGroup()``.
-  A timer made without ``callback_group=`` joins it.
-- The how-to: "if everything in a node uses the same Mutually Exclusive
-  Callback Group, that node essentially acts as if it was handled by a
-  Single-Threaded Executor, even if a multi-threaded one is specified!"
-- That is ``multi_threaded``: both timers in the default group, so the
-  check waited for the plan.
-- The how-to: "A reference to the callback group should be retained,
-  otherwise the callback associated with the callback group will not be
-  called by the executor." That is rclcpp's rule. An rclpy timer keeps
-  its group (``self.callback_group = callback_group`` in
-  ``rclpy/timer.py``), and a timer whose group nothing else kept fired 10
-  times in 1 s (measured). ``RobotController`` keeps its groups in
-  ``self._groups`` anyway.
-
-Two Groups: The Check Runs During the Plan
-------------------------------------------
-
-``two_groups`` in ``controller_runs.py`` gives each timer its own
-mutually exclusive group:
-
-.. code-block:: bash
-
-   ros2 run competition_executors two_groups
-
-.. output: exec_two_groups.txt all
+.. output: topic_info_battery.txt all
 
 .. code-block:: text
 
-   [INFO] [robot_controller]: 1.00 s: plan start
-   [INFO] [robot_controller]: 1.51 s: plan end, plans done: 1
-   [INFO] [robot_controller]: 2.00 s: plan start
-   [INFO] [robot_controller]: 2.50 s: plan end, plans done: 2
-   [INFO] [robot_controller]: 3.00 s: plan start
-   [INFO] [robot_controller]: 3.50 s: plan end, plans done: 3
+   Type: sensor_msgs/msg/BatteryState
+   Publisher count: 1
+   Subscription count: 1
 
-The two timers may now run at the same time on two threads, and no check
-was late (tag 2 of `When Each Callback Ran`_). Each group alone still
-runs one callback at a time: a plan never overlaps another plan.
-
-A Plan Longer Than Its Period, Mutually Exclusive
--------------------------------------------------
-
-``slow_plan``: a plan takes 1.5 s (chosen), and one is due every 1.0 s.
-
-.. output: exec_slow_plan.txt all
-
-.. code-block:: text
-
-   [INFO] [robot_controller]: 1.00 s: plan start
-   [INFO] [robot_controller]: 2.52 s: plan end, plans done: 1
-   [INFO] [robot_controller]: 2.52 s: plan start
-   [INFO] [robot_controller]: 4.02 s: plan end, plans done: 2
-
-1. The plan due at 2.0 s waits for the first to end, and starts at
-   2.52 s. The next one starts at 4.02 s, when that one ends.
-2. From 1.00 s to 4.02 s: 3 starts, where the period alone would give 4
-   (1, 2, 3, 4). Late plans are not stacked up: the plan that starts at
-   4.02 s is the call due at 3.0 s, and the call due at 4.0 s was skipped
-   (measured with the timer's ``time_until_next_call()``).
-3. The counts of plans done go 1, then 2.
-
-``code/skip_check.py`` in the slides repository runs the same timer (1.0 s
-period, a 1.5 s callback, one mutually exclusive group, four threads) and
-prints, at each plan's start, when the timer's next call is due
-(``time_until_next_call()``). The plan of 2.50 s serves the call due at
-2.0 s; the plan of 4.00 s serves the call due at 3.0 s, and its next call
-is due at 5.0 s: the call due at 4.0 s is skipped.
-
-.. output: skip_check.txt all
-
-.. code-block:: text
-
-   plan start 1.00 s, next call due at 2.00 s
-   plan start 2.50 s, next call due at 3.00 s
-   plan start 4.00 s, next call due at 5.00 s
-   plan start 5.51 s, next call due at 6.00 s
-
-Reentrant: The Plan Overlaps Itself
------------------------------------
-
-``reentrant_plan``: the same 1.5 s plan, in a reentrant group.
-
-.. output: exec_reentrant_plan.txt all
-
-.. code-block:: text
-
-   [INFO] [robot_controller]: 1.00 s: plan start
-   [INFO] [robot_controller]: 2.00 s: plan start
-   [INFO] [robot_controller]: 2.51 s: plan end, plans done: 1
-   [INFO] [robot_controller]: 3.00 s: plan start
-   [INFO] [robot_controller]: 3.50 s: plan end, plans done: 1
-   [INFO] [robot_controller]: 4.00 s: plan start
-   [INFO] [robot_controller]: 4.50 s: plan end, plans done: 2
-
-1. Every plan starts on time: 1.00, 2.00, 3.00, 4.00 s.
-2. The plan of 2.00 s starts before the plan of 1.00 s ends (2.51 s):
-   from 2.00 to 2.51 s, two plans run at once, on two threads.
-3. Both run the same method on the same ``self``: they share every
-   attribute of the node.
-
-Two Plans, One Attribute
-------------------------
-
-The count of plans done, from the lines of
-`Reentrant: The Plan Overlaps Itself`_:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 16 28 30 26
-   :class: compact-table
-
-   * - Plan
-     - Reads at its start
-     - Writes at its end
-     - Logged
-   * - 1.00 s
-     - 0
-     - 0 + 1 = 1, at 2.51 s
-     - ``plans done: 1``
-   * - 2.00 s
-     - 0 (plan 1 not done)
-     - 0 + 1 = 1, at 3.50 s
-     - ``plans done: 1``
-   * - 3.00 s
-     - 1
-     - 1 + 1 = 2, at 4.50 s
-     - ``plans done: 2``
-
-1. Three plans ended, and the count says 2: the plan of 2.00 s read the
-   count before the plan of 1.00 s wrote it, so one update was lost.
-2. With a mutually exclusive group (``slow_plan``), a plan starts only
-   after the last one ended: the counts were 1, then 2.
-
-Callbacks that read and write the same attributes, and must not overlap,
-belong in one mutually exclusive group.
-
-Five Runs of Each
------------------
-
-Each executable was run 5 times (``code/make_outputs.sh`` in the slides
-repository), and every line logged up to 4.6 s after the node was made
-was compared:
-
-.. output: executor_runs.txt all
-
-.. code-block:: text
-
-   executable       alike  spread  late  late by (s)  at once  counts
-   single_threaded  5/5    0.01 s  4     0.60 to 0.62 1        1,2,3,4
-   multi_threaded   5/5    0.01 s  4     0.60 to 0.62 1        1,2,3,4
-   two_groups       5/5    0.01 s  0     none         1        1,2,3,4
-   slow_plan        5/5    0.01 s  0     none         1        1,2
-   reentrant_plan   5/5    0.02 s  0     none         2        1,1,2
-
-- **alike**: the runs whose lines match run 1's with every number left
-  out: the same messages in the same order.
-- **spread**: the largest difference, over the 5 runs, between the time
-  stamps of one line.
-- **late**: late checks in each run; **late by (s)**: the smallest and
-  largest of their gaps; **at once**: the most plans running at the same
-  time; **counts**: the counts of plans done, in order.
-
-The slides' outputs are not luck: every run gave the same lines, within
-the spread shown. The times can differ on another computer.
-
-Python Threads Take Turns on Python Code
-----------------------------------------
-
-.. code: lecture9/gil_demo.py all
-
-.. code-block:: python
-   :caption: lecture9/gil_demo.py
-
-   """Two threads that wait, and two threads that compute, timed.
-
-   Each task is run once alone, then twice at the same time in two threads.
-   Every time is the best of 5 repeats, in seconds.
-   """
-
-   import threading
-   import time
-
-   N = 8_000_000  # Chosen so that one count takes about 0.2 s on the instructor PC
-
-
-   def wait():
-       time.sleep(0.2)  # Waiting: the thread runs no Python code
-
-
-   def count():
-       total = 0
-       for i in range(N):  # Computing: the thread runs Python code
-           total += i
-
-
-   def best_time(task, threads):
-       best = float("inf")
-       for _ in range(5):
-           workers = [threading.Thread(target=task) for _ in range(threads)]
-           start = time.perf_counter()
-           for w in workers:
-               w.start()
-           for w in workers:
-               w.join()
-           best = min(best, time.perf_counter() - start)
-       return best
-
-
-   for task in (wait, count):
-       one = best_time(task, 1)
-       two = best_time(task, 2)
-       print(f"{task.__name__}: 1 thread {one:.2f} s, 2 threads {two:.2f} s")
-
-One run (each time is the best of 5 repeats):
-
-.. output: gil_demo.txt all
-
-.. code-block:: text
-
-   wait: 1 thread 0.20 s, 2 threads 0.20 s
-   count: 1 thread 0.21 s, 2 threads 0.40 s
-
-1. Two threads that wait take 0.20 s, the time of one: they wait at the
-   same time.
-2. Two threads that count take 0.40 s, about twice the 0.21 s of one:
-   they took turns.
-3. The Python glossary: the global interpreter lock (GIL) is "The
-   mechanism used by the CPython interpreter to assure that only one
-   thread executes Python bytecode at a time."
-
-So threads let callbacks wait at the same time (``time.sleep()``, a
-reply). Two callbacks that compute in Python take turns, and finish no
-sooner than one after the other. Three more runs, to show how much the
-times move:
-
-.. output: gil_runs.txt all
-
-.. code-block:: text
-
-   run 1:
-   wait: 1 thread 0.20 s, 2 threads 0.20 s
-   count: 1 thread 0.20 s, 2 threads 0.40 s
-   run 2:
-   wait: 1 thread 0.20 s, 2 threads 0.20 s
-   count: 1 thread 0.20 s, 2 threads 0.40 s
-   run 3:
-   wait: 1 thread 0.20 s, 2 threads 0.20 s
-   count: 1 thread 0.20 s, 2 threads 0.40 s
-
-Choosing an Executor and Groups
--------------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 24 30 22 24
-   :class: compact-table
-
-   * - Executable
-     - Executor, groups
-     - Check late
-     - Plans overlap
-   * - ``single_threaded``
-     - Single, default group
-     - Yes, 0.6 s
-     - No
-   * - ``multi_threaded``
-     - Multi, default group
-     - Yes, 0.6 s
-     - No
-   * - ``two_groups``
-     - Multi, two exclusive
-     - No
-     - No
-   * - ``slow_plan``
-     - Multi, two exclusive
-     - No
-     - No
-   * - ``reentrant_plan``
-     - Multi, plan reentrant
-     - No
-     - Yes
-
-- The how-to's rule for callbacks that should never run at the same
-  time: "Register them to the same Mutually Exclusive Callback Group".
-  Its example: callbacks "accessing shared critical and non-thread-safe
-  resources".
-- A callback that must not overlap itself, like a control loop: a
-  mutually exclusive group. A callback that may: a reentrant group.
-
-Lecture Summary
----------------
-
-- ROS arguments come after ``--ros-args``; with ``args=None``,
-  ``rclpy.init()`` reads them from ``sys.argv``.
-- A namespace puts a prefix on a node's relative names;
-  ``-r old:=new`` replaces one name; ``-p`` sets a parameter, which stays
-  under its node's full name.
-- A launch file starts many nodes with one command and passes their
-  names, namespaces, remappings, and parameters as ROS arguments.
-- Launch arguments, conditions, groups, and includes make one launch
-  file serve many robots; each include belongs in its own group.
-- One thread runs one callback at a time. A multi-threaded executor runs
-  callbacks of different groups, or of one reentrant group, at the same
-  time; their Python code still takes turns (the GIL).
+The graph is tag 1 of `One Topic, Many Subscribers or Many Publishers`_,
+without ``low_battery_alarm``. With Exercise 3's node running too,
+``Subscription count`` is 2 (see the Exercise 3 solution).

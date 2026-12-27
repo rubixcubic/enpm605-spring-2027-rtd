@@ -2,8 +2,8 @@
 L4: Python Exercises
 ====================================================
 
-Four exercises on Lecture 4. They are the exercises
-from the slides. Run every program inside the course environment.
+Five exercises on Lecture 4. Exercises 1 to 4 are the exercises
+from the slides. Exercise 5 is for after class. Run every program inside the course environment.
 
 .. note::
 
@@ -271,207 +271,311 @@ from the slides. Run every program inside the course environment.
         name of ``outer()``: ``outer: 2 3`` and ``module: 1 1``.
 
 
-.. dropdown:: Exercise 3: Recursion, Lambdas, and Closures
+.. dropdown:: Exercise 3: Type Hints and Recursion
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Write a recursive function with a base case, a sort key as a lambda,
-    and a closure that keeps state between calls.
+    Add type hints to a function, and write two functions with
+    recursion: a base case, and a recursive case on a smaller problem.
 
     **Tasks**
 
     .. code-block:: python
 
-       # 1. With recursion, write sum_digits(n) for an int n >= 0:
-       #    sum_digits(605) is 6 + 0 + 5 = 11. Add type hints.
-       #    Hint: n % 10 is the last digit; n // 10 is the rest.
+       # 1. Add type hints. The function returns the index of the first
+       #    reading below limit, or None.
+       def first_below(scan, limit):
+           for i, r in enumerate(scan):
+               if r < limit:
+                   return i
+           return None
 
-       # 2. Sort these robots by battery, highest first, with a lambda.
-       #    (Values chosen for this exercise.)
-       robots = [("rosbot_01", 87), ("rosbot_02", 15), ("rosbot_03", 52)]
+       # 2. With recursion, write count_down(n): count_down(3) is
+       #    [3, 2, 1, 0]. Add type hints.
 
-       # 3. Write make_accumulator(start), which returns a function.
-       #    Each call of that function adds its argument to a running
-       #    total and returns the total. With acc = make_accumulator(100),
-       #    acc(10) gives 110, then acc(20) gives 130.
+       # 3. With recursion, write path_length(points), the length of the
+       #    path through a list of (x, y) points. For
+       #    [(0.0, 0.0), (3.0, 4.0), (3.0, 6.0)] it is 5.0 + 2.0.
+       #    Hint: math.dist(p, q) is the distance between two points.
+       #    The base case is fewer than two points.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex3_values.py all
+        .. code: exercises/ex3_hints.py all
 
         .. code-block:: python
 
-           # 1. The sum of the digits of n, with recursion
-           def sum_digits(n: int) -> int:
-               if n < 10:  # Base case: one digit
-                   return n
-               return n % 10 + sum_digits(n // 10)  # Last digit + the rest
+           import math
 
 
-           print(sum_digits(605), sum_digits(7), sum_digits(1234))
-
-           # 2. Robots sorted by battery, highest first (chosen for this exercise)
-           robots = [("rosbot_01", 87), ("rosbot_02", 15), ("rosbot_03", 52)]
-           print(sorted(robots, key=lambda r: r[1], reverse=True))
-
-
-           # 3. A running total kept in a closure
-           def make_accumulator(start: float):
-               total = start
-
-               def add(amount: float) -> float:
-                   nonlocal total
-                   total += amount
-                   return total
-
-               return add
+           # 1. The index of the first reading below limit, or None (chosen readings)
+           def first_below(scan: list[float], limit: float) -> int | None:
+               for i, r in enumerate(scan):
+                   if r < limit:
+                       return i
+               return None
 
 
-           acc = make_accumulator(100)
-           print(acc(10), acc(20))
-           other = make_accumulator(0)
-           print(other(5), acc(0))
+           print(first_below([2.5, 0.4, 3.1], 0.5), first_below([2.5, 3.1], 0.5))
 
-        .. output: exercises/ex3_values.txt all
+
+           # 2. A countdown, with recursion
+           def count_down(n: int) -> list[int]:
+               if n == 0:  # Base case
+                   return [0]
+               return [n] + count_down(n - 1)  # n, then the countdown from n - 1
+
+
+           print(count_down(3))
+
+
+           # 3. The length of the path through the points, with recursion
+           def path_length(points: list[tuple[float, float]]) -> float:
+               if len(points) < 2:  # Base case: no leg left
+                   return 0.0
+               return math.dist(points[0], points[1]) + path_length(points[1:])
+
+
+           print(path_length([(0.0, 0.0), (3.0, 4.0), (3.0, 6.0)]))
+           print(path_length([(1.0, 1.0)]))
+
+        .. output: exercises/ex3_hints.txt all
 
         .. code-block:: text
 
-           11 7 10
-           [('rosbot_01', 87), ('rosbot_03', 52), ('rosbot_02', 15)]
-           110 130
-           5 130
+           1 None
+           [3, 2, 1, 0]
+           7.0
+           0.0
 
-        1. The base case is a single digit, ``n < 10``. Otherwise the
-           function adds the last digit to the sum of the rest. For 605:
-           5 + sum_digits(60); 60 gives 0 + sum_digits(6); 6 is the base
-           case. So 5 + 0 + 6 = 11. For 1234: 4 + 3 + 2 + 1 = 10.
-        2. ``key=lambda r: r[1]`` sorts by the battery, and
-           ``reverse=True`` puts the highest first: 87, 52, 15.
-        3. ``total`` lives in the closure's cell, and ``nonlocal total``
-           lets ``add()`` change it: 100 + 10 = 110, then 110 + 20 = 130.
-           ``other`` is a second accumulator with its own cell, so
-           ``other(5)`` gives 5 and ``acc(0)`` still gives 130.
+        1. ``int | None`` says that the function returns an index or
+           ``None``. The first scan has 0.4 at index 1, which is below
+           0.5. The second scan has no reading below 0.5, so the loop
+           ends and the function returns ``None``.
+        2. The base case is ``n == 0``: it returns ``[0]`` and makes no
+           call. Otherwise the function returns ``[n]`` followed by the
+           countdown from ``n - 1``.
+        3. The base case is fewer than two points: no leg is left, so
+           the length is 0.0. Otherwise the function adds the first leg
+           to the length of the path from the second point on. For the
+           three points: 5.0 (from (0, 0) to (3, 4)) + 2.0 (from (3, 4)
+           to (3, 6)) = 7.0.
 
 
-.. dropdown:: Exercise 4: Callbacks for Two Robots (After Class)
+.. dropdown:: Exercise 4: A Patrol Report
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Use several sections of the lecture in one program: callbacks, a
-    function factory, ``functools.partial``, and a closure.
+    Use the whole lecture in one program: type hints, a docstring,
+    default values, a function that does not change its argument,
+    recursion, ``**kwargs``, and ``nonlocal``.
 
     **Tasks**
 
     .. code-block:: python
 
-       # 1. Write subscribe(topic, callback) and publish(topic, msg),
-       #    as in the lecture.
-       # 2. Write make_filter(min_m, max_m). It returns a function that
-       #    keeps the readings of a scan from min_m to max_m.
-       # 3. Write report(robot, scan). It prints the robot's name, the
-       #    number of valid readings (0.12 to 12.0 m), and the nearest
-       #    one (None when there is none). Subscribe it to
-       #    "/robot_1/scan" and "/robot_2/scan" with functools.partial.
-       # 4. With a closure, count the scans published on both topics.
-       # 5. Publish these scans, in this order, then print the count
-       #    (values chosen for this exercise):
-       #    "/robot_1/scan": [2.5, 0.0, 3.1]
-       #    "/robot_2/scan": [14.0, 0.9, 0.3]
-       #    "/robot_1/scan": [0.05, 13.0]
+       # Readings in meters (chosen for this exercise)
+       scans = {
+           "rosbot_01": [2.5, 0.0, 3.1],
+           "rosbot_02": [14.0, 0.9],
+           "rosbot_03": [],
+       }
+
+       # 1. Write valid(scan, min_m=0.12, max_m=12.0): a new list of the
+       #    readings from min_m to max_m. Add hints and a docstring.
+       #    Print its result for rosbot_01, then the original list: it
+       #    must not change.
+       # 2. Write nearest(scan), with valid: the nearest valid reading,
+       #    or None. Print it for rosbot_01 and rosbot_03.
+       # 3. Write count_valid(scan) with recursion: how many valid
+       #    readings. The base case is an empty list. Print it for
+       #    rosbot_01 and rosbot_02.
+       # 4. Write report(**scans_by_robot). It returns a list with one
+       #    (name, nearest, count) tuple per robot, and the number of
+       #    tuples it made. An inner function makes each tuple and
+       #    counts them with nonlocal. Call report(**scans) and print
+       #    one line for each robot and the count.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex4_pipeline.py all
+        .. code: exercises/ex4_patrol.py all
 
         .. code-block:: python
 
-           from functools import partial
-
-           subscribers = {}
-
-
-           # 1. subscribe() and publish()
-           def subscribe(topic, callback):
-               if topic not in subscribers:
-                   subscribers[topic] = []
-               subscribers[topic].append(callback)
+           # Readings in meters (chosen for this exercise)
+           scans = {
+               "rosbot_01": [2.5, 0.0, 3.1],
+               "rosbot_02": [14.0, 0.9],
+               "rosbot_03": [],
+           }
 
 
-           def publish(topic, msg):
-               for callback in subscribers.get(topic, []):
-                   callback(msg)
+           # 1. The valid readings, as a new list
+           def valid(scan: list[float], min_m: float = 0.12, max_m: float = 12.0) -> list[float]:
+               """Return the readings from min_m to max_m, in a new list.
+
+               Args:
+                   scan: The readings, in meters. The list is not changed.
+                   min_m: The smallest valid reading.
+                   max_m: The largest valid reading.
+
+               Returns:
+                   A new list of the valid readings.
+               """
+               return [r for r in scan if min_m <= r <= max_m]
 
 
-           # 2. A factory for range filters
-           def make_filter(min_m, max_m):
-               def keep_valid(scan):
-                   return [r for r in scan if min_m <= r <= max_m]
-
-               return keep_valid
+           raw = scans["rosbot_01"]
+           print(valid(raw), raw)
 
 
-           lidar_filter = make_filter(0.12, 12.0)
+           # 2. The nearest valid reading, or None
+           def nearest(scan: list[float]) -> float | None:
+               """Return the nearest valid reading, or None when there is none."""
+               ok = valid(scan)
+               return min(ok) if ok else None
 
 
-           # 3. One callback, two robots, with partial
-           def report(robot, scan):
-               valid = lidar_filter(scan)
-               nearest = min(valid) if valid else None
-               print(f"{robot}: {len(valid)} valid, nearest {nearest}")
+           print(nearest(raw), nearest(scans["rosbot_03"]))
 
 
-           subscribe("/robot_1/scan", partial(report, "robot_1"))
-           subscribe("/robot_2/scan", partial(report, "robot_2"))
+           # 3. How many valid readings, with recursion
+           def count_valid(scan: list[float]) -> int:
+               """Return the number of valid readings in scan."""
+               if not scan:  # Base case: no reading left
+                   return 0
+               first = 1 if valid(scan[:1]) else 0
+               return first + count_valid(scan[1:])
 
 
-           # 4. A closure that counts every scan published
-           def make_counter():
-               count = 0
-
-               def increment(_scan):
-                   nonlocal count
-                   count += 1
-
-               def total():
-                   return count
-
-               return increment, total
+           print(count_valid(raw), count_valid(scans["rosbot_02"]))
 
 
-           on_any_scan, scans_seen = make_counter()
-           subscribe("/robot_1/scan", on_any_scan)
-           subscribe("/robot_2/scan", on_any_scan)
+           # 4. One row for each robot, and the number of rows made
+           def report(**scans_by_robot: list[float]) -> tuple[list[tuple], int]:
+               """Return one (name, nearest, count) row per robot, and the row count."""
+               made = 0
 
-           # 5. Publish (scans chosen for this exercise)
-           publish("/robot_1/scan", [2.5, 0.0, 3.1])
-           publish("/robot_2/scan", [14.0, 0.9, 0.3])
-           publish("/robot_1/scan", [0.05, 13.0])
-           print("scans published:", scans_seen())
+               def row(name: str, scan: list[float]) -> tuple:
+                   nonlocal made
+                   made += 1
+                   return name, nearest(scan), count_valid(scan)
 
-        .. output: exercises/ex4_pipeline.txt all
+               rows = [row(name, scan) for name, scan in scans_by_robot.items()]
+               return rows, made
+
+
+           rows, made = report(**scans)
+           for name, near, count in rows:
+               print(f"{name}: nearest {near}, {count} valid")
+           print("rows made:", made)
+
+        .. output: exercises/ex4_patrol.txt all
 
         .. code-block:: text
 
-           robot_1: 2 valid, nearest 2.5
-           robot_2: 2 valid, nearest 0.3
-           robot_1: 0 valid, nearest None
-           scans published: 3
+           [2.5, 3.1] [2.5, 0.0, 3.1]
+           2.5 None
+           2 1
+           rosbot_01: nearest 2.5, 2 valid
+           rosbot_02: nearest 0.9, 1 valid
+           rosbot_03: nearest None, 0 valid
+           rows made: 3
 
-        - ``make_filter(0.12, 12.0)`` returns a closure that keeps
-          ``min_m`` and ``max_m``.
-        - ``partial(report, "robot_1")`` fills in the name; ``publish()``
-          adds the scan.
-        - ``make_counter()`` returns two functions that share one cell:
-          ``on_any_scan`` adds 1, ``scans_seen`` reads the count. Both
-          topics subscribe ``on_any_scan``, so the count is 3.
-        - The first scan keeps 2.5 and 3.1 (``0.0`` is below 0.12 m); the
-          second keeps 0.9 and 0.3 (``14.0`` is above 12.0 m); the third
-          keeps nothing, so its nearest is ``None``.
+        1. The comprehension makes a new list, so ``valid(raw)`` gives
+           ``[2.5, 3.1]`` and ``raw`` still holds ``[2.5, 0.0, 3.1]``:
+           0.0 is below 0.12.
+        2. ``min(ok) if ok else None`` returns ``None`` for
+           ``rosbot_03``, which has no reading.
+        3. The recursive case counts the first reading (1 or 0) and
+           calls ``count_valid`` on the rest, ``scan[1:]``. The base case
+           is the empty list, with no reading left to count.
+           ``rosbot_01`` has 2 valid readings. ``rosbot_02`` has 1: 14.0
+           is above 12.0.
+        4. ``**scans_by_robot`` collects the keyword arguments in a
+           dictionary. The call ``report(**scans)`` spreads the
+           dictionary of tonight's scans into one keyword argument for
+           each robot. ``nonlocal made`` lets the inner function
+           change the counter of ``report``: it counts 3 tuples.
+
+
+.. dropdown:: Exercise 5: Statistics and a New List (After Class)
+    :icon: gear
+    :class-container: sd-border-primary
+    :class-title: sd-font-weight-bold
+
+    **Goal**
+
+    Practice ``*args``, a returned tuple that may be ``None``, unpacking
+    into a call, and a function that returns a new list.
+
+    **Tasks**
+
+    .. code-block:: python
+
+       # 1. Write stats(*readings): a tuple (smallest, largest, mean),
+       #    or None when there is no reading. Add hints and a
+       #    docstring. Unpack stats(2.5, 0.9, 3.1) and print the three
+       #    values, the mean with 2 decimals.
+       # 2. Call stats(*[1.0, 2.0]) and stats().
+       # 3. Write to_cm(scan, factor=100.0): a new list with every
+       #    reading times factor. Print the result and the original
+       #    list.
+
+    .. dropdown:: Solution
+        :class-container: sd-border-success
+
+        .. code: exercises/ex5_stats.py all
+
+        .. code-block:: python
+
+           # 1. The smallest, the largest and the mean of the readings, or None
+           def stats(*readings: float) -> tuple[float, float, float] | None:
+               """Return (smallest, largest, mean) of the readings, or None."""
+               if not readings:
+                   return None
+               return min(readings), max(readings), sum(readings) / len(readings)
+
+
+           low, high, mean = stats(2.5, 0.9, 3.1)
+           print(low, high, f"{mean:.2f}")
+
+           # 2. A list unpacked with *, and no reading at all
+           print(stats(*[1.0, 2.0]))
+           print(stats())
+
+
+           # 3. A new list in centimeters: the caller's list is not changed
+           def to_cm(scan: list[float], factor: float = 100.0) -> list[float]:
+               """Return a new list with every reading times factor."""
+               return [r * factor for r in scan]
+
+
+           ranges_m = [2.5, 0.9, 3.1]
+           print(to_cm(ranges_m), ranges_m)
+
+        .. output: exercises/ex5_stats.txt all
+
+        .. code-block:: text
+
+           0.9 3.1 2.17
+           (1.0, 2.0, 1.5)
+           None
+           [250.0, 90.0, 310.0] [2.5, 0.9, 3.1]
+
+        1. ``*readings`` collects the three readings in a tuple. The
+           smallest is 0.9, the largest 3.1, and the mean is
+           6.5 / 3 = 2.17 with 2 decimals.
+        2. ``stats(*[1.0, 2.0])`` passes the two items as two
+           arguments: ``(1.0, 2.0, 1.5)``. With no argument the tuple is
+           empty, so the function returns ``None``.
+        3. The comprehension makes a new list, in centimeters. The
+           original list is not changed.

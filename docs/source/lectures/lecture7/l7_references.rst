@@ -9,16 +9,17 @@ References
     .. card::
         :class-card: sd-border-secondary
 
-        **ENPM605 L7: Object-Oriented Programming, Part II**
+        **ENPM605 L7: Object-Oriented Programming, Part I**
 
-        Covers decorators, from ``@property`` to decorators that take an
-        argument, with ``functools.wraps``; class methods and static
-        methods; data classes, ``__post_init__`` checks, and frozen data
-        classes; ``__slots__`` and the memory it saves; composition,
-        aggregation, and association in the robotics competition;
-        inheritance with ``super()``, overriding, and the method
-        resolution order; polymorphism and duck typing; abstract base
-        classes; and protocols checked with mypy.
+        Covers what object-oriented programming is and when a class
+        helps; the design phase (requirements, business rules, nouns and
+        verbs, a UML class box, one module per class) for a robotics
+        competition; classes, objects, ``__init__``, and ``self``;
+        instance and class attributes and where Python looks for an
+        attribute; dunder methods for text, comparison, arithmetic, and
+        containers; raising and handling exceptions; abstraction;
+        encapsulation with non-public names and properties; and a ROS 2
+        message as an object with properties.
 
 
 .. dropdown:: Course
@@ -32,7 +33,7 @@ References
             :class-card: sd-border-secondary
 
             The Lecture 7 programs are in the ``lecture7/`` folder, and
-            the competition's classes in
+            the competition's ``Robot`` class in
             ``lecture7/robotics_competition/``.
 
         .. grid-item-card:: Memory reading
@@ -40,136 +41,67 @@ References
             :link-type: doc
             :class-card: sd-border-secondary
 
-            "Names and Objects" and "Names Live in Namespaces": a
-            decorator rebinds a name to a new function object, and a
-            class's namespace is searched along the method resolution
-            order.
+            "Names and Objects", "Names Live in Namespaces", and "Call
+            Frames": an object's attributes are a namespace, and ``self``
+            is a name in a call's namespace.
 
 
-.. dropdown:: Decorators and Methods
+.. dropdown:: Python Classes
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: Python Glossary: decorator
-            :link: https://docs.python.org/3.12/glossary.html#term-decorator
+        .. grid-item-card:: Python Tutorial: Classes
+            :link: https://docs.python.org/3.12/tutorial/classes.html
             :class-card: sd-border-secondary
 
-            A function that returns another function, applied with the
-            ``@`` syntax.
+            Class objects, instance objects, method objects, class and
+            instance variables, and private variables.
 
-        .. grid-item-card:: Python Library: functools.wraps
-            :link: https://docs.python.org/3.12/library/functools.html#functools.wraps
+        .. grid-item-card:: Python Reference: Special method names
+            :link: https://docs.python.org/3.12/reference/datamodel.html#special-method-names
             :class-card: sd-border-secondary
 
-            Copies the name, the docstring, and other attributes of the
-            wrapped function to the wrapper.
+            ``__init__``, ``__repr__``, ``__str__``, the comparison
+            methods, ``__hash__``, ``__len__``, and the arithmetic
+            methods with their reflected forms.
 
-        .. grid-item-card:: PEP 318: Decorators for Functions and Methods
-            :link: https://peps.python.org/pep-0318/
+        .. grid-item-card:: Python Library: property
+            :link: https://docs.python.org/3.12/library/functions.html#property
             :class-card: sd-border-secondary
 
-            The proposal that added the ``@`` syntax.
+            Getters, setters, and read-only properties.
 
-        .. grid-item-card:: Python Library: classmethod and staticmethod
-            :link: https://docs.python.org/3.12/library/functions.html#classmethod
+        .. grid-item-card:: PEP 8: Naming Conventions
+            :link: https://peps.python.org/pep-0008/#naming-conventions
             :class-card: sd-border-secondary
 
-            What each kind of method receives as its first argument.
+            CapWords class names, and public and non-public names.
 
 
-.. dropdown:: Data Classes and Slots
+.. dropdown:: Exceptions
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: Python Library: dataclasses
-            :link: https://docs.python.org/3.12/library/dataclasses.html
+        .. grid-item-card:: Python Tutorial: Errors and Exceptions
+            :link: https://docs.python.org/3.12/tutorial/errors.html
             :class-card: sd-border-secondary
 
-            Fields, ``field()``, ``__post_init__``, ``frozen``, and
-            ``slots``.
+            Handling exceptions with ``try`` and ``except``, and raising
+            them with ``raise``.
 
-        .. grid-item-card:: PEP 557: Data Classes
-            :link: https://peps.python.org/pep-0557/
+        .. grid-item-card:: Python Library: Built-in Exceptions
+            :link: https://docs.python.org/3.12/library/exceptions.html
             :class-card: sd-border-secondary
 
-            Why data classes were added, and what they write.
-
-        .. grid-item-card:: Python Reference: __slots__
-            :link: https://docs.python.org/3.12/reference/datamodel.html#slots
-            :class-card: sd-border-secondary
-
-            What ``__slots__`` changes, with notes on inheritance.
-
-        .. grid-item-card:: Python Library: tracemalloc
-            :link: https://docs.python.org/3.12/library/tracemalloc.html
-            :class-card: sd-border-secondary
-
-            Measures the memory Python allocates, as in
-            ``slots_memory.py``.
-
-        .. grid-item-card:: Ruff: RUF008 (mutable-dataclass-default)
-            :link: https://docs.astral.sh/ruff/rules/mutable-dataclass-default/
-            :class-card: sd-border-secondary
-
-            Reports a list or dictionary used as a data class default.
+            When Python raises ``ValueError``, ``TypeError``, and
+            ``AttributeError``.
 
 
-.. dropdown:: Inheritance, ABCs, and Protocols
-    :class-container: sd-border-secondary
-
-    .. grid:: 1 1 2 2
-        :gutter: 2
-
-        .. grid-item-card:: Python Tutorial: Inheritance
-            :link: https://docs.python.org/3.12/tutorial/classes.html#inheritance
-            :class-card: sd-border-secondary
-
-            Subclasses, overriding, ``isinstance()``, and
-            ``issubclass()``.
-
-        .. grid-item-card:: Python Library: super
-            :link: https://docs.python.org/3.12/library/functions.html#super
-            :class-card: sd-border-secondary
-
-            How ``super()`` follows the method resolution order.
-
-        .. grid-item-card:: Python Library: abc
-            :link: https://docs.python.org/3.12/library/abc.html
-            :class-card: sd-border-secondary
-
-            ``ABC`` and ``@abstractmethod``.
-
-        .. grid-item-card:: Python Library: typing.Protocol
-            :link: https://docs.python.org/3.12/library/typing.html#typing.Protocol
-            :class-card: sd-border-secondary
-
-            Protocols and ``@runtime_checkable``.
-
-        .. grid-item-card:: PEP 544: Protocols
-            :link: https://peps.python.org/pep-0544/
-            :class-card: sd-border-secondary
-
-            Structural subtyping: a class fits by its names, not by its
-            base classes.
-
-        .. grid-item-card:: mypy: Protocols and structural subtyping
-            :link: https://mypy.readthedocs.io/en/stable/protocols.html
-            :class-card: sd-border-secondary
-
-            How mypy checks a class against a protocol.
-
-        .. grid-item-card:: Python Glossary: duck-typing
-            :link: https://docs.python.org/3.12/glossary.html#term-duck-typing
-            :class-card: sd-border-secondary
-
-            Using an object by its methods, not by its type.
-
-
-.. dropdown:: Design
+.. dropdown:: Design and Tools
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
@@ -179,11 +111,23 @@ References
             :link: https://www.omg.org/spec/UML/
             :class-card: sd-border-secondary
 
-            The standard behind the class diagrams: diamonds,
-            triangles, and multiplicities.
+            The standard behind the class box of the design phase.
 
         .. grid-item-card:: Mermaid: class diagrams
             :link: https://mermaid.js.org/syntax/classDiagram.html
             :class-card: sd-border-secondary
 
-            Class diagrams, with their relationships, written as text.
+            Class diagrams written as text, drawn by many documentation
+            tools.
+
+        .. grid-item-card:: Ruff: SLF001 (private-member-access)
+            :link: https://docs.astral.sh/ruff/rules/private-member-access/
+            :class-card: sd-border-secondary
+
+            Reports a non-public attribute used from outside its class.
+
+        .. grid-item-card:: Ruff: RUF012 (mutable-class-default)
+            :link: https://docs.astral.sh/ruff/rules/mutable-class-default/
+            :class-card: sd-border-secondary
+
+            Reports a list or dictionary used as a class attribute.

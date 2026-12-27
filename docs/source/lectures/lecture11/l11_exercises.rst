@@ -2,379 +2,98 @@
 L11: Python Exercises
 ====================================================
 
-Four exercises on Lecture 11. Exercises 1 and 2 are
-the exercises from the slides; Exercises 3 and 4 are for after class. Do
-them in your workspace, ``~/ros_ws``, in terminals where ROS 2 and the
-workspace are sourced, ``ROS_DOMAIN_ID`` is your own number, and
-``ROS_AUTOMATIC_DISCOVERY_RANGE`` is ``LOCALHOST`` (Lecture 8). The ROS
-repository must be pulled and built (its ``lecture11/`` packages), and
-Exercises 2 to 4 need the arena running:
-
-.. code-block:: bash
-
-   ros2 launch competition_motion arena_launch.py
+Four exercises on Lecture 11. Exercises 1 and 2
+are the exercises from the slides; Exercises 3 and 4 are for after class. Do them in
+your workspace, ``~/ros_ws``, in terminals where ROS 2 and the workspace
+are sourced, ``ROS_DOMAIN_ID`` is your own number, and
+``ROS_AUTOMATIC_DISCOVERY_RANGE`` is ``LOCALHOST`` (Lecture 9). The ROS
+repository must be pulled and built (its ``lecture11/`` packages).
+Exercises 1 and 4 add files to your own package, ``my_competition``,
+from Lecture 9's Exercise 2.
 
 .. note::
 
    Try each exercise before you open its solution. Every output in a
    solution was printed by running the solution, with
-   ``ROS_DOMAIN_ID=75``, the log format without time stamps of the
-   lecture, and the arena started without its windows. Exercise 4's
-   node was run by path with ``python3``; in your own package, give it an
-   entry point instead.
+   ``ROS_DOMAIN_ID=77`` and the log format without time stamps of the
+   lecture. Exercises 1 and 4 were built in a new workspace, on top
+   of the ROS repository's workspace, with ``my_competition`` made as
+   Lecture 9's Exercise 2 makes it and Lecture 9's Exercise 3 node added.
 
 
 ----
 
 
-.. dropdown:: Exercise 1: Quaternions and Wheel Speeds
+.. dropdown:: Exercise 1: The Alarm's Threshold as a Parameter
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Convert a yaw to a quaternion by hand, and use the differential drive
-    model.
+    Declare a parameter with a range, set it when the node starts, and
+    read its descriptor.
 
     **Tasks**
 
-    By hand first, then check with ``pose_tools`` in Python:
+    In ``my_competition``, start from Lecture 9's Exercise 3 node,
+    ``low_battery_alarm.py``:
 
-    1. Write the quaternion (x, y, z, w) for a yaw of 135 degrees, then
-       for −45 degrees.
-    2. The ROSbot gets v = 0.1 m/s and ω = −0.5 rad/s. Which side turns
-       faster? Compute both turn rates in rad/s.
-    3. What is the radius of the circle it drives on, and is the center
-       to its left or to its right?
-
-    Use L = 0.186 × 1.36 = 0.253 m and r = 0.0425 m (lecture, "Four Wheels,
-    Two Sides").
+    1. Declare ``threshold_pct``: an integer, default 10, with a
+       description and an ``IntegerRange`` from 0 to 100 (both from
+       ``rcl_interfaces.msg``). Use it instead of ``LOW_BATTERY_PCT``.
+    2. Build, then run the alarm with ``-p threshold_pct:=14``, then
+       Lecture 9's ``battery_publisher``. Which message warns, at what
+       level? Predict it first: the publisher sends 16%, 14%, 12%, and so
+       on.
+    3. Run ``ros2 param describe`` on the threshold. What does
+       ``-p threshold_pct:=150`` do?
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        1. A yaw ψ gives (0, 0, sin(ψ/2), cos(ψ/2)).
+        1. ``my_competition/low_battery_alarm.py``:
 
-           - 135 degrees: half is 67.5; sin 67.5° = 0.924 and
-             cos 67.5° = 0.383, so (0, 0, 0.924, 0.383).
-           - −45 degrees: half is −22.5; sin(−22.5°) = −0.383 and
-             cos(−22.5°) = 0.924, so (0, 0, −0.383, 0.924).
-
-        2. L = 0.186 × 1.36 = 0.25296 m, so ωL/2 = −0.5 × 0.12648 =
-           −0.06324 m/s, a negative number.
-
-           - Right side: 0.1 + (−0.06324) = 0.03676 m/s, so
-             0.03676 / 0.0425 = 0.865 rad/s.
-           - Left side: 0.1 − (−0.06324) = 0.16324 m/s, so
-             0.16324 / 0.0425 = 3.841 rad/s.
-
-           The left wheels turn faster: the robot turns right, as
-           ω < 0 says.
-
-        3. R = 0.1 / 0.5 = 0.2 m: v over the size of ω, without its sign.
-           The robot turns right, so the center is 0.2 m to its right.
-
-        The check, ``ex1_check.py``, run by path in a terminal where the
-        workspace is sourced:
-
-        .. code: exercises/ex1_check.py all
+        .. code: exercises/ex1_low_battery_alarm.py all
 
         .. code-block:: python
-           :caption: ex1_check.py
+           :caption: my_competition/low_battery_alarm.py
 
-           """Exercise 1: check the hand answers with pose_tools and the model."""
+           """Exercise 1: Lecture 9's alarm, with its threshold as a parameter."""
 
-           import math
-
-           from competition_motion.pose_tools import quaternion_from_yaw
-
-           for degrees in (135, -45):
-               q = quaternion_from_yaw(math.radians(degrees))
-               print(f'yaw {degrees:4} deg: (x, y, z, w) =', tuple(round(v, 3) for v in q))
-
-           R_M = 0.0425  # ROSbot wheel radius, controllers.yaml
-           L_M = 0.186 * 1.36  # Separation x multiplier, controllers.yaml
-           v, w = 0.1, -0.5  # The command of task 2, m/s and rad/s
-           right = (v + w * L_M / 2) / R_M  # Wheel speeds, rad/s
-           left = (v - w * L_M / 2) / R_M
-           print(f'right wheel {right:.3f} rad/s, left wheel {left:.3f} rad/s')
-           print(f'radius of the circle: {abs(v / w):.3f} m')
-
-        .. output: exercises/ex1_check.txt all
-
-        .. code-block:: text
-
-           yaw  135 deg: (x, y, z, w) = (0.0, 0.0, 0.924, 0.383)
-           yaw  -45 deg: (x, y, z, w) = (0.0, 0.0, -0.383, 0.924)
-           right wheel 0.865 rad/s, left wheel 3.841 rad/s
-           radius of the circle: 0.200 m
-
-
-.. dropdown:: Exercise 2: Predict, Then Ask tf2_echo
-    :icon: gear
-    :class-container: sd-border-primary
-    :class-title: sd-font-weight-bold
-
-    **Goal**
-
-    Predict a transform, and see that the inverse of a transform is not
-    its translation with the signs flipped.
-
-    **Tasks**
-
-    The arena running, the robot at the start:
-
-    1. Publish the frame ``task_site`` with the command of the lecture's
-       "static_transform_publisher from the Command Line".
-    2. Predict what ``ros2 run tf2_ros tf2_echo base_link task_site``
-       prints: the translation and the quaternion. Then run it.
-    3. Predict the translation for
-       ``ros2 run tf2_ros tf2_echo task_site base_link``: where is the
-       robot, seen from the task site? Then run it. Is the answer
-       (−3, −1)?
-
-    .. dropdown:: Solution
-        :class-container: sd-border-success
-
-        1. The command:
-
-        .. code-block:: bash
-
-           ros2 run tf2_ros static_transform_publisher --x 3.0 --y 1.0 \
-               --yaw 1.5708 --frame-id odom --child-frame-id task_site
-
-        2. The robot is at the origin of ``odom``, facing x, so
-           ``base_link`` and ``odom`` nearly coincide: ``task_site`` is at
-           about (3.0, 1.0), turned 90 degrees, quaternion about
-           (0, 0, 0.707, 0.707). One reading, where the robot's odometry is
-           within 0.01 m and 0.2 degrees of the origin:
-
-        .. output: exercises/ex2_echo_task_site.txt all
-
-        .. code-block:: text
-
-           At time 40.452000000
-           - Translation: [2.998, 1.007, 0.000]
-           - Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.708, 0.706]
-           - Rotation: in RPY (radian) [0.000, -0.000, 1.573]
-           - Rotation: in RPY (degree) [0.000, -0.000, 90.138]
-           - Matrix:
-            -0.002 -1.000  0.000  2.998
-             1.000 -0.002  0.000  1.007
-             0.000  0.000  1.000  0.000
-             0.000  0.000  0.000  1.000
-
-        3. Not (−3, −1). Seen from ``odom``, the step from the task site
-           to the robot is about (−3, −1). The task site's own axes are turned
-           90 degrees: its x points along ``odom``'s y, and its y along
-           ``odom``'s −x. So, in its axes:
-
-           - along its x (``odom``'s y): −1;
-           - along its y (``odom``'s −x): −(−3) = 3.
-
-           The robot is at about (−1, 3), turned about −90 degrees:
-
-        .. output: exercises/ex2_echo_reverse.txt all
-
-        .. code-block:: text
-
-           At time 45.996000000
-           - Translation: [-1.000, 3.000, 0.000]
-           - Rotation: in Quaternion (xyzw) [0.000, 0.000, -0.708, 0.707]
-           - Rotation: in RPY (radian) [0.000, 0.000, -1.572]
-           - Rotation: in RPY (degree) [0.000, 0.000, -90.078]
-           - Matrix:
-            -0.001  1.000  0.000 -1.000
-            -1.000 -0.001 -0.000  3.000
-            -0.000  0.000  1.000  0.000
-             0.000  0.000  0.000  1.000
-
-        The inverse of a transform turns the translation as well as
-        flipping it. TF2 does this for you whenever a lookup goes up the
-        tree.
-
-
-.. dropdown:: Exercise 3: Gains in the Arena
-    :icon: gear
-    :class-container: sd-border-primary
-    :class-title: sd-font-weight-bold
-
-    **Goal**
-
-    Predict how the gain changes a proportional controller, then measure
-    it.
-
-    **Tasks**
-
-    1. ``go_to_goal`` clamps v at 0.3 m/s. For ``k_rho`` = 1.0, 0.5, and
-       0.2, compute the distance under which the clamp stops holding.
-    2. Predict the order in which the three gains arrive.
-    3. Run ``go_to_goal`` with each gain, restarting the arena before each
-       run so that the robot starts at (0, 0):
-
-       .. code-block:: bash
-
-          ros2 run competition_motion go_to_goal --ros-args -p k_rho:=1.0 \
-              -p use_sim_time:=true
-
-       The option ``use_sim_time:=true`` gives the node the simulation's
-       clock, which the ROSbot's controller compares with the time stamp of
-       a command. Note the time of the "Arrived" line. With ``k_rho:=0.2``, how many
-       seconds does the last meter take?
-
-    .. dropdown:: Solution
-        :class-container: sd-border-success
-
-        1. The clamp holds while k\ :sub:`ρ` ρ > 0.3, so it stops at
-           ρ = 0.3 / k\ :sub:`ρ`:
-
-           - k\ :sub:`ρ` = 1.0: 0.3 / 1.0 = 0.3 m;
-           - k\ :sub:`ρ` = 0.5: 0.3 / 0.5 = 0.6 m;
-           - k\ :sub:`ρ` = 0.2: 0.3 / 0.2 = 1.5 m.
-
-        2. All three start at 0.3 m/s. The larger the gain, the shorter
-           the slow part at the end: 1.0 first, then 0.5, then 0.2.
-
-        3. Three runs per gain, each in a new simulation (the lecture's
-           "Three Gains, Three Runs Each"):
-
-        .. output: p_runs.txt all
-
-        .. code-block:: text
-
-           k_rho=0.5 run 1: at 10.4 s; odom (1.96, 0.98); gz (1.953, 0.976)
-           k_rho=0.5 run 2: at 10.4 s; odom (1.96, 0.98); gz (1.954, 0.976)
-           k_rho=0.5 run 3: at 10.5 s; odom (1.96, 0.98); gz (1.955, 0.977)
-           k_rho=1.0 run 1: at 8.3 s; odom (1.96, 0.98); gz (1.961, 0.980)
-           k_rho=1.0 run 2: at 8.3 s; odom (1.96, 0.98); gz (1.960, 0.980)
-           k_rho=1.0 run 3: at 8.3 s; odom (1.96, 0.98); gz (1.958, 0.979)
-           k_rho=0.2 run 1: at 19.3 s; odom (1.96, 0.98); gz (1.951, 0.975)
-           k_rho=0.2 run 2: at 19.3 s; odom (1.96, 0.98); gz (1.954, 0.977)
-           k_rho=0.2 run 3: at 19.3 s; odom (1.96, 0.98); gz (1.952, 0.976)
-
-        The run with ``k_rho:=0.2``, in full:
-
-        .. output: p_k0.2_run1.txt all
-
-        .. code-block:: text
-
-           [INFO] [go_to_goal]: t=0.0 rho=2.24 alpha=26.7 v=0.30 w=0.70
-           [INFO] [go_to_goal]: t=1.0 rho=2.00 alpha=4.0 v=0.30 w=0.11
-           [INFO] [go_to_goal]: t=2.0 rho=1.71 alpha=0.1 v=0.30 w=0.00
-           [INFO] [go_to_goal]: t=3.0 rho=1.41 alpha=-0.0 v=0.28 w=-0.00
-           [INFO] [go_to_goal]: t=4.0 rho=1.14 alpha=-0.0 v=0.23 w=-0.00
-           [INFO] [go_to_goal]: t=5.0 rho=0.93 alpha=0.0 v=0.19 w=0.00
-           [INFO] [go_to_goal]: t=6.0 rho=0.76 alpha=-0.0 v=0.15 w=-0.00
-           [INFO] [go_to_goal]: t=7.0 rho=0.62 alpha=-0.0 v=0.12 w=-0.00
-           [INFO] [go_to_goal]: t=8.0 rho=0.50 alpha=-0.0 v=0.10 w=-0.00
-           [INFO] [go_to_goal]: t=9.0 rho=0.41 alpha=-0.0 v=0.08 w=-0.00
-           [INFO] [go_to_goal]: t=10.0 rho=0.33 alpha=0.0 v=0.07 w=0.00
-           [INFO] [go_to_goal]: t=11.0 rho=0.27 alpha=0.0 v=0.05 w=0.00
-           [INFO] [go_to_goal]: t=12.0 rho=0.22 alpha=0.0 v=0.04 w=0.00
-           [INFO] [go_to_goal]: t=13.0 rho=0.18 alpha=-0.0 v=0.04 w=-0.00
-           [INFO] [go_to_goal]: t=14.0 rho=0.15 alpha=-0.0 v=0.03 w=-0.00
-           [INFO] [go_to_goal]: t=15.0 rho=0.12 alpha=0.0 v=0.02 w=0.00
-           [INFO] [go_to_goal]: t=16.0 rho=0.10 alpha=-0.0 v=0.02 w=-0.00
-           [INFO] [go_to_goal]: t=17.0 rho=0.08 alpha=-0.0 v=0.02 w=-0.00
-           [INFO] [go_to_goal]: t=18.0 rho=0.06 alpha=-0.0 v=0.01 w=-0.00
-           [INFO] [go_to_goal]: t=19.0 rho=0.05 alpha=0.0 v=0.01 w=0.00
-           [INFO] [go_to_goal]: Arrived at t=19.3 s: x=1.96 y=0.98 rho=0.049
-
-        The last meter: ``rho`` is 1.14 m at ``t=4.0`` and 0.93 m at
-        ``t=5.0``, so it passes 1.0 m about (1.14 − 1.0) / (1.14 − 0.93)
-        = 0.67 s after ``t=4.0``, at 4.7 s. The robot arrives at 19.3 s,
-        so the last meter takes about 19.3 − 4.7 = 14.6 s, while the first
-        1.24 m (2.24 − 1.0) took 4.7 s.
-        With the clamp no longer holding (it stops at 1.5 m, task 1), the
-        speed is 0.2 ρ: 0.19 m/s at 0.93 m, 0.02 m/s at 0.12 m.
-
-
-.. dropdown:: Exercise 4: A Frame That Moves
-    :icon: gear
-    :class-container: sd-border-primary
-    :class-title: sd-font-weight-bold
-
-    **Goal**
-
-    Write a broadcaster whose transform changes, meet the clock of the
-    simulation, and follow a moving goal.
-
-    **Tasks**
-
-    In your own package, ``my_competition``:
-
-    1. Write ``carrot_broadcaster.py``: a node with a
-       ``TransformBroadcaster`` (from ``tf2_ros``) and a timer at 10 Hz
-       that sends ``odom`` to ``carrot``. The carrot goes around the task
-       site, (3.0, 1.0), on a circle of radius 1.0 m, once a minute,
-       starting on the side of the robot. Use the tutorial "Writing a
-       broadcaster (Python)" and ``quaternion_from_yaw``.
-    2. Run it, then
-       ``ros2 run competition_frames frame_listener --ros-args -p source:=carrot``.
-       What does the listener print? Read the message: which two times
-       does it compare?
-    3. Run the broadcaster again with ``--ros-args -p use_sim_time:=true``
-       and the listener again. What changed?
-    4. Run ``ros2 run competition_frames tf_go_to_goal --ros-args -p goal_frame:=carrot -p use_sim_time:=true``
-       for 40 s. Does the robot ever log "Arrived"? Compare its
-       ``rho`` with the carrot's speed divided by ``k_rho``.
-
-    .. dropdown:: Solution
-        :class-container: sd-border-success
-
-        1. The node:
-
-        .. code: exercises/ex4_carrot_broadcaster.py all
-
-        .. code-block:: python
-           :caption: my_competition/carrot_broadcaster.py
-
-           """Exercise 4: a carrot frame that circles the task site, 10 times a second."""
-
-           import math
-
-           from competition_motion.pose_tools import quaternion_from_yaw
-           from geometry_msgs.msg import TransformStamped
+           from rcl_interfaces.msg import IntegerRange, ParameterDescriptor
            import rclpy
            from rclpy.executors import ExternalShutdownException
            from rclpy.node import Node
-           from tf2_ros import TransformBroadcaster
-
-           CENTER = (3.0, 1.0)  # The task site, in odom, m
-           RADIUS_M = 1.0  # Chosen for this exercise
-           TURN_S = 60.0  # One turn per minute (chosen): about 0.1 m/s
+           from sensor_msgs.msg import BatteryState
 
 
-           class CarrotBroadcaster(Node):
-               """Sends odom -> carrot, a point that moves on a circle."""
+           class LowBatteryAlarm(Node):
+               """Counts battery messages and warns once below threshold_pct."""
 
                def __init__(self):
-                   super().__init__('carrot_broadcaster')
-                   self._broadcaster = TransformBroadcaster(self)
-                   self._start = None  # Set at the first send: the clock is ready then
-                   self._timer = self.create_timer(0.1, self._send)
+                   super().__init__('low_battery_alarm')
+                   self.declare_parameter('threshold_pct', 10, ParameterDescriptor(
+                       description='Warn below this battery level, in percent',
+                       integer_range=[IntegerRange(from_value=0, to_value=100, step=1)]))
+                   self._threshold = self.get_parameter('threshold_pct').value
+                   self._count = 0
+                   self._warned = False
+                   self._subscription = self.create_subscription(
+                       BatteryState, 'battery', self._on_battery, 10)
 
-               def _send(self):
-                   now = self.get_clock().now()
-                   if self._start is None:
-                       self._start = now
-                   elapsed = (now - self._start).nanoseconds / 1e9
-                   angle = math.pi + 2 * math.pi * elapsed / TURN_S  # Start west of it
-                   t = TransformStamped()
-                   t.header.stamp = now.to_msg()  # Sim time with use_sim_time:=true
-                   t.header.frame_id = 'odom'
-                   t.child_frame_id = 'carrot'
-                   t.transform.translation.x = CENTER[0] + RADIUS_M * math.cos(angle)
-                   t.transform.translation.y = CENTER[1] + RADIUS_M * math.sin(angle)
-                   r = t.transform.rotation
-                   r.x, r.y, r.z, r.w = quaternion_from_yaw(angle + math.pi / 2)
-                   self._broadcaster.sendTransform(t)
+               def _on_battery(self, msg):
+                   self._count += 1
+                   level = round(msg.percentage * 100)
+                   if level < self._threshold and not self._warned:
+                       self._warned = True
+                       self.get_logger().warning(
+                           f'Message {self._count}: {level}%, recharge now')
 
 
            def main(args=None):
                rclpy.init(args=args)
-               node = CarrotBroadcaster()
+               node = LowBatteryAlarm()
                try:
                    rclpy.spin(node)
                except (KeyboardInterrupt, ExternalShutdownException):
@@ -390,104 +109,435 @@ Exercises 2 to 4 need the arena running:
            if __name__ == '__main__':
                main()
 
-        2. The listener's warnings (folded to fit):
+        The node reads the threshold once, in ``__init__``, as the scout
+        does in the lecture; a ``ros2 param set`` would change the
+        parameter and not ``self._threshold`` (lecture, "Setting a
+        Parameter While the Node Runs"). Add ``<depend>sensor_msgs</depend>``
+        to ``package.xml`` if Lecture 9's Exercise 3 did not.
 
-        .. output: exercises/ex4_wall_clock.txt all
+        2. The two commands, the alarm first:
 
-        .. code-block:: text
+        .. code-block:: bash
 
-           [WARN] [frame_listener]: No transform: Lookup would require 
-           extrapolation into the past.  Requested time 12.804000 but the earliest 
-           data is at time 1798088542.261319, when looking up transform from frame 
-           [carrot] to frame [base_link]
-           [WARN] [frame_listener]: No transform: Lookup would require 
-           extrapolation into the past.  Requested time 13.800000 but the earliest 
-           data is at time 1798088542.261319, when looking up transform from frame 
-           [carrot] to frame [base_link]
-           [WARN] [frame_listener]: No transform: Lookup would require 
-           extrapolation into the past.  Requested time 14.796000 but the earliest 
-           data is at time 1798088542.261319, when looking up transform from frame 
-           [carrot] to frame [base_link]
-           [WARN] [frame_listener]: No transform: Lookup would require 
-           extrapolation into the past.  Requested time 15.804000 but the earliest 
-           data is at time 1798088542.261319, when looking up transform from frame 
-           [carrot] to frame [base_link]
-           [WARN] [frame_listener]: No transform: Lookup would require 
-           extrapolation into the past.  Requested time 16.797000 but the earliest 
-           data is at time 1798088542.261319, when looking up transform from frame 
-           [carrot] to frame [base_link]
-           [WARN] [frame_listener]: No transform: Lookup would require 
-           extrapolation into the past.  Requested time 17.796000 but the earliest 
-           data is at time 1798088542.261319, when looking up transform from frame 
-           [carrot] to frame [base_link]
+           ros2 run my_competition low_battery_alarm --ros-args -p threshold_pct:=14
+           ros2 run competition_nodes battery_publisher
 
-        The carrot is stamped with the computer's clock (seconds since
-        1970), and the robot's transforms with the simulation's clock
-        (seconds since Gazebo started). A lookup of the latest transform
-        needs one time for the whole chain, and no time is in both: the
-        lookup fails.
-
-        3. With ``use_sim_time:=true``, the node's clock is the
-        simulation's, from ``/clock``, and the stamps agree. The one
-        warning comes first, while the carrot's first transform has not
-        arrived:
-
-        .. output: exercises/ex4_sim_time.txt all
+        .. output: exercises/ex1_alarm.txt all
 
         .. code-block:: text
 
-           [WARN] [frame_listener]: No transform: Could not find a connection between 'base_link' and 'carrot' because they are not part of the same tree.Tf has two or more unconnected trees.
-           [INFO] [frame_listener]: carrot in base_link: x=2.09 y=0.60 yaw=-66.0
+           [WARN] [low_battery_alarm]: Message 3: 12%, recharge now
 
-        4. The robot follows, and never logs "Arrived":
+        16 and 14 are not below 14; 12 is, and it is the third message.
 
-        .. output: exercises/ex4_follow.txt all
+        3. ``ros2 param describe /low_battery_alarm threshold_pct``:
+
+        .. output: exercises/ex1_describe.txt all
 
         .. code-block:: text
 
-           [INFO] [tf_go_to_goal]: t=0.0 rho=2.22 alpha=11.0 v=0.30 w=0.29
-           [INFO] [tf_go_to_goal]: t=1.0 rho=2.05 alpha=-0.8 v=0.30 w=-0.02
-           [INFO] [tf_go_to_goal]: t=2.0 rho=1.81 alpha=-1.1 v=0.30 w=-0.03
-           [INFO] [tf_go_to_goal]: t=3.0 rho=1.59 alpha=-1.1 v=0.30 w=-0.03
-           [INFO] [tf_go_to_goal]: t=4.0 rho=1.37 alpha=-1.1 v=0.30 w=-0.03
-           [INFO] [tf_go_to_goal]: t=5.0 rho=1.16 alpha=-1.0 v=0.30 w=-0.03
-           [INFO] [tf_go_to_goal]: t=6.0 rho=0.96 alpha=-0.8 v=0.30 w=-0.02
-           [INFO] [tf_go_to_goal]: t=7.0 rho=0.76 alpha=-0.6 v=0.30 w=-0.02
-           [INFO] [tf_go_to_goal]: t=8.0 rho=0.57 alpha=-0.2 v=0.28 w=-0.01
-           [INFO] [tf_go_to_goal]: t=9.0 rho=0.42 alpha=0.4 v=0.21 w=0.01
-           [INFO] [tf_go_to_goal]: t=10.0 rho=0.33 alpha=1.2 v=0.16 w=0.03
-           [INFO] [tf_go_to_goal]: t=11.0 rho=0.28 alpha=1.9 v=0.14 w=0.05
-           [INFO] [tf_go_to_goal]: t=12.0 rho=0.25 alpha=2.3 v=0.12 w=0.06
-           [INFO] [tf_go_to_goal]: t=13.0 rho=0.23 alpha=2.5 v=0.12 w=0.07
-           [INFO] [tf_go_to_goal]: t=14.0 rho=0.22 alpha=2.6 v=0.11 w=0.07
-           [INFO] [tf_go_to_goal]: t=15.0 rho=0.21 alpha=2.6 v=0.11 w=0.07
-           [INFO] [tf_go_to_goal]: t=16.0 rho=0.21 alpha=2.6 v=0.11 w=0.07
-           [INFO] [tf_go_to_goal]: t=17.0 rho=0.21 alpha=2.6 v=0.10 w=0.07
-           [INFO] [tf_go_to_goal]: t=18.0 rho=0.21 alpha=2.5 v=0.10 w=0.07
-           [INFO] [tf_go_to_goal]: t=19.0 rho=0.21 alpha=2.5 v=0.10 w=0.07
-           [INFO] [tf_go_to_goal]: t=20.0 rho=0.21 alpha=2.5 v=0.10 w=0.07
-           [INFO] [tf_go_to_goal]: t=21.0 rho=0.21 alpha=2.5 v=0.10 w=0.07
-           [INFO] [tf_go_to_goal]: t=22.0 rho=0.21 alpha=2.5 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=23.0 rho=0.21 alpha=2.4 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=24.0 rho=0.21 alpha=2.5 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=25.0 rho=0.21 alpha=2.5 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=26.0 rho=0.21 alpha=2.5 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=27.0 rho=0.21 alpha=2.4 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=28.0 rho=0.21 alpha=2.4 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=29.0 rho=0.21 alpha=2.4 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=30.0 rho=0.21 alpha=2.5 v=0.10 w=0.07
-           [INFO] [tf_go_to_goal]: t=31.0 rho=0.21 alpha=2.4 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=32.0 rho=0.21 alpha=2.5 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=33.0 rho=0.21 alpha=2.5 v=0.10 w=0.07
-           [INFO] [tf_go_to_goal]: t=34.0 rho=0.21 alpha=2.5 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=35.0 rho=0.21 alpha=2.4 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=36.0 rho=0.21 alpha=2.5 v=0.10 w=0.07
-           [INFO] [tf_go_to_goal]: t=37.0 rho=0.21 alpha=2.4 v=0.10 w=0.06
-           [INFO] [tf_go_to_goal]: t=38.0 rho=0.21 alpha=2.5 v=0.10 w=0.06
+           Parameter name: threshold_pct
+             Type: integer
+             Description: Warn below this battery level, in percent
+             Constraints:
+               Min value: 0
+               Max value: 100
+               Step: 1
 
-        The carrot moves at 2π × 1.0 / 60 = 0.105 m/s. Once the robot
-        trails it at a steady distance, the robot must move at the
-        carrot's speed too, and the controller sends v = 0.5 ρ. So
-        0.5 ρ = 0.105, and ρ = 0.105 / 0.5 = 0.21 m: always more than the
-        5 cm tolerance. A proportional controller that follows a moving
-        goal trails it, by more when the gain is smaller.
+        150 is out of the range, so ``declare_parameter()`` raises an
+        exception and the node stops (the last line, folded to fit):
+
+        .. output: exercises/ex1_out_of_range.txt all
+
+        .. code-block:: text
+
+           InvalidParameterValueException: Invalid parameter value (150) for 
+           parameter. Reason: Parameter threshold_pct out of range. Min: 0, 
+           Max: 100, value: 150: threshold_pct
+
+
+.. dropdown:: Exercise 2: Services and Actions from the Command Line
+    :icon: gear
+    :class-container: sd-border-primary
+    :class-title: sd-font-weight-bold
+
+    **Goal**
+
+    Call a service and send action goals without writing code, and
+    predict their replies.
+
+    **Tasks**
+
+    Terminal 1: ``ros2 run competition_services task_server --ros-args -p battery_pct:=50``.
+    Terminal 2: ``ros2 run competition_actions drive_server``. In terminal 3:
+
+    1. Predict, then call ``/assign_task`` three times, in this order:
+       ``pick widget`` for 15 minutes, ``carry crate`` for 10, ``scan
+       shelf`` for 2. What does each reply say?
+    2. Send a goal of 3.0 m with ``--feedback``. How many feedback
+       messages come?
+    3. Set ``max_speed_mps`` of ``/drive_server`` to 1.0 with
+       ``ros2 param set``, and send the same goal. How many now, and why?
+
+    .. dropdown:: Solution
+        :class-container: sd-border-success
+
+        1. The three calls:
+
+        .. code-block:: bash
+
+           ros2 service call /assign_task competition_interfaces/srv/AssignTask "{task: pick widget, minutes: 15}"
+           ros2 service call /assign_task competition_interfaces/srv/AssignTask "{task: carry crate, minutes: 10}"
+           ros2 service call /assign_task competition_interfaces/srv/AssignTask "{task: scan shelf, minutes: 2}"
+
+        The end of each reply:
+
+        .. output: exercises/ex2_tasks.txt all
+
+        .. code-block:: text
+
+           accepted=True, battery_pct=20, message='done'
+           accepted=True, battery_pct=0, message='done'
+           accepted=False, battery_pct=0, message='needs_recharge'
+
+        15 minutes use 2 × 15 = 30%: 50 − 30 = 20%. 10 minutes use
+        2 × 10 = 20%, all that is left: 20 − 20 = 0%, accepted, because
+        the server refuses a task only below 10% at the start or when the
+        task needs more than the robot has. At 0%, rule 3 refuses the
+        third task.
+
+        2. The goal:
+
+        .. code-block:: bash
+
+           ros2 action send_goal --feedback /drive_to_goal competition_interfaces/action/DriveToGoal "{distance_m: 3.0}"
+
+        .. output: exercises/ex2_goal_fast.txt all
+
+        .. code-block:: text
+
+           Waiting for an action server to become available...
+           Sending goal:
+                distance_m: 3.0
+
+           Goal accepted with ID: ...
+
+           Feedback:
+               distance_remaining_m: 2.0
+
+           Feedback:
+               distance_remaining_m: 1.0
+
+           Feedback:
+               distance_remaining_m: 0.0
+
+           Result:
+               distance_driven_m: 3.0
+
+           Goal finished with status: SUCCEEDED
+
+        3 feedback messages: each step of 0.5 s drives 2.0 × 0.5 = 1.0 m,
+        and 3.0 m take 3 steps.
+
+        3. The set, then the same goal:
+
+        .. code-block:: bash
+
+           ros2 param set /drive_server max_speed_mps 1.0
+
+        .. output: exercises/ex2_set.txt all
+
+        .. code-block:: text
+
+           Set parameter successful
+
+        .. output: exercises/ex2_goal_slow.txt all
+
+        .. code-block:: text
+
+           Waiting for an action server to become available...
+           Sending goal:
+                distance_m: 3.0
+
+           Goal accepted with ID: ...
+
+           Feedback:
+               distance_remaining_m: 2.5
+
+           Feedback:
+               distance_remaining_m: 2.0
+
+           Feedback:
+               distance_remaining_m: 1.5
+
+           Feedback:
+               distance_remaining_m: 1.0
+
+           Feedback:
+               distance_remaining_m: 0.5
+
+           Feedback:
+               distance_remaining_m: 0.0
+
+           Result:
+               distance_driven_m: 3.0
+
+           Goal finished with status: SUCCEEDED
+
+        The counts of both goals:
+
+        .. output: exercises/ex2_counts.txt all
+
+        .. code-block:: text
+
+           feedback messages at 2.0 m/s: 3
+           feedback messages at 1.0 m/s: 6
+
+        Each step now drives 1.0 × 0.5 = 0.5 m, so 3.0 m take
+        3.0 / 0.5 = 6 steps. The server reads the parameter at the start
+        of each goal (``_drive()``), so the new value counts for the next
+        goal without a callback.
+
+
+.. dropdown:: Exercise 3: QoS, Predict, Then Run (after class)
+    :icon: gear
+    :class-container: sd-border-primary
+    :class-title: sd-font-weight-bold
+
+    **Goal**
+
+    Predict whether a publisher and a subscriber connect, and what a late
+    subscriber gets.
+
+    **Tasks**
+
+    Start ``status_monitor`` first, then ``status_publisher``, of
+    ``competition_qos``, with these ``-p`` values (reliability, then
+    durability):
+
+    a. Publisher ``reliable``, ``transient_local``; monitor
+       ``best_effort``, ``transient_local``.
+    b. Publisher ``best_effort``, ``transient_local``; monitor
+       ``best_effort``, ``volatile``.
+    c. Publisher ``best_effort``, ``volatile``; monitor ``best_effort``,
+       ``transient_local``.
+    d. Publisher ``transient_local`` with ``depth:=4``; monitor
+       ``transient_local``, started 4 s after the publisher.
+
+    For each pair: do they connect? How many of the 5 messages does the
+    monitor log, and which ones in d? Write your answers, then run the
+    pairs. A compatible pair can miss messages, even all 5, if the
+    publisher sends before the two have found each other: run it again.
+
+    .. dropdown:: Solution
+        :class-container: sd-border-success
+
+        Pair a, for example:
+
+        .. code-block:: bash
+
+           ros2 run competition_qos status_monitor --ros-args -p reliability:=best_effort -p durability:=transient_local
+           ros2 run competition_qos status_publisher --ros-args -p reliability:=reliable -p durability:=transient_local
+
+        a to c, recorded as in the lecture's "Seven Pairs, Measured":
+
+        .. output: exercises/ex3_pairs.txt all
+
+        .. code-block:: text
+
+           pub_rel     pub_dur         sub_rel     sub_dur         got  warning
+           reliable    transient_local best_effort transient_local 5/5  
+           best_effort transient_local best_effort volatile        5/5  
+           best_effort volatile        best_effort transient_local 0/5  DURABILITY
+
+        - a: the monitor asks for less than the publisher offers on both
+          policies, so they connect.
+        - b: a transient-local publisher and a volatile monitor connect
+          ("New messages only").
+        - c: the monitor asks for transient local and the publisher offers
+          volatile: no connection, and the warning names ``DURABILITY``.
+
+        d, recorded as in "A Subscriber That Starts Late":
+
+        .. output: exercises/ex3_late.txt all
+
+        .. code-block:: text
+
+           pub_dur         pub_depth sub_dur         sub_depth late monitor got
+           transient_local 4         transient_local 10        28% 26% 24% 22%
+
+        The publisher keeps its last 4 messages (its depth), and the late
+        monitor, of depth 10, gets all 4: 28% to 22%. The first, 30%, was
+        not kept.
+
+
+.. dropdown:: Exercise 4: An Interface Package and a Service of Your Own (after class)
+    :icon: gear
+    :class-container: sd-border-primary
+    :class-title: sd-font-weight-bold
+
+    **Goal**
+
+    Make an interface package, and a service server that uses its type.
+
+    **Tasks**
+
+    1. In ``~/ros_ws/src``, make an ament_cmake package ``my_interfaces``
+       with ``srv/Recharge.srv``: the request has ``uint8 target_pct``;
+       the response has ``bool accepted`` and ``uint8 battery_pct``. Add
+       the lines of the lecture's "CMakeLists.txt and package.xml".
+    2. In ``my_competition``, write ``recharge_server.py``: a node
+       ``recharge_server`` with a battery at 30% that serves ``recharge``.
+       It recharges to ``target_pct`` if that is at least the level now
+       and at most 100, and refuses otherwise. Add the entry point and
+       ``<depend>my_interfaces</depend>``.
+    3. Build, check the type with ``ros2 interface show``, and call the
+       service with targets 80, 120, then 40. Predict each reply.
+
+    .. dropdown:: Solution
+        :class-container: sd-border-success
+
+        1. Made with ``ros2 pkg create my_interfaces --build-type ament_cmake --license Apache-2.0``;
+           the empty ``src/`` and ``include/`` removed, and ``srv/``
+           made:
+
+        .. code: exercises/ex4_Recharge.srv all
+
+        .. code-block:: text
+           :caption: my_interfaces/srv/Recharge.srv
+
+           # Request
+           uint8 target_pct     # The battery level to recharge to
+           ---
+           # Response
+           bool accepted        # False if target_pct is over 100 or below the level now
+           uint8 battery_pct    # The battery level after the reply
+
+        In ``CMakeLists.txt``, after ``find_package(ament_cmake REQUIRED)``:
+
+        .. code-block:: cmake
+
+           find_package(rosidl_default_generators REQUIRED)
+
+           rosidl_generate_interfaces(${PROJECT_NAME}
+             "srv/Recharge.srv"
+           )
+
+        In ``package.xml``, after ``<buildtool_depend>ament_cmake</buildtool_depend>``:
+
+        .. code-block:: xml
+
+           <buildtool_depend>rosidl_default_generators</buildtool_depend>
+           <exec_depend>rosidl_default_runtime</exec_depend>
+
+        and just before ``<export>``, after the ``<test_depend>`` lines (the
+        order the schema wants, as in the lecture):
+
+        .. code-block:: xml
+
+           <member_of_group>rosidl_interface_packages</member_of_group>
+
+        2. ``my_competition/recharge_server.py``, with
+           ``'recharge_server = my_competition.recharge_server:main'`` in
+           ``setup.py`` and ``<depend>my_interfaces</depend>`` in
+           ``package.xml``:
+
+        .. code: exercises/ex4_recharge_server.py all
+
+        .. code-block:: python
+           :caption: my_competition/recharge_server.py
+
+           """Exercise 4: a service that recharges a robot's battery."""
+
+           from my_interfaces.srv import Recharge
+           import rclpy
+           from rclpy.executors import ExternalShutdownException
+           from rclpy.node import Node
+
+
+           class RechargeServer(Node):
+               """Recharges to target_pct if it is at least the level now, up to 100."""
+
+               def __init__(self):
+                   super().__init__('recharge_server')
+                   self._battery = 30  # Percent, chosen for this exercise
+                   self._service = self.create_service(
+                       Recharge, 'recharge', self._recharge)
+
+               def _recharge(self, request, response):
+                   if self._battery <= request.target_pct <= 100:
+                       self._battery = request.target_pct
+                       response.accepted = True
+                   response.battery_pct = self._battery
+                   self.get_logger().info(
+                       f'target {request.target_pct}%: battery {self._battery}%')
+                   return response
+
+
+           def main(args=None):
+               rclpy.init(args=args)
+               node = RechargeServer()
+               try:
+                   rclpy.spin(node)
+               except (KeyboardInterrupt, ExternalShutdownException):
+                   pass
+               except Exception:  # Ctrl+C can also end spin() with an RCLError
+                   if rclpy.ok():  # ROS 2 still running: a real error
+                       raise
+               finally:
+                   node.destroy_node()
+                   rclpy.try_shutdown()
+
+
+           if __name__ == '__main__':
+               main()
+
+        3. ``colcon build --symlink-install`` builds ``my_interfaces``
+           before ``my_competition``, because of the ``<depend>``:
+
+        .. output: exercises/ex4_build.txt all
+
+        .. code-block:: text
+
+           Starting >>> my_interfaces
+           Finished <<< my_interfaces [-.--s]
+           Starting >>> my_competition
+           Finished <<< my_competition [-.--s]
+           Summary: 2 packages finished [-.--s]
+
+        ``ros2 interface show my_interfaces/srv/Recharge``:
+
+        .. output: exercises/ex4_show.txt all
+
+        .. code-block:: text
+
+           # Request
+           uint8 target_pct     # The battery level to recharge to
+           ---
+           # Response
+           bool accepted        # False if target_pct is over 100 or below the level now
+           uint8 battery_pct    # The battery level after the reply
+
+        The three calls,
+        ``ros2 service call /recharge my_interfaces/srv/Recharge "{target_pct: 80}"``
+        and the same with 120 and 40; the end of each reply:
+
+        .. output: exercises/ex4_calls.txt all
+
+        .. code-block:: text
+
+           accepted=True, battery_pct=80
+           accepted=False, battery_pct=80
+           accepted=False, battery_pct=80
+
+        80 is between 30 and 100: accepted. 120 is over 100: refused, the
+        battery stays at 80. 40 is below the level now, 80: refused. The
+        server's log:
+
+        .. output: exercises/ex4_server.txt all
+
+        .. code-block:: text
+
+           [INFO] [recharge_server]: target 80%: battery 80%
+           [INFO] [recharge_server]: target 120%: battery 80%
+           [INFO] [recharge_server]: target 40%: battery 80%

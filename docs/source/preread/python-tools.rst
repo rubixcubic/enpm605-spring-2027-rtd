@@ -87,7 +87,7 @@ The software of the course:
    * - uv
      - Creates the course virtual environment and installs Python packages
    * - ROS 2 Jazzy Jalisco and Gazebo Harmonic
-     - Needed from Lecture 8, so you have until then to install them
+     - Needed from Lecture 9, so you have until then to install them
        (:doc:`ROS 2 setup </setup/ros_setup>`)
 
 
@@ -167,7 +167,7 @@ needs.
 
 With the option ``--system-site-packages``, ``.venv`` can also use Ubuntu's
 packages without changing them. Without the option, ``.venv`` sees only its
-own packages. ROS 2 needs Ubuntu's packages from Lecture 8, so the course
+own packages. ROS 2 needs Ubuntu's packages from Lecture 9, so the course
 environment uses the option.
 
 Your laptop then has two Pythons: Ubuntu's, and the one in ``.venv``. The
@@ -295,7 +295,7 @@ Step 4 of the setup page checks which copy of OpenCV Python loads:
    ~/.local/lib/python3.12/site-packages/cv2/__init__.py
 
 If it prints ``No module named 'cv2'``, skip the check: Ubuntu's OpenCV
-arrives with ROS 2 in Lecture 8 (``cv_bridge`` depends on
+arrives with ROS 2 in Lecture 9 (``cv_bridge`` depends on
 ``python3-opencv``). The output above comes from a PC where a pip copy in
 ``~/.local`` hides Ubuntu's. The packages pip installed there:
 
@@ -320,7 +320,7 @@ You need ``--break-system-packages`` because Ubuntu blocks ``pip`` (the
 error above). Here it removes the copy in your home folder. Run the check
 again: ``cv2`` now loads from ``/usr/lib/python3/dist-packages``, or the
 check prints ``No module named 'cv2'`` when Ubuntu's OpenCV is not
-installed yet (it arrives in Lecture 8). If
+installed yet (it arrives in Lecture 9). If
 ``python3 -m pip`` prints ``No module named pip``, pip is not installed, so
 there is nothing to remove.
 
@@ -601,7 +601,7 @@ prints one line that starts with ``[ OK ]`` or ``[FAIL]``:
 1. Python is version 3.12, the version ROS 2 Jazzy uses.
 2. Python runs inside a virtual environment.
 3. The environment can see Ubuntu's packages (ROS 2 needs them from
-   Lecture 8).
+   Lecture 9).
 4. NumPy is installed and below version 2.
 5. The ``ruff`` command is available.
 

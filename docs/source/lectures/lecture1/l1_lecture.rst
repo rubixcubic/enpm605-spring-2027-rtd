@@ -27,7 +27,6 @@ ENPM605 teaches Python through robotics. The course focuses on:
 - NumPy and Matplotlib for robot data
 - ROS 2 Jazzy and Gazebo Harmonic
 - Navigation with Nav2 and behavior trees
-- Learned models in a robot system: perception and language commands
 
 You do not need prior robotics knowledge. You need basic programming
 experience in any language.
@@ -130,7 +129,7 @@ Software and Hardware
    * - uv
      - Creates the course virtual environment and installs Python packages
    * - ROS 2 Jazzy Jalisco and Gazebo Harmonic
-     - Needed from Lecture 8
+     - Needed from Lecture 9
 
 Minimum hardware: an Intel i5 or equivalent with 4 or more cores, 16 GB
 of RAM (32 GB recommended), and 50 GB of free storage.
@@ -177,7 +176,7 @@ Python packages, separate from Ubuntu's. Installing into ``.venv`` does
 not change Ubuntu's Python, so Ubuntu allows it, and each project gets
 the versions it needs. With ``--system-site-packages``, ``.venv`` can
 also use Ubuntu's packages without changing them; ROS 2 needs this from
-Lecture 8.
+Lecture 9.
 
 **uv** is a Python package and project manager, written in Rust by
 Astral, the company that makes Ruff. It replaces several tools, among
@@ -239,7 +238,7 @@ short:
 
    ``uv venv`` creates ``.venv`` with Ubuntu's Python 3.12.
    ``--system-site-packages`` lets ``.venv`` see Ubuntu's packages,
-   which ROS 2 needs from Lecture 8. ``uv sync`` installs the packages
+   which ROS 2 needs from Lecture 9. ``uv sync`` installs the packages
    listed in ``pyproject.toml``.
 
    .. warning::
@@ -274,7 +273,7 @@ short:
       ~/.local/lib/python3.12/site-packages/cv2/__init__.py
 
    If it prints ``No module named 'cv2'``, skip this step and the next:
-   Ubuntu's OpenCV arrives with ROS 2 in Lecture 8 (``cv_bridge``
+   Ubuntu's OpenCV arrives with ROS 2 in Lecture 9 (``cv_bridge``
    depends on ``python3-opencv``). On this PC, a pip copy in
    ``~/.local`` hides Ubuntu's. List the packages pip installed there:
 
@@ -515,7 +514,7 @@ Environment Verification
 1. Python is version 3.12, the version ROS 2 Jazzy uses.
 2. Python runs inside a virtual environment.
 3. The environment can see Ubuntu's packages (ROS 2 needs them from
-   Lecture 8).
+   Lecture 9).
 4. NumPy is installed and below version 2.
 5. The ``ruff`` command is available.
 

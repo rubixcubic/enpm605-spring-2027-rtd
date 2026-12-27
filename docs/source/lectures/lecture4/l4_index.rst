@@ -50,7 +50,7 @@ Next Steps
 ----------
 
 - In the next lecture (**Mar 2**), we will cover
-  :doc:`L5: NumPy and Matplotlib for Robotics </lectures/lecture5/l5_index>`.
+  :doc:`L6: NumPy and Matplotlib for Robotics </lectures/lecture6/l6_index>`.
 - **Assignment 1** is due on **Mar 2**
   (:doc:`Assignments </assignments/index>`). AI tools are not permitted
   for it.
@@ -62,4 +62,4 @@ Next Steps
     :doc:`self-check quiz <l4_quiz>`.
   - Read the :doc:`Memory reading </reading_material/memory/mem_index>`,
     "Measuring Memory": a list of floats against a NumPy array.
-    Lecture 5 builds on it.
+    Lecture 6 builds on it.

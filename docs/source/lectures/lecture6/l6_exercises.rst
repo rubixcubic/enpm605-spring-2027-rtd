@@ -3,12 +3,11 @@ L6: Python Exercises
 ====================================================
 
 Four exercises on Lecture 6. Exercises 1 to 3 are
-the exercises from the slides; Exercise 4 is for after class. Write each
-program in the ``lecture6/`` folder of the course repository and run it
-in the course environment, for example ``uv run lecture6/ex1_arm.py``.
-Exercise 4 imports ``Robot`` from the ``robotics_competition`` package:
-run it from the ``lecture6/`` folder (``uv run ex4_task.py``), so Python
-finds the package next to it.
+the exercises from the slides; Exercise 4 is for after class. Run every
+program inside the course environment. Exercises 2 to 4 import
+``geometry.py``, ``scan_data.py``, or ``plots.py``: write them in the
+``lecture6/`` folder of the course repository, next to those files, and
+run them from that folder, for example ``uv run ex3_scan.py``.
 
 .. note::
 
@@ -19,421 +18,381 @@ finds the package next to it.
 ----
 
 
-.. dropdown:: Exercise 1: A RobotArm Class
+.. dropdown:: Exercise 1: Arrays, Indexing, and Masks
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Write a class with ``__init__``, instance attributes, methods that
-    change them, and a class attribute shared by every object.
+    Read an array's shape and data type, index rows and columns, and
+    select and change items with a Boolean mask.
 
     **Tasks**
 
     .. code-block:: python
 
-       # 1. Write a class RobotArm. __init__ takes station (an int) and
-       #    sets joint_angle to 0.0 (degrees) and gripping to False.
-       # 2. pick_up() sets gripping to True; release() sets it to False.
-       # 3. rotate(angle) adds angle to joint_angle.
-       # 4. A class attribute total_arms counts the arms made so far.
-       # 5. Make arms at stations 1 and 2. Arm 1 picks up, then turns
-       #    45.0 degrees, then 30.0. Print vars() of both arms and
-       #    RobotArm.total_arms.
+       import numpy as np
+
+       # Battery (%) and position (x, y in m) of 6 robots (chosen)
+       battery = np.array([87, 15, 52, 9, 64, 30])
+       x = np.array([0.5, 2.0, 4.0, 1.5, 3.0, 5.0])
+       y = np.array([1.0, 3.5, 0.5, 2.5, 3.0, 1.5])
+       xy = np.column_stack([x, y])  # One row per robot: (x, y)
+
+       # 1. Print the shape and the dtype of battery and of xy.
+       # 2. Print every robot's x (from xy), and the position of robot 3.
+       # 3. With a mask, print the batteries below 20% and how many.
+       # 4. Print the positions of the robots below 20%.
+       # 5. In a copy, cap every battery at 80. Check battery is unchanged.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex1_arm.py all
+        .. code: exercises/ex1_arrays.py all
 
         .. code-block:: python
 
-           class RobotArm:
-               """A robot arm at a work station."""
+           import numpy as np
 
-               total_arms = 0  # Shared by every arm
+           # Battery (%) and position (x, y in m) of 6 robots (chosen)
+           battery = np.array([87, 15, 52, 9, 64, 30])
+           x = np.array([0.5, 2.0, 4.0, 1.5, 3.0, 5.0])
+           y = np.array([1.0, 3.5, 0.5, 2.5, 3.0, 1.5])
+           xy = np.column_stack([x, y])  # One row per robot: (x, y)
 
-               def __init__(self, station: int):
-                   self.station = station
-                   self.joint_angle = 0.0  # Degrees
-                   self.gripping = False
-                   RobotArm.total_arms += 1
+           # 1. Shape and data type
+           print(battery.shape, battery.dtype, xy.shape, xy.dtype)
 
-               def pick_up(self) -> None:
-                   self.gripping = True
+           # 2. Every x (column 0), and robot 3 (row 3)
+           print(xy[:, 0])
+           print(xy[3])
 
-               def release(self) -> None:
-                   self.gripping = False
+           # 3. The batteries below 20%, and how many
+           low = battery < 20
+           print(battery[low], low.sum())
 
-               def rotate(self, angle: float) -> None:
-                   self.joint_angle += angle
+           # 4. The positions of those robots: the same mask selects rows
+           print(xy[low])
 
+           # 5. Cap at 80 in a copy
+           capped = battery.copy()
+           capped[capped > 80] = 80
+           print(capped)
+           print(battery)
 
-           arm_1 = RobotArm(1)
-           arm_2 = RobotArm(2)
-           arm_1.pick_up()
-           arm_1.rotate(45.0)
-           arm_1.rotate(30.0)
-           print(vars(arm_1))
-           print(vars(arm_2))
-           print(RobotArm.total_arms)
-
-        .. output: exercises/ex1_arm.txt all
+        .. output: exercises/ex1_arrays.txt all
 
         .. code-block:: text
 
-           {'station': 1, 'joint_angle': 75.0, 'gripping': True}
-           {'station': 2, 'joint_angle': 0.0, 'gripping': False}
-           2
+           (6,) int64 (6, 2) float64
+           [0.5 2.  4.  1.5 3.  5. ]
+           [1.5 2.5]
+           [15  9] 2
+           [[2.  3.5]
+            [1.5 2.5]]
+           [80 15 52  9 64 30]
+           [87 15 52  9 64 30]
 
-        1. ``__init__`` sets three instance attributes; ``vars()`` shows
-           them for each arm.
-        2. Arm 1 turned 45.0 + 30.0 = 75.0 degrees and is gripping. Arm 2
-           was never changed: each object has its own attributes.
-        3. ``total_arms`` is a class attribute, so ``__init__`` adds 1
-           through the class name, ``RobotArm.total_arms += 1``. Two arms
-           were made: 2. With ``self.total_arms += 1``, each arm would
-           get its own ``total_arms`` of 1 and the class would stay at 0.
+        1. ``battery`` holds whole numbers, so its type is ``int64``;
+           ``xy`` has 6 rows and 2 columns of ``float64``.
+        2. ``xy[:, 0]`` is column 0, every ``x``. ``xy[3]`` is row 3:
+           robot 3, counted from 0, at (1.5, 2.5).
+        3. ``battery < 20`` is ``True`` for 15 and 9, so ``low.sum()``
+           is 2.
+        4. A mask with one item per row selects whole rows: robots 1 and
+           3, at (2.0, 3.5) and (1.5, 2.5).
+        5. Only 87 is above 80. ``capped`` is a copy, so ``battery``
+           still prints 87.
 
 
-.. dropdown:: Exercise 2: A Route Class with Dunder Methods
+.. dropdown:: Exercise 2: Vectors, Transforms, and Broadcasting
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Give a class its text (``__repr__``, ``__str__``), make it act like a
-    container (``__len__``, ``__contains__``, ``__iter__``), and define
-    ``==`` and ``+`` for it.
+    Compute a distance and a direction, move points between the
+    robot's frame and the world frame, and build a table with
+    broadcasting.
 
     **Tasks**
 
     .. code-block:: python
 
-       # 1. Route(name) has a name and an empty list of waypoint names.
-       # 2. add(waypoint) appends a waypoint name to the list.
-       # 3. __repr__ returns  Route('patrol', ['A', 'B'])
-       #    __str__ returns   patrol: A -> B
-       # 4. __len__, __contains__, and __iter__ use the list of waypoints.
-       # 5. __eq__: two routes are equal when their waypoints are equal
-       #    (their names may differ).
-       # 6. __add__: patrol + dock is a new Route named 'patrol+dock' with
-       #    the waypoints of patrol, then those of dock.
-       # Test: patrol has A and B, dock has C, other has A and B.
-       #   Print repr(patrol), len(patrol), 'B' in patrol, patrol + dock,
-       #   each waypoint of patrol, patrol == other, and patrol == dock.
+       import numpy as np
+       from geometry import rot
+
+       # The robot is at (1.0, 2.0) with heading 45 degrees (chosen).
+       # 1. Print the distance and the direction (degrees, world frame)
+       #    from the robot to the goal (4.0, 6.0).
+       # 2. A landmark is 2.0 m ahead of the robot and 1.0 m to its left.
+       #    Find it in the world frame, then transform it back to check.
+       # 3. Transform the robot-frame points [1, 0], [0, 1], and [-1, 0]
+       #    to the world frame in one expression.
+       # 4. Robots at x = 0.5, 3.0, and 7.0 m and goals at x = 1.0, 4.0,
+       #    and 6.0 m are on one line. With broadcasting, build the table
+       #    of distances and print the nearest goal of each robot.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex2_route.py all
+        .. code: exercises/ex2_transforms.py all
 
         .. code-block:: python
 
-           class Route:
-               """A named route: waypoint names, in order."""
+           import numpy as np
+           from geometry import rot
 
-               def __init__(self, name: str):
-                   self.name = name
-                   self.waypoints = []
+           # The robot is at (1.0, 2.0) with heading 45 degrees (chosen)
+           t = np.array([1.0, 2.0])
+           R = rot(np.radians(45))
 
-               def add(self, waypoint: str) -> None:
-                   self.waypoints.append(waypoint)
+           # 1. Distance and direction to the goal (4.0, 6.0)
+           d = np.array([4.0, 6.0]) - t
+           print(np.linalg.norm(d), np.degrees(np.arctan2(d[1], d[0])))
 
-               def __repr__(self) -> str:
-                   return f"Route({self.name!r}, {self.waypoints!r})"
+           # 2. A landmark 2.0 m ahead and 1.0 m to the left, and back
+           landmark = R @ [2.0, 1.0] + t
+           print(np.round(landmark, 3))
+           print(np.round(R.T @ (landmark - t), 3))
 
-               def __str__(self) -> str:
-                   return f"{self.name}: " + " -> ".join(self.waypoints)
+           # 3. Three points at once: one row per point
+           pts = np.array([[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]])
+           print(np.round(pts @ R.T + t, 3))
 
-               def __len__(self) -> int:
-                   return len(self.waypoints)
+           # 4. The nearest goal of each robot, with broadcasting
+           robots_x = np.array([[0.5], [3.0], [7.0]])  # (3, 1)
+           goals_x = np.array([1.0, 4.0, 6.0])  # (3,)
+           dist = np.abs(robots_x - goals_x)  # (3, 3)
+           print(dist)
+           print(dist.argmin(axis=1))
 
-               def __contains__(self, waypoint: str) -> bool:
-                   return waypoint in self.waypoints
-
-               def __iter__(self):
-                   return iter(self.waypoints)
-
-               def __eq__(self, other):
-                   if not isinstance(other, Route):
-                       return NotImplemented
-                   return self.waypoints == other.waypoints
-
-               def __add__(self, other):
-                   if not isinstance(other, Route):
-                       return NotImplemented
-                   joined = Route(f"{self.name}+{other.name}")
-                   joined.waypoints = self.waypoints + other.waypoints
-                   return joined
-
-
-           patrol = Route("patrol")
-           patrol.add("A")
-           patrol.add("B")
-           dock = Route("dock")
-           dock.add("C")
-           print(repr(patrol), len(patrol), "B" in patrol)
-           print(patrol + dock)
-           for waypoint in patrol:
-               print("-", waypoint)
-           other = Route("other")
-           other.add("A")
-           other.add("B")
-           print(patrol == other, patrol == dock)
-
-        .. output: exercises/ex2_route.txt all
+        .. output: exercises/ex2_transforms.txt all
 
         .. code-block:: text
 
-           Route('patrol', ['A', 'B']) 2 True
-           patrol+dock: A -> B -> C
-           - A
-           - B
-           True False
+           5.0 53.13010235415598
+           [1.707 4.121]
+           [2. 1.]
+           [[1.707 2.707]
+            [0.293 2.707]
+            [0.293 1.293]]
+           [[0.5 3.5 5.5]
+            [2.  1.  3. ]
+            [6.  3.  1. ]]
+           [0 1 2]
 
-        1. ``{self.waypoints!r}`` puts the list's own ``repr()`` into the
-           text, quotes included.
-        2. ``print(patrol + dock)`` calls ``__add__``, then ``__str__``
-           on the new route: ``" -> ".join()`` puts an arrow between the
-           names.
-        3. The ``for`` loop uses ``__iter__``, which returns the list's
-           iterator.
-        4. ``patrol == other`` is ``True``: same waypoints, different
-           names. ``__eq__`` and ``__add__`` return ``NotImplemented``
-           for anything that is not a ``Route``.
+        1. The goal is 3.0 m along x and 4.0 m along y from the robot:
+           √(3² + 4²) = 5.0 m, in the direction 53.13°.
+        2. "Ahead and to the left" is (2.0, 1.0) in the robot's frame.
+           With cos 45° = sin 45° = 0.707: turned, it is
+           (2 × 0.707 − 0.707, 2 × 0.707 + 0.707) = (0.707, 2.121); plus
+           (1.0, 2.0), it is (1.707, 4.121). Back: subtract (1.0, 2.0),
+           then turn by −45° with ``R.T``: (2.0, 1.0) again.
+        3. One row per point: ``pts @ R.T + t``. The point 1 m ahead
+           lands at (1.707, 2.707), the one 1 m behind at
+           (0.293, 1.293).
+        4. A ``(3, 1)`` column minus a ``(3,)`` row gives a ``(3, 3)``
+           table. Row 2: the robot at 7.0 m is 6.0, 3.0, and 1.0 m from
+           the goals, so its nearest goal is 2, at 6.0 m.
 
 
-.. dropdown:: Exercise 3: An Encapsulated Sensor
+.. dropdown:: Exercise 3: Process the Scan
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Protect a class's data with a read-only property and a property
-    whose setter raises an exception for a bad value, and handle those
-    exceptions with ``try`` and ``except``.
+    Use the scan of ``scan_data.py``: count invalid readings, find the
+    nearest reading in a sector, and make a stop decision.
 
     **Tasks**
 
     .. code-block:: python
 
-       # 1. Write a class Sensor: __init__(self, kind: str, range_m: float)
-       # 2. kind is a read-only property.
-       # 3. range_m is a property. Its setter raises TypeError if the value
-       #    is not an int or a float, or is a bool, and ValueError if it is
-       #    0 or less (rule 6). __init__ must use the setter.
-       # 4. __repr__ returns  Sensor('lidar', 12.0)
-       # 5. Make Sensor("lidar", 12.0). Then try range_m = -1.0,
-       #    range_m = "far", and kind = "sonar": handle each error and
-       #    print its type and message. Print the sensor at the end.
+       import numpy as np
+       from scan_data import make_scan
 
-    ``isinstance(value, (int, float))`` is ``True`` for an int or a
-    float, and also for ``True``: a ``bool`` is an ``int`` (Lecture 2).
+       scan = make_scan()
+       # 1. Turn scan.ranges into an array, and compute the angle of
+       #    each reading and the valid mask.
+       # 2. Print the number of NaN readings and of inf readings.
+       # 3. Print the range and the angle (degrees) of the nearest valid
+       #    reading on the robot's left: angles from 60 to 120 degrees.
+       # 4. Print the mean of the valid readings behind the robot,
+       #    |angle| >= 150 degrees, and how many there are.
+       # 5. Print "stop" if a valid reading within 30 degrees of straight
+       #    ahead is under 0.5 m, else "go".
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex3_sensor.py all
+        .. code: exercises/ex3_scan.py all
 
         .. code-block:: python
 
-           class Sensor:
-               """A range sensor: its kind and its range in meters (rule 6)."""
+           import numpy as np
+           from scan_data import make_scan
 
-               def __init__(self, kind: str, range_m: float):
-                   self._kind = kind
-                   self.range_m = range_m  # Runs the setter
+           # 1. The ranges as an array, and the angle of each reading
+           scan = make_scan()
+           ranges = np.asarray(scan.ranges)
+           angles = scan.angle_min + np.arange(ranges.size) * scan.angle_increment
+           deg = np.degrees(angles)
+           valid = (ranges >= scan.range_min) & (ranges <= scan.range_max)
 
-               @property
-               def kind(self) -> str:
-                   """The kind of sensor. It cannot change."""
-                   return self._kind
+           # 2. The NaN readings and the inf readings
+           print(np.isnan(ranges).sum(), np.isinf(ranges).sum())
 
-               @property
-               def range_m(self) -> float:
-                   """The range, in meters."""
-                   return self._range_m
+           # 3. The nearest valid reading on the left: 60 to 120 degrees
+           left = valid & (deg >= 60) & (deg <= 120)
+           i = np.where(left, ranges, np.inf).argmin()
+           print(f"left: {ranges[i]:.3f} m at {deg[i]:.0f} deg")
 
-               @range_m.setter
-               def range_m(self, value: float) -> None:
-                   if not isinstance(value, (int, float)) or isinstance(value, bool):
-                       raise TypeError(f"range_m must be a number, got {value!r}")
-                   if value <= 0:
-                       raise ValueError(f"range_m must be positive, got {value}")
-                   self._range_m = value
+           # 4. The mean of the valid readings behind: |angle| >= 150 degrees
+           behind = valid & (np.abs(deg) >= 150)
+           print(f"behind: {ranges[behind].mean():.3f} m, {behind.sum()} readings")
 
-               def __repr__(self) -> str:
-                   return f"Sensor({self._kind!r}, {self._range_m})"
+           # 5. Stop if a valid reading in front (within 30 degrees) is < 0.5 m
+           front = valid & (np.abs(deg) <= 30)
+           print("stop" if (ranges[front] < 0.5).any() else "go")
 
-
-           lidar = Sensor("lidar", 12.0)
-           print(lidar)
-           for value in [-1.0, "far"]:
-               try:
-                   lidar.range_m = value
-               except (TypeError, ValueError) as err:
-                   print(type(err).__name__, err)
-           try:
-               lidar.kind = "sonar"
-           except AttributeError as err:
-               print("AttributeError", err)
-           print(lidar)
-
-        .. output: exercises/ex3_sensor.txt all
+        .. output: exercises/ex3_scan.txt all
 
         .. code-block:: text
 
-           Sensor('lidar', 12.0)
-           ValueError range_m must be positive, got -1.0
-           TypeError range_m must be a number, got 'far'
-           AttributeError property 'kind' of 'Sensor' object has no setter
-           Sensor('lidar', 12.0)
+           3 8
+           left: 2.330 m at 119 deg
+           behind: 1.767 m, 60 readings
+           go
 
-        1. ``__init__`` writes ``self.range_m = range_m``, so a sensor
-           made with a bad range is refused too.
-        2. The type check comes first: with ``"far"``, the test
-           ``value <= 0`` would itself raise a ``TypeError`` with a less
-           clear message.
-        3. ``kind`` has no setter, so assigning it raises
-           ``AttributeError``. The sensor prints the same at the end:
-           every bad change was refused.
-        4. This class could go in ``robotics_competition/sensor.py``,
-           the module the design gave it.
+        1. As in the lecture: ``np.asarray()``, then
+           ``angle_min + np.arange(n) * angle_increment``, then the
+           valid mask. Converting the angles to degrees once makes the
+           sector tests easy to read.
+        2. ``np.isinf()`` is ``True`` for both ``inf`` and ``-inf``.
+           This scan has 8 ``inf`` readings (the doorway) and no
+           ``-inf``.
+        3. On the left, the nearest wall is ``x = 0``, 2.0 m from the
+           robot. At 119° in the robot's frame, the ray points at
+           119° + 30° = 149° in the room, 31° from the wall's normal,
+           so the wall is 2.0 / cos 31° = 2.33 m away. The output agrees
+           to the noise.
+        4. 60 readings, all valid. Readings 0 to 30 (−180° to −150°)
+           and 331 to 359 (151° to 179°) pass the test. Reading 330
+           should be at 150°, but its computed angle is
+           149.99999999999997°, so ``>= 150`` leaves it out. For the
+           same reason, task 3's sector has 59 readings, not 61: the
+           angles of readings 240 and 300 come out as
+           59.999999999999986° and 120.00000000000001°.
+        5. The nearest valid reading in front is the pillar, 2.379 m
+           away (the lecture's ``front`` result), so the answer is
+           "go". ``.any()`` turns the mask into one answer.
 
 
-.. dropdown:: Exercise 4: A Task Class for the Competition (After Class)
+.. dropdown:: Exercise 4: The Scan in the World Frame (After Class)
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Write the ``Task`` class of the design: properties that enforce
-    business rule 2, a ``__lt__`` that sorts tasks by priority, and a
-    program that has the competition's ``Robot`` perform the tasks.
+    Use several sections of the lecture in one program: masks, a
+    rotation, broadcasting, and a Matplotlib plot.
 
     **Tasks**
 
     .. code-block:: python
 
-       # In lecture6/ex4_task.py, next to robotics_competition/:
-       # 1. A class Task with __init__(self, name: str, priority: str,
-       #    minutes: int).
-       # 2. name is a read-only property.
-       # 3. priority is a property; its setter raises ValueError unless
-       #    the value is "low", "medium", "high", or "critical" (rule 2).
-       # 4. minutes is a property; its setter raises TypeError if the
-       #    value is not an int (or is a bool), and ValueError if it is
-       #    0 or less.
-       # 5. __repr__ returns  Task('carry crate', 'high', 6)
-       # 6. __lt__ puts the more urgent task first, so sorted() gives
-       #    critical, then high, medium, low.
-       # 7. Show that Task("dance", "urgent", 1) and Task("lift", "low",
-       #    2.5) are refused. Then
-       #    Robot("Scout", 40) performs these tasks in sorted order, with
-       #    perform_task(task.name, task.minutes), and prints each result:
-       #    sweep zone A (low, 4 min), carry crate (high, 6 min),
-       #    deliver part (critical, 8 min), scan shelf (medium, 3 min).
+       # Use make_scan(), POSE, ROOM_W_M, and ROOM_H_M from scan_data.py,
+       # rot() from geometry.py, and save() from plots.py.
+       # 1. Turn the valid readings into points in the world frame, and
+       #    find the nearest valid point.
+       # 2. Plot the points, the walls of the room as a closed line, and
+       #    the robot as a dot with an arrow for its heading. Label both
+       #    axes and use equal scales.
+       # 3. Mark the nearest valid point, and save the figure as
+       #    plots/scan_world.png.
+       # 4. Count the points within 0.05 m of a wall. Which points are
+       #    the others?
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex4_task.py all
+        .. code: exercises/ex4_plot.py all
 
         .. code-block:: python
 
-           from robotics_competition.robot import Robot
+           import matplotlib.pyplot as plt
+           import numpy as np
+           from geometry import rot
+           from plots import BLUE, GRAY, ORANGE, save
+           from scan_data import POSE, ROOM_H_M, ROOM_W_M, make_scan
 
-           PRIORITIES = ["critical", "high", "medium", "low"]  # Rule 2, most urgent first
+           scan = make_scan()
+           ranges = np.asarray(scan.ranges)
+           angles = scan.angle_min + np.arange(ranges.size) * scan.angle_increment
+           valid = (ranges >= scan.range_min) & (ranges <= scan.range_max)
 
+           # 1. The valid readings as points in the world frame
+           r, a = ranges[valid], angles[valid]
+           points = np.column_stack([r * np.cos(a), r * np.sin(a)])
+           x0, y0, theta = POSE
+           world = points @ rot(theta).T + [x0, y0]
+           nearest = world[r.argmin()]
+           print(world.shape, np.round(nearest, 3))
 
-           class Task:
-               """A competition task: a name, a priority, and a length in minutes."""
+           # 2 and 3. Points, walls, robot, nearest point; saved as a PNG
+           plt.rcParams["font.size"] = 9
+           fig, ax = plt.subplots(figsize=(3.6, 2.9), layout="constrained")
+           walls_x = [0, ROOM_W_M, ROOM_W_M, 0, 0]
+           walls_y = [0, 0, ROOM_H_M, ROOM_H_M, 0]
+           ax.plot(walls_x, walls_y, color=GRAY, linewidth=1)
+           ax.plot(world[:, 0], world[:, 1], ".", color=BLUE, markersize=3)
+           ax.plot(*nearest, "o", color=ORANGE, markersize=6)
+           ax.plot(x0, y0, "o", color="black", markersize=4)  # The robot
+           heading = [x0 + 0.8 * np.cos(theta), y0 + 0.8 * np.sin(theta)]
+           arrow = {"arrowstyle": "-|>", "color": "black"}
+           ax.annotate("", heading, (x0, y0), arrowprops=arrow)
+           ax.set_xlabel("x, world frame (m)")
+           ax.set_ylabel("y, world frame (m)")
+           ax.set_aspect("equal")
+           save(fig, "scan_world")
 
-               def __init__(self, name: str, priority: str, minutes: int):
-                   self._name = name
-                   self.priority = priority  # Runs the setter
-                   self.minutes = minutes
+           # 4. How many points lie within 0.05 m of a wall?
+           wx, wy = world[:, 0], world[:, 1]
+           gap = np.min(np.abs([wx, wx - ROOM_W_M, wy, wy - ROOM_H_M]), axis=0)
+           print((gap < 0.05).sum(), "of", len(world), "points")
 
-               @property
-               def name(self) -> str:
-                   return self._name
-
-               @property
-               def priority(self) -> str:
-                   return self._priority
-
-               @priority.setter
-               def priority(self, value: str) -> None:
-                   if value not in PRIORITIES:
-                       raise ValueError(f"priority must be one of {PRIORITIES}")
-                   self._priority = value
-
-               @property
-               def minutes(self) -> int:
-                   return self._minutes
-
-               @minutes.setter
-               def minutes(self, value: int) -> None:
-                   if not isinstance(value, int) or isinstance(value, bool):
-                       raise TypeError(f"minutes must be an int, got {value!r}")
-                   if value <= 0:
-                       raise ValueError(f"minutes must be positive, got {value}")
-                   self._minutes = value
-
-               def __repr__(self) -> str:
-                   return f"Task({self._name!r}, {self._priority!r}, {self._minutes})"
-
-               def __lt__(self, other):
-                   if not isinstance(other, Task):
-                       return NotImplemented
-                   mine = PRIORITIES.index(self._priority)
-                   return mine < PRIORITIES.index(other.priority)
-
-
-           tasks = [
-               Task("sweep zone A", "low", 4),
-               Task("carry crate", "high", 6),
-               Task("deliver part", "critical", 8),
-               Task("scan shelf", "medium", 3),
-           ]
-           try:
-               Task("dance", "urgent", 1)
-           except ValueError as err:
-               print("ValueError", err)
-           try:
-               Task("lift", "low", 2.5)
-           except TypeError as err:
-               print("TypeError", err)
-
-           scout = Robot("Scout", 40)  # 40%: chosen for this exercise
-           for task in sorted(tasks):
-               done = scout.perform_task(task.name, task.minutes)
-               print(f"{task!r}: done={done}, {scout}")
-
-        .. output: exercises/ex4_task.txt all
+        .. output: exercises/ex4_plot.txt all short
 
         .. code-block:: text
 
-           ValueError priority must be one of ['critical', 'high', 'medium', 'low']
-           TypeError minutes must be an int, got 2.5
-           Task('deliver part', 'critical', 8): done=True, Scout [24%, active]
-           Task('carry crate', 'high', 6): done=True, Scout [12%, active]
-           Task('scan shelf', 'medium', 3): done=True, Scout [6%, needs_recharge]
-           Task('sweep zone A', 'low', 4): done=False, Scout [6%, needs_recharge]
+           .../site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+             warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+           (349, 2) [2.085 0.023]
+           saved plots/scan_world.png
+           336 of 349 points
 
-        1. ``Task("lift", "low", 2.5)`` has the wrong type for ``minutes``, so
-           its setter raises ``TypeError``; a 0 would raise ``ValueError``.
-        2. ``PRIORITIES`` lists the priorities from most to least urgent,
-           so ``PRIORITIES.index()`` turns a priority into a number:
-           ``"critical"`` is 0. ``__lt__`` compares those numbers.
-        3. The battery, at 2% per minute (rule 4): 40 − 16 = 24 after the
-           8 min task, 24 − 12 = 12 after the 6 min task, and 12 − 6 = 6
-           after the 3 min task. 6% is below 10% (rule 3), so the robot
-           refuses the last task.
-        4. ``Task`` and ``Robot`` meet only through ``perform_task()``'s
-           arguments here. Lecture 7 connects classes to each other.
+        .. figure:: /_static/images/l5/scan_world.png
+           :alt: A plot in the world frame, x across and y up, in meters, at equal scales. A gray rectangle from (0, 0) to (8, 6) marks the walls. Blue dots, the valid readings, lie on the walls, with a gap in the top wall from x = about 4.9 to 6.0 m (the doorway) and a short arc of dots near (4.3, 2.0) (the pillar). A black dot at (2.0, 1.0) with a short black arrow pointing up and to the right at 30 degrees is the robot and its heading. An orange dot at about (2.1, 0.0), on the bottom wall, is the nearest valid reading.
+           :width: 60%
+
+           The saved figure, ``plots/scan_world.png``.
+
+        1. ``r.argmin()`` works on the valid readings only, so no
+           ``np.where()`` is needed: the nearest point is (2.085, 0.023),
+           on the wall y = 0, as in the lecture.
+        2. ``walls_x`` and ``walls_y`` go around the rectangle and back
+           to the start, so the line closes. ``ax.annotate("", heading,
+           (x0, y0), ...)`` draws an arrow from the robot to a point
+           0.8 m ahead of it.
+        3. In the world frame the room's walls are straight along x and
+           y: the scan matches the room that ``scan_data.py``
+           describes, with the gap of the doorway in the top wall.
+        4. For each point, ``gap`` is its distance to the nearest of the
+           four wall lines. 336 of the 349 points are within 0.05 m; the
+           other 13 are on the pillar.

@@ -714,18 +714,18 @@ default, and suggest this fix:
        return settings
 
 
-   print(make_robot("waffle_01", max_speed_mps=0.26, lidar=True))
+   print(make_robot("rosbot_01", max_speed_mps=1.0, lidar=True))
 
 .. output: arguments_demo.txt 12-13
 
 .. code-block:: text
 
-   dict {'max_speed_mps': 0.26, 'lidar': True}
-   {'max_speed_mps': 0.26, 'lidar': True, 'name': 'waffle_01'}
+   dict {'max_speed_mps': 1.0, 'lidar': True}
+   {'max_speed_mps': 1.0, 'lidar': True, 'name': 'rosbot_01'}
 
 - ``**settings`` collects every keyword argument that matches no
   parameter, in a dictionary: name to value.
-- ``name`` is a normal parameter, so ``"waffle_01"`` goes there and not
+- ``name`` is a normal parameter, so ``"rosbot_01"`` goes there and not
   into ``settings``.
 - The dictionary keeps the order of the call (insertion order, Lecture
   3); ``"name"`` is added last.
@@ -925,7 +925,7 @@ Each Name Below Is Found in a Different Scope
 .. code-block:: python
 
    # LEGB: each name below is found in a different scope
-   robot = "waffle_01"  # G: assigned at the top of the file
+   robot = "rosbot_01"  # G: assigned at the top of the file
 
 
    def outer():
@@ -944,7 +944,7 @@ Each Name Below Is Found in a Different Scope
 
 .. code-block:: text
 
-   2.5 lidar waffle_01 2.5
+   2.5 lidar rosbot_01 2.5
 
 - ``inner()`` is a **nested function**: defined inside ``outer()``, and
   called there.
@@ -1715,7 +1715,7 @@ Recursion Follows a Tree of Coordinate Frames
        lidar_link
        camera_link
 
-- A robot's coordinate frames form a tree (Lecture 11, TF2). Here each
+- A robot's coordinate frames form a tree (Lecture 12, TF2). Here each
   frame's value is a dictionary of its child frames.
 - ``print_tree()`` prints each name, then calls itself on the children,
   one level deeper.
@@ -2025,9 +2025,9 @@ A Lambda Fits Where a Short Function Is an Argument
 .. code-block:: python
 
    robots = [
-       {"name": "waffle_01", "battery_pct": 87},
-       {"name": "burger_02", "battery_pct": 15},
-       {"name": "waffle_03", "battery_pct": 52},
+       {"name": "rosbot_01", "battery_pct": 87},
+       {"name": "rosbot_02", "battery_pct": 15},
+       {"name": "rosbot_03", "battery_pct": 52},
    ]
    low_first = sorted(robots, key=lambda r: r["battery_pct"])
    print([r["name"] for r in low_first])
@@ -2039,8 +2039,8 @@ A Lambda Fits Where a Short Function Is an Argument
 
 .. code-block:: text
 
-   ['burger_02', 'waffle_03', 'waffle_01']
-   burger_02
+   ['rosbot_02', 'rosbot_03', 'rosbot_01']
+   rosbot_02
    [2.5, 3.1, 1.2]
 
 - ``key=lambda r: r["battery_pct"]`` sorts the robots by battery: 15,
@@ -2421,7 +2421,7 @@ Reading a Real Signature: rclpy's create_subscription()
 - The bare ``*``: the five parameters after it are keyword-only, each
   with a default.
 - ``Optional[X]`` is the older spelling of ``X | None``. ``self``:
-  Lecture 6. Lecture 8 calls this method.
+  Lecture 7. Lecture 9 calls this method.
 
 functools.partial Fills In Some Arguments Now
 ---------------------------------------------
@@ -2478,8 +2478,8 @@ A Callback That Needs More Than the Message
        print(f"{robot}: {len(ranges_m)} readings")
 
 
-   subscribe("/scan", partial(log_scan, "waffle_01"))
-   subscribe("/scan", lambda msg: log_scan("burger_02", msg))
+   subscribe("/scan", partial(log_scan, "rosbot_01"))
+   subscribe("/scan", lambda msg: log_scan("rosbot_02", msg))
    publish("/scan", [1.5, 2.0])
 
 .. output: callbacks_demo.txt 7-9
@@ -2487,12 +2487,12 @@ A Callback That Needs More Than the Message
 .. code-block:: text
 
    on_scan: nearest 1.5 m
-   waffle_01: 2 readings
-   burger_02: 2 readings
+   rosbot_01: 2 readings
+   rosbot_02: 2 readings
 
 - ``publish()`` passes one argument, the message. ``log_scan()`` also
   needs the robot's name.
-- ``partial(log_scan, "waffle_01")`` fills in the name now; ``publish()``
+- ``partial(log_scan, "rosbot_01")`` fills in the name now; ``publish()``
   adds the message later. The lambda does the same.
 - ``/scan`` now has three callbacks, called in the order they
   subscribed: ``on_scan``, then the partial, then the lambda.
@@ -2557,7 +2557,7 @@ several sections of this lecture in one program.
 Next Class
 ====================================================
 
-:doc:`L5: NumPy and Matplotlib for Robotics </lectures/lecture5/l5_index>`
+:doc:`L6: NumPy and Matplotlib for Robotics </lectures/lecture6/l6_index>`
 (Tuesday, March 2):
 
 - NumPy arrays versus Python lists

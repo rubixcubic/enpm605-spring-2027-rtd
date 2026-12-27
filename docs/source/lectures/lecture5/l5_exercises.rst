@@ -2,12 +2,10 @@
 L5: Python Exercises
 ====================================================
 
-Four exercises on Lecture 5. Exercises 1 to 3 are
-the exercises from the slides; Exercise 4 is for after class. Run every
-program inside the course environment. Exercises 2 to 4 import
-``geometry.py``, ``scan_data.py``, or ``plots.py``: write them in the
-``lecture5/`` folder of the course repository, next to those files, and
-run them from that folder, for example ``uv run ex3_scan.py``.
+Four exercises on Lecture 5. Exercises 1 to 3 are done in class, and
+Exercise 4 is for after class. Write each program in the ``lecture5/``
+folder of the course repository and run it in the course environment, for
+example ``uv run lecture5/ex1_values.py``.
 
 .. note::
 
@@ -18,381 +16,412 @@ run them from that folder, for example ``uv run ex3_scan.py``.
 ----
 
 
-.. dropdown:: Exercise 1: Arrays, Indexing, and Masks
+.. dropdown:: Exercise 1: Recursion, Lambdas, and Closures (In Class)
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Read an array's shape and data type, index rows and columns, and
-    select and change items with a Boolean mask.
+    Write a recursive function with a base case, a sort key as a lambda,
+    and a closure that keeps state between calls.
 
     **Tasks**
 
     .. code-block:: python
 
-       import numpy as np
+       # 1. With recursion, write sum_digits(n) for an int n >= 0:
+       #    sum_digits(605) is 6 + 0 + 5 = 11. Add type hints.
+       #    Hint: n % 10 is the last digit; n // 10 is the rest.
 
-       # Battery (%) and position (x, y in m) of 6 robots (chosen)
-       battery = np.array([87, 15, 52, 9, 64, 30])
-       x = np.array([0.5, 2.0, 4.0, 1.5, 3.0, 5.0])
-       y = np.array([1.0, 3.5, 0.5, 2.5, 3.0, 1.5])
-       xy = np.column_stack([x, y])  # One row per robot: (x, y)
+       # 2. Sort these robots by battery, highest first, with a lambda.
+       #    (Values chosen for this exercise.)
+       robots = [("rosbot_01", 87), ("rosbot_02", 15), ("rosbot_03", 52)]
 
-       # 1. Print the shape and the dtype of battery and of xy.
-       # 2. Print every robot's x (from xy), and the position of robot 3.
-       # 3. With a mask, print the batteries below 20% and how many.
-       # 4. Print the positions of the robots below 20%.
-       # 5. In a copy, cap every battery at 80. Check battery is unchanged.
+       # 3. Write make_accumulator(start), which returns a function.
+       #    Each call of that function adds its argument to a running
+       #    total and returns the total. With acc = make_accumulator(100),
+       #    acc(10) gives 110, then acc(20) gives 130.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex1_arrays.py all
+        .. code: exercises/ex1_values.py all
 
         .. code-block:: python
 
-           import numpy as np
+           # 1. The sum of the digits of n, with recursion
+           def sum_digits(n: int) -> int:
+               if n < 10:  # Base case: one digit
+                   return n
+               return n % 10 + sum_digits(n // 10)  # Last digit + the rest
 
-           # Battery (%) and position (x, y in m) of 6 robots (chosen)
-           battery = np.array([87, 15, 52, 9, 64, 30])
-           x = np.array([0.5, 2.0, 4.0, 1.5, 3.0, 5.0])
-           y = np.array([1.0, 3.5, 0.5, 2.5, 3.0, 1.5])
-           xy = np.column_stack([x, y])  # One row per robot: (x, y)
 
-           # 1. Shape and data type
-           print(battery.shape, battery.dtype, xy.shape, xy.dtype)
+           print(sum_digits(605), sum_digits(7), sum_digits(1234))
 
-           # 2. Every x (column 0), and robot 3 (row 3)
-           print(xy[:, 0])
-           print(xy[3])
+           # 2. Robots sorted by battery, highest first (chosen for this exercise)
+           robots = [("rosbot_01", 87), ("rosbot_02", 15), ("rosbot_03", 52)]
+           print(sorted(robots, key=lambda r: r[1], reverse=True))
 
-           # 3. The batteries below 20%, and how many
-           low = battery < 20
-           print(battery[low], low.sum())
 
-           # 4. The positions of those robots: the same mask selects rows
-           print(xy[low])
+           # 3. A running total kept in a closure
+           def make_accumulator(start: float):
+               total = start
 
-           # 5. Cap at 80 in a copy
-           capped = battery.copy()
-           capped[capped > 80] = 80
-           print(capped)
-           print(battery)
+               def add(amount: float) -> float:
+                   nonlocal total
+                   total += amount
+                   return total
 
-        .. output: exercises/ex1_arrays.txt all
+               return add
+
+
+           acc = make_accumulator(100)
+           print(acc(10), acc(20))
+           other = make_accumulator(0)
+           print(other(5), acc(0))
+
+        .. output: exercises/ex1_values.txt all
 
         .. code-block:: text
 
-           (6,) int64 (6, 2) float64
-           [0.5 2.  4.  1.5 3.  5. ]
-           [1.5 2.5]
-           [15  9] 2
-           [[2.  3.5]
-            [1.5 2.5]]
-           [80 15 52  9 64 30]
-           [87 15 52  9 64 30]
+           11 7 10
+           [('rosbot_01', 87), ('rosbot_03', 52), ('rosbot_02', 15)]
+           110 130
+           5 130
 
-        1. ``battery`` holds whole numbers, so its type is ``int64``;
-           ``xy`` has 6 rows and 2 columns of ``float64``.
-        2. ``xy[:, 0]`` is column 0, every ``x``. ``xy[3]`` is row 3:
-           robot 3, counted from 0, at (1.5, 2.5).
-        3. ``battery < 20`` is ``True`` for 15 and 9, so ``low.sum()``
-           is 2.
-        4. A mask with one item per row selects whole rows: robots 1 and
-           3, at (2.0, 3.5) and (1.5, 2.5).
-        5. Only 87 is above 80. ``capped`` is a copy, so ``battery``
-           still prints 87.
+        1. The base case is a single digit, ``n < 10``. Otherwise the
+           function adds the last digit to the sum of the rest. For 605:
+           5 + sum_digits(60); 60 gives 0 + sum_digits(6); 6 is the base
+           case. So 5 + 0 + 6 = 11. For 1234: 4 + 3 + 2 + 1 = 10.
+        2. ``key=lambda r: r[1]`` sorts by the battery, and
+           ``reverse=True`` puts the highest first: 87, 52, 15.
+        3. ``total`` lives in the closure's cell, and ``nonlocal total``
+           lets ``add()`` change it: 100 + 10 = 110, then 110 + 20 = 130.
+           ``other`` is a second accumulator with its own cell, so
+           ``other(5)`` gives 5 and ``acc(0)`` still gives 130.
 
 
-.. dropdown:: Exercise 2: Vectors, Transforms, and Broadcasting
+.. dropdown:: Exercise 2: Two Decorators for a Range Reading (In Class)
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Compute a distance and a direction, move points between the
-    robot's frame and the world frame, and build a table with
-    broadcasting.
+    Write a decorator, a function that makes a decorator, and apply both
+    to one function.
 
     **Tasks**
 
     .. code-block:: python
 
-       import numpy as np
-       from geometry import rot
+       # 1. Write a decorator count_calls. Its wrapper adds 1 to
+       #    wrapper.calls, then calls the function. Before it returns
+       #    wrapper, count_calls sets wrapper.calls = 0.
+       # 2. Write clamp(low, high), which makes a decorator: the wrapper
+       #    returns the function's result, limited to low to high.
+       # 3. Use functools.wraps in both wrappers.
+       # 4. Decorate read_range(raw_cm), which returns raw_cm / 100
+       #    (centimeters to meters), with @count_calls on the first line
+       #    and @clamp(0.1, 12.0) on the second.
+       # Test: print read_range(250), read_range(5), read_range(2000),
+       #   then read_range.calls and read_range.__name__.
 
-       # The robot is at (1.0, 2.0) with heading 45 degrees (chosen).
-       # 1. Print the distance and the direction (degrees, world frame)
-       #    from the robot to the goal (4.0, 6.0).
-       # 2. A landmark is 2.0 m ahead of the robot and 1.0 m to its left.
-       #    Find it in the world frame, then transform it back to check.
-       # 3. Transform the robot-frame points [1, 0], [0, 1], and [-1, 0]
-       #    to the world frame in one expression.
-       # 4. Robots at x = 0.5, 3.0, and 7.0 m and goals at x = 1.0, 4.0,
-       #    and 6.0 m are on one line. With broadcasting, build the table
-       #    of distances and print the nearest goal of each robot.
+    A function is an object, so a wrapper can have an attribute:
+    ``wrapper.calls = 0``. The limits 0.1 m and 12.0 m are chosen for
+    this exercise.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex2_transforms.py all
+        .. code: exercises/ex2_decorators.py all
 
         .. code-block:: python
 
-           import numpy as np
-           from geometry import rot
+           import functools
 
-           # The robot is at (1.0, 2.0) with heading 45 degrees (chosen)
-           t = np.array([1.0, 2.0])
-           R = rot(np.radians(45))
 
-           # 1. Distance and direction to the goal (4.0, 6.0)
-           d = np.array([4.0, 6.0]) - t
-           print(np.linalg.norm(d), np.degrees(np.arctan2(d[1], d[0])))
+           def count_calls(func):
+               """Count the calls of func in wrapper.calls."""
 
-           # 2. A landmark 2.0 m ahead and 1.0 m to the left, and back
-           landmark = R @ [2.0, 1.0] + t
-           print(np.round(landmark, 3))
-           print(np.round(R.T @ (landmark - t), 3))
+               @functools.wraps(func)
+               def wrapper(*args, **kwargs):
+                   wrapper.calls += 1
+                   return func(*args, **kwargs)
 
-           # 3. Three points at once: one row per point
-           pts = np.array([[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]])
-           print(np.round(pts @ R.T + t, 3))
+               wrapper.calls = 0
+               return wrapper
 
-           # 4. The nearest goal of each robot, with broadcasting
-           robots_x = np.array([[0.5], [3.0], [7.0]])  # (3, 1)
-           goals_x = np.array([1.0, 4.0, 6.0])  # (3,)
-           dist = np.abs(robots_x - goals_x)  # (3, 3)
-           print(dist)
-           print(dist.argmin(axis=1))
 
-        .. output: exercises/ex2_transforms.txt all
+           def clamp(low, high):
+               """Make a decorator that limits a result to low to high."""
+
+               def decorator(func):
+                   @functools.wraps(func)
+                   def wrapper(*args, **kwargs):
+                       return min(max(func(*args, **kwargs), low), high)
+
+                   return wrapper
+
+               return decorator
+
+
+           @count_calls
+           @clamp(0.1, 12.0)
+           def read_range(raw_cm):
+               """Convert a raw reading in centimeters to meters."""
+               return raw_cm / 100
+
+
+           print(read_range(250), read_range(5), read_range(2000))
+           print(read_range.calls, read_range.__name__, read_range.__doc__)
+
+        .. output: exercises/ex2_decorators.txt all
 
         .. code-block:: text
 
-           5.0 53.13010235415598
-           [1.707 4.121]
-           [2. 1.]
-           [[1.707 2.707]
-            [0.293 2.707]
-            [0.293 1.293]]
-           [[0.5 3.5 5.5]
-            [2.  1.  3. ]
-            [6.  3.  1. ]]
-           [0 1 2]
+           2.5 0.1 12.0
+           3 read_range Convert a raw reading in centimeters to meters.
 
-        1. The goal is 3.0 m along x and 4.0 m along y from the robot:
-           √(3² + 4²) = 5.0 m, in the direction 53.13°.
-        2. "Ahead and to the left" is (2.0, 1.0) in the robot's frame.
-           With cos 45° = sin 45° = 0.707: turned, it is
-           (2 × 0.707 − 0.707, 2 × 0.707 + 0.707) = (0.707, 2.121); plus
-           (1.0, 2.0), it is (1.707, 4.121). Back: subtract (1.0, 2.0),
-           then turn by −45° with ``R.T``: (2.0, 1.0) again.
-        3. One row per point: ``pts @ R.T + t``. The point 1 m ahead
-           lands at (1.707, 2.707), the one 1 m behind at
-           (0.293, 1.293).
-        4. A ``(3, 1)`` column minus a ``(3,)`` row gives a ``(3, 3)``
-           table. Row 2: the robot at 7.0 m is 6.0, 3.0, and 1.0 m from
-           the goals, so its nearest goal is 2, at 6.0 m.
+        1. The two ``@`` lines run from the bottom up:
+           ``read_range = count_calls(clamp(0.1, 12.0)(read_range))``.
+           Each call goes through the counting wrapper, then the
+           clamping wrapper, then the original function.
+        2. 250 cm is 2.5 m, inside the limits. 5 cm is 0.05 m, below
+           0.1 m, so the result is 0.1. 2000 cm is 20.0 m, above 12.0 m,
+           so the result is 12.0.
+        3. ``read_range.calls`` is 3: the three calls. The name and the
+           docstring are ``read_range``'s, because both wrappers use
+           ``functools.wraps``.
+        4. ``wrapper.calls += 1`` reads and assigns an attribute of the
+           function object. It needs no ``nonlocal``: the name
+           ``wrapper`` is only read, from the enclosing call.
 
 
-.. dropdown:: Exercise 3: Process the Scan
+.. dropdown:: Exercise 3: Putting It All Together (In Class)
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Use the scan of ``scan_data.py``: count invalid readings, find the
-    nearest reading in a sector, and make a stop decision.
+    Use the whole lecture in one pipeline: a decorator, a closure,
+    ``functools.partial`` and two lambdas.
 
     **Tasks**
 
     .. code-block:: python
 
-       import numpy as np
-       from scan_data import make_scan
+       scan = [2.5, 0.0, 14.0, 0.9, 3.1, 0.3]  # meters, chosen
+       # 1. Write log_call, a decorator with functools.wraps:
+       #    it prints "Calling NAME", then returns the result.
+       # 2. Write make_limit(max_m). It returns a function
+       #    is_near(r) that is True when r < max_m.
+       # 3. Write scale(value, factor). With functools.partial,
+       #    make to_cm from it with factor=100.
+       # 4. Write near_report(readings, is_near), with @log_call:
+       #    keep the readings from 0.12 to 12.0 m (filter, lambda),
+       #    keep the near ones, sort them with the farthest first
+       #    (sorted, key=lambda), and return them in centimeters.
+       # 5. Print near_report(scan, make_limit(1.0)), then
+       #    near_report.__name__.
 
-       scan = make_scan()
-       # 1. Turn scan.ranges into an array, and compute the angle of
-       #    each reading and the valid mask.
-       # 2. Print the number of NaN readings and of inf readings.
-       # 3. Print the range and the angle (degrees) of the nearest valid
-       #    reading on the robot's left: angles from 60 to 120 degrees.
-       # 4. Print the mean of the valid readings behind the robot,
-       #    |angle| >= 150 degrees, and how many there are.
-       # 5. Print "stop" if a valid reading within 30 degrees of straight
-       #    ahead is under 0.5 m, else "go".
+    The readings and the limit of 1.0 m are chosen for this exercise.
+    The valid range, 0.12 to 12.0 m, is the lidar's from Lecture 2.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex3_scan.py all
+        .. code: exercises/ex3_together.py all
 
         .. code-block:: python
 
-           import numpy as np
-           from scan_data import make_scan
+           import functools
+           from functools import partial
 
-           # 1. The ranges as an array, and the angle of each reading
-           scan = make_scan()
-           ranges = np.asarray(scan.ranges)
-           angles = scan.angle_min + np.arange(ranges.size) * scan.angle_increment
-           deg = np.degrees(angles)
-           valid = (ranges >= scan.range_min) & (ranges <= scan.range_max)
+           scan = [2.5, 0.0, 14.0, 0.9, 3.1, 0.3]  # Readings in meters, chosen for this exercise
 
-           # 2. The NaN readings and the inf readings
-           print(np.isnan(ranges).sum(), np.isinf(ranges).sum())
 
-           # 3. The nearest valid reading on the left: 60 to 120 degrees
-           left = valid & (deg >= 60) & (deg <= 120)
-           i = np.where(left, ranges, np.inf).argmin()
-           print(f"left: {ranges[i]:.3f} m at {deg[i]:.0f} deg")
+           # 1. A decorator that prints the name of the function it wraps
+           def log_call(func):
+               @functools.wraps(func)
+               def wrapper(*args, **kwargs):
+                   print(f"Calling {func.__name__}")
+                   return func(*args, **kwargs)
 
-           # 4. The mean of the valid readings behind: |angle| >= 150 degrees
-           behind = valid & (np.abs(deg) >= 150)
-           print(f"behind: {ranges[behind].mean():.3f} m, {behind.sum()} readings")
+               return wrapper
 
-           # 5. Stop if a valid reading in front (within 30 degrees) is < 0.5 m
-           front = valid & (np.abs(deg) <= 30)
-           print("stop" if (ranges[front] < 0.5).any() else "go")
 
-        .. output: exercises/ex3_scan.txt all
+           # 2. A closure: make_limit(max_m) returns a function that tests r < max_m
+           def make_limit(max_m):
+               def is_near(r):
+                   return r < max_m
+
+               return is_near
+
+
+           # 3. A partial that fixes the factor of scale(), meters to centimeters
+           def scale(value, factor):
+               return value * factor
+
+
+           to_cm = partial(scale, factor=100)
+
+
+           # 4. The pipeline: keep the valid readings (0.12 to 12.0 m), keep the
+           #    near ones, sort the farthest first, and convert to centimeters
+           @log_call
+           def near_report(readings, is_near):
+               valid = filter(lambda r: 0.12 <= r <= 12.0, readings)
+               near = sorted((r for r in valid if is_near(r)), key=lambda r: -r)
+               return [to_cm(r) for r in near]
+
+
+           # 5. Run it with a limit of 1.0 m
+           print(near_report(scan, make_limit(1.0)))
+           print(near_report.__name__)
+
+        .. output: exercises/ex3_together.txt all
 
         .. code-block:: text
 
-           3 8
-           left: 2.330 m at 119 deg
-           behind: 1.767 m, 60 readings
-           go
+           Calling near_report
+           [90.0, 30.0]
+           near_report
 
-        1. As in the lecture: ``np.asarray()``, then
-           ``angle_min + np.arange(n) * angle_increment``, then the
-           valid mask. Converting the angles to degrees once makes the
-           sector tests easy to read.
-        2. ``np.isinf()`` is ``True`` for both ``inf`` and ``-inf``.
-           This scan has 8 ``inf`` readings (the doorway) and no
-           ``-inf``.
-        3. On the left, the nearest wall is ``x = 0``, 2.0 m from the
-           robot. At 119° in the robot's frame, the ray points at
-           119° + 30° = 149° in the room, 31° from the wall's normal,
-           so the wall is 2.0 / cos 31° = 2.33 m away. The output agrees
-           to the noise.
-        4. 60 readings, all valid. Readings 0 to 30 (−180° to −150°)
-           and 331 to 359 (151° to 179°) pass the test. Reading 330
-           should be at 150°, but its computed angle is
-           149.99999999999997°, so ``>= 150`` leaves it out. For the
-           same reason, task 3's sector has 59 readings, not 61: the
-           angles of readings 240 and 300 come out as
-           59.999999999999986° and 120.00000000000001°.
-        5. The nearest valid reading in front is the pillar, 2.379 m
-           away (the lecture's ``front`` result), so the answer is
-           "go". ``.any()`` turns the mask into one answer.
+        1. ``log_call`` is a decorator: ``@log_call`` above
+           ``near_report`` runs ``near_report = log_call(near_report)``.
+           The wrapper prints ``Calling near_report`` before each call,
+           and ``functools.wraps`` keeps the name, so the last line prints
+           ``near_report``.
+        2. ``make_limit(1.0)`` returns ``is_near``, a closure that keeps
+           ``max_m``. ``near_report`` calls it as a callback, once for each
+           valid reading.
+        3. ``partial(scale, factor=100)`` is a callable that takes the
+           value only: ``to_cm(0.9)`` is 90.0.
+        4. The lambda in ``filter`` drops 0.0 and 14.0, which are outside
+           0.12 to 12.0 m. Of the four readings left (2.5, 0.9, 3.1, 0.3),
+           ``is_near`` keeps 0.9 and 0.3. The key ``lambda r: -r`` sorts the
+           farthest first: 0.9, then 0.3.
+        5. In centimeters: ``[90.0, 30.0]``.
 
 
-.. dropdown:: Exercise 4: The Scan in the World Frame (After Class)
+.. dropdown:: Exercise 4: Callbacks for Two Robots (After Class)
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Use several sections of the lecture in one program: masks, a
-    rotation, broadcasting, and a Matplotlib plot.
+    Use several sections of the lecture in one program: callbacks, a
+    function factory, ``functools.partial``, and a closure.
 
     **Tasks**
 
     .. code-block:: python
 
-       # Use make_scan(), POSE, ROOM_W_M, and ROOM_H_M from scan_data.py,
-       # rot() from geometry.py, and save() from plots.py.
-       # 1. Turn the valid readings into points in the world frame, and
-       #    find the nearest valid point.
-       # 2. Plot the points, the walls of the room as a closed line, and
-       #    the robot as a dot with an arrow for its heading. Label both
-       #    axes and use equal scales.
-       # 3. Mark the nearest valid point, and save the figure as
-       #    plots/scan_world.png.
-       # 4. Count the points within 0.05 m of a wall. Which points are
-       #    the others?
+       # 1. Write subscribe(topic, callback) and publish(topic, msg),
+       #    as in the lecture.
+       # 2. Write make_filter(min_m, max_m). It returns a function that
+       #    keeps the readings of a scan from min_m to max_m.
+       # 3. Write report(robot, scan). It prints the robot's name, the
+       #    number of valid readings (0.12 to 12.0 m), and the nearest
+       #    one (None when there is none). Subscribe it to
+       #    "/robot_1/scan" and "/robot_2/scan" with functools.partial.
+       # 4. With a closure, count the scans published on both topics.
+       # 5. Publish these scans, in this order, then print the count
+       #    (values chosen for this exercise):
+       #    "/robot_1/scan": [2.5, 0.0, 3.1]
+       #    "/robot_2/scan": [14.0, 0.9, 0.3]
+       #    "/robot_1/scan": [0.05, 13.0]
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex4_plot.py all
+        .. code: exercises/ex4_pipeline.py all
 
         .. code-block:: python
 
-           import matplotlib.pyplot as plt
-           import numpy as np
-           from geometry import rot
-           from plots import BLUE, GRAY, ORANGE, save
-           from scan_data import POSE, ROOM_H_M, ROOM_W_M, make_scan
+           from functools import partial
 
-           scan = make_scan()
-           ranges = np.asarray(scan.ranges)
-           angles = scan.angle_min + np.arange(ranges.size) * scan.angle_increment
-           valid = (ranges >= scan.range_min) & (ranges <= scan.range_max)
+           subscribers = {}
 
-           # 1. The valid readings as points in the world frame
-           r, a = ranges[valid], angles[valid]
-           points = np.column_stack([r * np.cos(a), r * np.sin(a)])
-           x0, y0, theta = POSE
-           world = points @ rot(theta).T + [x0, y0]
-           nearest = world[r.argmin()]
-           print(world.shape, np.round(nearest, 3))
 
-           # 2 and 3. Points, walls, robot, nearest point; saved as a PNG
-           plt.rcParams["font.size"] = 9
-           fig, ax = plt.subplots(figsize=(3.6, 2.9), layout="constrained")
-           walls_x = [0, ROOM_W_M, ROOM_W_M, 0, 0]
-           walls_y = [0, 0, ROOM_H_M, ROOM_H_M, 0]
-           ax.plot(walls_x, walls_y, color=GRAY, linewidth=1)
-           ax.plot(world[:, 0], world[:, 1], ".", color=BLUE, markersize=3)
-           ax.plot(*nearest, "o", color=ORANGE, markersize=6)
-           ax.plot(x0, y0, "o", color="black", markersize=4)  # The robot
-           heading = [x0 + 0.8 * np.cos(theta), y0 + 0.8 * np.sin(theta)]
-           arrow = {"arrowstyle": "-|>", "color": "black"}
-           ax.annotate("", heading, (x0, y0), arrowprops=arrow)
-           ax.set_xlabel("x, world frame (m)")
-           ax.set_ylabel("y, world frame (m)")
-           ax.set_aspect("equal")
-           save(fig, "scan_world")
+           # 1. subscribe() and publish()
+           def subscribe(topic, callback):
+               if topic not in subscribers:
+                   subscribers[topic] = []
+               subscribers[topic].append(callback)
 
-           # 4. How many points lie within 0.05 m of a wall?
-           wx, wy = world[:, 0], world[:, 1]
-           gap = np.min(np.abs([wx, wx - ROOM_W_M, wy, wy - ROOM_H_M]), axis=0)
-           print((gap < 0.05).sum(), "of", len(world), "points")
 
-        .. output: exercises/ex4_plot.txt all short
+           def publish(topic, msg):
+               for callback in subscribers.get(topic, []):
+                   callback(msg)
+
+
+           # 2. A factory for range filters
+           def make_filter(min_m, max_m):
+               def keep_valid(scan):
+                   return [r for r in scan if min_m <= r <= max_m]
+
+               return keep_valid
+
+
+           lidar_filter = make_filter(0.12, 12.0)
+
+
+           # 3. One callback, two robots, with partial
+           def report(robot, scan):
+               valid = lidar_filter(scan)
+               nearest = min(valid) if valid else None
+               print(f"{robot}: {len(valid)} valid, nearest {nearest}")
+
+
+           subscribe("/robot_1/scan", partial(report, "robot_1"))
+           subscribe("/robot_2/scan", partial(report, "robot_2"))
+
+
+           # 4. A closure that counts every scan published
+           def make_counter():
+               count = 0
+
+               def increment(_scan):
+                   nonlocal count
+                   count += 1
+
+               def total():
+                   return count
+
+               return increment, total
+
+
+           on_any_scan, scans_seen = make_counter()
+           subscribe("/robot_1/scan", on_any_scan)
+           subscribe("/robot_2/scan", on_any_scan)
+
+           # 5. Publish (scans chosen for this exercise)
+           publish("/robot_1/scan", [2.5, 0.0, 3.1])
+           publish("/robot_2/scan", [14.0, 0.9, 0.3])
+           publish("/robot_1/scan", [0.05, 13.0])
+           print("scans published:", scans_seen())
+
+        .. output: exercises/ex4_pipeline.txt all
 
         .. code-block:: text
 
-           .../site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
-             warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
-           (349, 2) [2.085 0.023]
-           saved plots/scan_world.png
-           336 of 349 points
+           robot_1: 2 valid, nearest 2.5
+           robot_2: 2 valid, nearest 0.3
+           robot_1: 0 valid, nearest None
+           scans published: 3
 
-        .. figure:: /_static/images/l5/scan_world.png
-           :alt: A plot in the world frame, x across and y up, in meters, at equal scales. A gray rectangle from (0, 0) to (8, 6) marks the walls. Blue dots, the valid readings, lie on the walls, with a gap in the top wall from x = about 4.9 to 6.0 m (the doorway) and a short arc of dots near (4.3, 2.0) (the pillar). A black dot at (2.0, 1.0) with a short black arrow pointing up and to the right at 30 degrees is the robot and its heading. An orange dot at about (2.1, 0.0), on the bottom wall, is the nearest valid reading.
-           :width: 60%
-
-           The saved figure, ``plots/scan_world.png``.
-
-        1. ``r.argmin()`` works on the valid readings only, so no
-           ``np.where()`` is needed: the nearest point is (2.085, 0.023),
-           on the wall y = 0, as in the lecture.
-        2. ``walls_x`` and ``walls_y`` go around the rectangle and back
-           to the start, so the line closes. ``ax.annotate("", heading,
-           (x0, y0), ...)`` draws an arrow from the robot to a point
-           0.8 m ahead of it.
-        3. In the world frame the room's walls are straight along x and
-           y: the scan matches the room that ``scan_data.py``
-           describes, with the gap of the doorway in the top wall.
-        4. For each point, ``gap`` is its distance to the nearest of the
-           four wall lines. 336 of the 349 points are within 0.05 m; the
-           other 13 are on the pillar.
+        - ``make_filter(0.12, 12.0)`` returns a closure that keeps
+          ``min_m`` and ``max_m``.
+        - ``partial(report, "robot_1")`` fills in the name; ``publish()``
+          adds the scan.
+        - ``make_counter()`` returns two functions that share one cell:
+          ``on_any_scan`` adds 1, ``scans_seen`` reads the count. Both
+          topics subscribe ``on_any_scan``, so the count is 3.
+        - The first scan keeps 2.5 and 3.1 (``0.0`` is below 0.12 m); the
+          second keeps 0.9 and 0.3 (``14.0`` is above 12.0 m); the third
+          keeps nothing, so its nearest is ``None``.

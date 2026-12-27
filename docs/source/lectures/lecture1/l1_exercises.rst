@@ -53,7 +53,7 @@ environment.
         If ``uv sync`` runs first, uv creates ``.venv`` without
         ``--system-site-packages``, so check 3 fails: ``system site
         packages hidden``. The other four still pass, which is why the
-        mistake is easy to miss until Lecture 8, when ROS 2 needs
+        mistake is easy to miss until Lecture 9, when ROS 2 needs
         Ubuntu's packages.
 
 

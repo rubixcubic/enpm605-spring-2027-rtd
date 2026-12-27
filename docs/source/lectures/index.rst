@@ -5,8 +5,8 @@ Lectures
 Overview
 --------
 
-The lectures in ENPM605 come in two parts. Lectures 1 to 7 teach the
-Python language, with robotics examples. Lectures 8 to 14 use Python to
+The lectures in ENPM605 come in two parts. Lectures 1 to 8 teach the
+Python language, with robotics examples. Lectures 9 to 14 use Python to
 program mobile robots with ROS 2 Jazzy, in simulation with Gazebo
 Harmonic.
 
@@ -53,47 +53,47 @@ Lectures meet on **Tuesdays**. There is no class on **March 16**
      - :doc:`Exercises <lecture3/l3_exercises>`
    * - Feb 23
      - L4
-     - Functions
+     - Functions, Part I
      - :doc:`Exercises <lecture4/l4_exercises>`
    * - Mar 2
      - L5
-     - NumPy and Matplotlib for Robotics
+     - Functions, Part II
      - :doc:`Exercises <lecture5/l5_exercises>`
    * - Mar 9
      - L6
-     - Object-Oriented Programming, Part I
+     - NumPy and Matplotlib for Robotics
      - :doc:`Exercises <lecture6/l6_exercises>`
    * - Mar 23
      - L7
-     - Object-Oriented Programming, Part II
+     - Object-Oriented Programming, Part I
      - :doc:`Exercises <lecture7/l7_exercises>`
    * - Mar 30
      - L8
-     - ROS 2 Foundations
+     - Object-Oriented Programming, Part II
      - :doc:`Exercises <lecture8/l8_exercises>`
    * - Apr 6
      - L9
-     - Launch Files, Namespaces, Remapping, and Executors
+     - ROS 2 Foundations
      - :doc:`Exercises <lecture9/l9_exercises>`
    * - Apr 13
      - L10
-     - Parameters, Custom Interfaces, Services, and Actions
+     - Launch Files, Namespaces, Remapping, and Executors
      - :doc:`Exercises <lecture10/l10_exercises>`
    * - Apr 20
      - L11
-     - Coordinate Frames, TF2, and Mobile Robot Control
+     - Parameters, Custom Interfaces, Services, and Actions
      - :doc:`Exercises <lecture11/l11_exercises>`
    * - Apr 27
      - L12
-     - Mapping and Navigation
-     -
+     - Coordinate Frames, TF2, and Mobile Robot Control
+     - :doc:`Exercises <lecture12/l12_exercises>`
    * - May 4
      - L13
-     - Behavior Trees
+     - Mapping and Navigation
      -
    * - May 11
      - L14
-     - ROS 2 Bags and AI in the Robot Stack
+     - Behavior Trees
      -
 
 
@@ -124,3 +124,7 @@ Lectures meet on **Tuesdays**. There is no class on **March 16**
    L10 quiz <lecture10/l10_quiz>
    L11 exercises <lecture11/l11_exercises>
    L11 quiz <lecture11/l11_quiz>
+   L12 exercises <lecture12/l12_exercises>
+   L12 quiz <lecture12/l12_quiz>
+   L13 exercises <lecture13/l13_exercises>
+   L13 quiz <lecture13/l13_quiz>

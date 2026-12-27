@@ -8,1825 +8,1604 @@ Run each one from the root of the repository, for example:
 
 .. code-block:: bash
 
-   uv run lecture7/decorator_demo.py
+   uv run lecture7/robot_v1.py
 
 Every output on this page was printed by running the program in the
 course environment (``.venv``, what ``uv run`` uses): Python 3.12.3 on
 Ubuntu 24.04. In paths, ``...`` marks a path shortened to fit. The
-values in the examples (battery levels, task lengths, sensor ranges,
-speeds) are chosen for the examples.
-
-This lecture continues Lecture 6's robotics competition. Its classes are
-in the package ``lecture7/robotics_competition/``: ``robot.py`` (Lecture
-6's ``Robot``, with four changes), ``sensor.py``, ``task.py``,
-``team.py``, ``scout.py``, and ``hauler.py``. The whole files are at the
-end of this page.
+values in the examples (battery levels, task lengths, sensor ranges) are
+chosen for the examples. A program that prints an object without a
+``__repr__`` prints its memory address, which differs on every run.
 
 
-Decorators
+Introduction to Object-Oriented Programming
 ====================================================
 
-@property, Written Without the @ Line
--------------------------------------
-
-.. code: lecture7/property_by_hand.py all
-
-.. code-block:: python
-   :caption: lecture7/property_by_hand.py
-
-   """What @property does, written without the @ line."""
-
-
-   class Robot:
-       def __init__(self, name: str):
-           self._name = name
-
-       def name(self) -> str:
-           """The robot's name. It cannot change."""
-           return self._name
-
-       name = property(name)  # What @property above def name would do
-
-
-   scout = Robot("Scout")
-   print(scout.name, type(vars(Robot)["name"]).__name__)
-   print(Robot.name.__doc__)
-
-.. output: property_by_hand.txt all
-
-.. code-block:: text
-
-   Scout property
-   The robot's name. It cannot change.
-
-- ``property(name)`` takes the function ``name`` and returns a
-  ``property`` object; the assignment binds ``name`` in the class to it.
-  ``scout.name`` then runs the function.
-- Lecture 6's ``@property`` line above ``def name`` does the same
-  assignment. A function used this way is a **decorator**.
-
-A Decorator Takes a Function and Returns a New One
---------------------------------------------------
-
-.. code: lecture7/decorator_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/decorator_demo.py
-
-   """A decorator: a function that takes a function and returns one."""
-
-
-   def log_calls(func):
-       print(f"Decorating {func.__name__}")  # Runs once, when applied
-
-       def wrapper(distance_m, speed_mps):
-           print(f"Calling {func.__name__}{(distance_m, speed_mps)}")
-           result = func(distance_m, speed_mps)
-           print(f"{func.__name__} returned {result}")
-           return result
-
-       return wrapper
-
-
-   def drive_time(distance_m, speed_mps):
-       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
-       return distance_m / speed_mps
-
-
-   drive_time = log_calls(drive_time)  # The name now refers to wrapper
-   print(drive_time(12.0, 1.5))  # Values chosen for this example
-
-.. output: decorator_demo.txt all
-
-.. code-block:: text
-
-   Decorating drive_time
-   Calling drive_time(12.0, 1.5)
-   drive_time returned 8.0
-   8.0
-
-- The glossary: a decorator is "A function returning another function,
-  usually applied as a function transformation using the ``@wrapper``
-  syntax".
-- ``log_calls()`` defines a new function, ``wrapper``, and returns it.
-  ``wrapper`` prints, calls the original function ``func``, prints its
-  result, and returns it. ``wrapper`` uses ``func``, a name of the
-  enclosing call: it is a closure (Lecture 4), so it keeps ``func`` after
-  ``log_calls()`` returns.
-
-What the last two lines do:
-
-1. ``log_calls(drive_time)`` runs once: it prints ``Decorating
-   drive_time`` and returns ``wrapper``.
-2. The assignment binds the name ``drive_time`` to ``wrapper``.
-3. ``drive_time(12.0, 1.5)`` calls ``wrapper``, which calls the original
-   function: 12.0 m at 1.5 m/s is 8.0 s.
-
-.. figure:: /_static/images/l7/decorator_rebind.svg
-   :alt: Tag 1: a gray box, the module's namespace, holds the name drive_time. It has an arrow to a red box, a function object named wrapper. Tag 2: the wrapper's __closure__ has an arrow down to a cell object for the name func. The cell has an arrow to tag 3: a function object named drive_time, the function that def drive_time made.
-   :width: 70%
-
-   The names after ``drive_time = log_calls(drive_time)``. 1: the
-   module's name ``drive_time``. 2: the ``wrapper`` function, and its
-   closure cell for ``func``. 3: the function that ``def drive_time``
-   made.
-
-Before the assignment, ``drive_time`` referred to 3. Now it refers to 2,
-and only the cell of 2 still refers to 3. A caller writes
-``drive_time(...)`` as before and gets the logging, with no change to the
-code of 3.
-
-The @ Line Decorates the Function When def Runs
------------------------------------------------
-
-.. code: lecture7/at_syntax_demo.py 16-24
-
-.. code-block:: python
-   :caption: From lecture7/at_syntax_demo.py (log_calls as in decorator_demo.py)
-
-   @log_calls  # The same as drive_time = log_calls(drive_time)
-   def drive_time(distance_m, speed_mps):
-       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
-       return distance_m / speed_mps
-
-
-   print("Before the first call")
-   print(drive_time(9.0, 1.5))  # Values chosen for this example
-   print(drive_time.__name__, drive_time.__doc__)
-
-.. output: at_syntax_demo.txt all
-
-.. code-block:: text
-
-   Decorating drive_time
-   Before the first call
-   Calling drive_time(9.0, 1.5)
-   drive_time returned 6.0
-   6.0
-   wrapper None
-
-- The glossary: "The decorator syntax is merely syntactic sugar". The
-  ``@`` line runs ``drive_time = log_calls(drive_time)`` right after the
-  ``def``: once, before any call. ``Decorating drive_time`` prints before
-  ``Before the first call``.
-- ``wrapper None``: the name refers to ``wrapper``, which has no
-  docstring.
-
-A Wrapper with Fixed Parameters Fits One Kind of Function
----------------------------------------------------------
-
-.. code: lecture7/errors/wrapper_two_args.py all
-
-.. code-block:: python
-   :caption: lecture7/errors/wrapper_two_args.py
-
-   def log_calls(func):
-       def wrapper(distance_m, speed_mps):  # Fits drive_time() only
-           print(f"Calling {func.__name__}")
-           return func(distance_m, speed_mps)
-
-       return wrapper
-
-
-   @log_calls
-   def recharge_time(battery):
-       """Minutes to fill the battery at 5% per minute."""
-       return (100 - battery) / 5
-
-
-   print(recharge_time(40))
-
-.. output: err_wrapper_two_args.txt all short
-
-.. code-block:: text
-
-   Traceback (most recent call last):
-     File ".../wrapper_two_args.py", line 15, in <module>
-       print(recharge_time(40))
-             ^^^^^^^^^^^^^^^^^
-   TypeError: log_calls.<locals>.wrapper() missing 1 required positional argument: 'speed_mps'
-
-``recharge_time(40)`` calls ``wrapper(40)``, and ``wrapper`` needs two
-arguments. The error names ``wrapper``, not ``recharge_time``: after
-decorating, the name refers to the wrapper.
-
-\*args, \*\*kwargs, and functools.wraps
----------------------------------------
-
-.. code: lecture7/wraps_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/wraps_demo.py
-
-   """A wrapper with *args and **kwargs, and functools.wraps."""
-
-   import functools
-
-
-   def log_calls(func):
-       @functools.wraps(func)  # Copies __name__, __doc__, ... from func
-       def wrapper(*args, **kwargs):
-           print(f"Calling {func.__name__} with {args} {kwargs}")
-           return func(*args, **kwargs)
-
-       return wrapper
-
-
-   @log_calls
-   def drive_time(distance_m, speed_mps):
-       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
-       return distance_m / speed_mps
-
-
-   @log_calls
-   def recharge_time(battery, pct_per_min=5):
-       """Minutes to fill the battery; 5% per minute is an example rate."""
-       return (100 - battery) / pct_per_min
-
-
-   print(drive_time(12.0, speed_mps=1.5))
-   print(recharge_time(40))
-   print(drive_time.__name__, "|", drive_time.__doc__)
-
-.. output: wraps_demo.txt all
-
-.. code-block:: text
-
-   Calling drive_time with (12.0,) {'speed_mps': 1.5}
-   8.0
-   Calling recharge_time with (40,) {}
-   12.0
-   drive_time | Seconds to drive distance_m at speed_mps (Lecture 4).
-
-- ``*args`` collects the positional arguments in a tuple and
-  ``**kwargs`` the keyword arguments in a dictionary (Lecture 4).
-  ``func(*args, **kwargs)`` passes them all on, so one wrapper fits any
-  function: two arguments for ``drive_time()``, one for
-  ``recharge_time()``. (100 − 40) / 5 = 12.0 minutes, at the example rate
-  of 5% per minute.
-- ``@functools.wraps(func)`` is itself a decorator. It copies the name,
-  the docstring, and other attributes of ``func`` to ``wrapper``: the
-  last line shows the original name and docstring.
-- The library, for ``update_wrapper()``, which ``wraps`` calls: "If the
-  wrapper function is not updated, the metadata of the returned function
-  will reflect the wrapper definition rather than the original function
-  definition".
-
-A Decorator That Takes an Argument: retry(times)
-------------------------------------------------
-
-.. code: lecture7/retry_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/retry_demo.py
-
-   """A decorator with an argument: retry(times) makes the decorator."""
-
-   import functools
-
-
-   def retry(times):
-       """Make a decorator that tries the function up to times times."""
-
-       def decorator(func):
-           @functools.wraps(func)
-           def wrapper(*args, **kwargs):
-               for attempt in range(1, times + 1):
-                   try:
-                       return func(*args, **kwargs)
-                   except TimeoutError as err:
-                       print(f"Attempt {attempt} failed: {err}")
-               raise TimeoutError(f"{func.__name__} failed {times} times")
-
-           return wrapper
-
-       return decorator
-
-
-   replies = iter([None, None, 2.5])  # Two timeouts, then 2.5 m (chosen)
-
-
-   @retry(times=3)
-   def read_lidar() -> float:
-       """Read one range from the lidar, in meters."""
-       reply = next(replies)
-       if reply is None:
-           raise TimeoutError("no reply from the lidar")
-       return reply
-
-
-   print(read_lidar())
-
-.. output: retry_demo.txt all
-
-.. code-block:: text
-
-   Attempt 1 failed: no reply from the lidar
-   Attempt 2 failed: no reply from the lidar
-   2.5
-
-- ``retry(times)`` is not a decorator: it makes one. ``decorator`` and
-  ``wrapper`` are closures that keep ``times``.
-- ``wrapper`` calls the function up to ``times`` times, and returns the
-  first result that comes back without a ``TimeoutError``.
-
-What ``@retry(times=3)`` does:
-
-1. ``retry(times=3)`` runs first and returns ``decorator``.
-2. ``decorator(read_lidar)`` returns ``wrapper``, and the name
-   ``read_lidar`` is bound to it.
-3. ``read_lidar()`` calls ``wrapper``: two timeouts, then 2.5 m on the
-   third attempt.
-
-Decorators in This Course
--------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 34 44 22
-   :class: compact-table
-
-   * - Decorator
-     - What it makes
-     - Taught in
-   * - ``@property``, ``@name.setter``
-     - A property: a method run on reading or assigning
-     - Lecture 6
-   * - ``@functools.wraps(func)``
-     - A wrapper with the name and docstring of ``func``
-     - This section
-   * - ``@classmethod``, ``@staticmethod``
-     - A method that receives the class, or nothing
-     - `Class Methods and Static Methods`_
-   * - ``@dataclass``
-     - A class with ``__init__``, ``__repr__``, and ``__eq__`` written
-       for it
-     - `Data Classes`_
-   * - ``@abstractmethod``
-     - A method that every subclass you make objects of must define
-     - `Abstract Base Classes`_
-   * - ``@runtime_checkable``
-     - A protocol that ``isinstance()`` can check
-     - `Protocols`_
-
-Two ``@`` lines: the one closest to ``def`` applies first. ``@a`` above
-``@b`` above ``def f`` is ``f = a(b(f))``.
-
-Exercise 1 on the :doc:`exercises page <l7_exercises>` practices this
-section.
-
-
-Class Methods and Static Methods
-====================================================
-
-@classmethod Passes the Class as cls
-------------------------------------
-
-.. code: lecture7/robotics_competition/robot.py 29-38
-
-.. code-block:: python
-   :caption: From lecture7/robotics_competition/robot.py, in class Robot
-
-       @classmethod
-       def from_dict(cls, config: dict) -> "Robot":
-           """Make a robot from a dictionary, such as one read from a file."""
-           return cls(config["name"], config.get("battery", 100))
-
-       @staticmethod
-       def battery_bar(level: int) -> str:
-           """Draw a battery level as ten characters: [######----]."""
-           bars = level // 10
-           return "[" + "#" * bars + "-" * (10 - bars) + "]"
-
-.. code: lecture7/class_methods_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/class_methods_demo.py
-
-   """A class method makes a robot; a static method draws a battery."""
-
-   from robotics_competition.robot import Robot
-
-   config = {"name": "Scout", "battery": 80}  # As read from a file
-   scout = Robot.from_dict(config)  # cls is Robot
-   print(repr(scout), Robot.total_robots)
-   print(Robot.battery_bar(scout.battery), scout.battery_bar(35))
-
-.. output: class_methods_demo.txt all
-
-.. code-block:: text
-
-   Robot('Scout', battery=80) 1
-   [########--] [###-------]
-
-- The library: "A class method receives the class as an implicit first
-  argument, just like an instance method receives the instance."
-  ``Robot.from_dict(config)`` runs with ``cls`` bound to ``Robot``, so
-  ``cls(...)`` is ``Robot(...)``. A class method that makes objects is a
-  second way to construct one.
-- The library: "A static method does not receive an implicit first
-  argument." ``battery_bar()`` is a plain function kept in the class,
-  because it belongs with robots. It can be called on the class or on an
-  object: ``scout.battery_bar(35)`` passes only 35. 80 // 10 = 8 and
-  35 // 10 = 3 marks.
-
-Three Kinds of Methods
-----------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 18 18 22 42
-   :class: compact-table
-
-   * - Kind
-     - Decorator
-     - First parameter
-     - Use it for
-   * - Instance method
-     - none
-     - ``self``, the object
-     - Work on one object's data: ``perform_task()``
-   * - Class method
-     - ``@classmethod``
-     - ``cls``, the class
-     - Making objects, or class data: ``from_dict()``
-   * - Static method
-     - ``@staticmethod``
-     - none
-     - A helper that needs neither: ``battery_bar()``
-
-- The library: "If a class method is called for a derived class, the
-  derived class object is passed as the implied first argument." The
-  `Inheritance`_ section uses this.
-- ROS 2 uses class methods to make objects: ``Time.from_msg(msg)`` in
-  ``rclpy.time`` is one (checked in ROS 2 Jazzy).
-
-
-Data Classes
-====================================================
-
-@dataclass Writes __init__, __repr__, and __eq__
-------------------------------------------------
-
-.. code: lecture7/dataclass_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/dataclass_demo.py
-
-   """@dataclass writes __init__, __repr__, and __eq__ from the fields."""
-
-   import inspect
-   from dataclasses import dataclass
-
-
-   @dataclass
-   class Task:
-       """A competition task; rule 2 is not checked yet."""
-
-       name: str
-       priority: str
-       minutes: int
-
-
-   pick = Task("pick widget", "high", 5)  # Values chosen for this example
-   print(pick)
-   print(pick == Task("pick widget", "high", 5), pick.minutes)
-   print(inspect.signature(Task))
-   pick.minutes = 7  # Fields are plain attributes
-   print(pick, Task.__hash__)
-
-.. output: dataclass_demo.txt all
-
-.. code-block:: text
-
-   Task(name='pick widget', priority='high', minutes=5)
-   True 5
-   (name: str, priority: str, minutes: int) -> None
-   Task(name='pick widget', priority='high', minutes=7) None
-
-- The library: "A field is defined as a class variable that has a type
-  annotation." From them, ``@dataclass`` writes ``__init__`` with one
-  parameter per field (output line 3), ``__repr__``, and an ``__eq__``
-  that compares the fields. Lecture 6's Exercise 4 wrote these three
-  methods for ``Task`` by hand.
-- Fields are ordinary instance attributes: nothing stops
-  ``pick.minutes = 7``, and nothing checks rule 2 yet.
-- The library: "If ``eq`` is true and ``frozen`` is false, ``__hash__()``
-  will be set to ``None``, marking it unhashable (which it is, since it
-  is mutable)." Lecture 6's ``Sensor`` with ``__eq__`` was unhashable the
-  same way.
-
-A Field Needs an Annotation, and a List Default Is Refused
-----------------------------------------------------------
-
-.. code: lecture7/errors/mutable_default.py all
-
-.. code-block:: python
-   :caption: lecture7/errors/mutable_default.py
-
-   from dataclasses import dataclass
-
-
-   @dataclass
-   class Route:
-       name: str
-       waypoints: list[str] = []  # One list for every route: refused
-
-The class is never made. The traceback's last line:
-
-.. output: err_mutable_default.txt 16
-
-.. code-block:: text
-
-   ValueError: mutable default <class 'list'> for field waypoints is not allowed: use default_factory
-
-- One list would be shared by every route, the trap of Lecture 4's
-  mutable default and Lecture 6's class attribute list. Ruff reports it
-  before the program runs:
-
-.. output: ruff_mutable_default.txt 1
-
-.. code-block:: text
-
-   RUF008 Do not use mutable default values for dataclass attributes
-
-- A name without an annotation, such as ``points = 0``, is a class
-  attribute, not a field: ``__init__`` has no parameter for it.
-
-field(default_factory=list) Makes a New List for Each Object
-------------------------------------------------------------
-
-.. code: lecture7/field_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/field_demo.py
-
-   """field(default_factory=list) makes a new list for each object."""
-
-   from dataclasses import dataclass, field
-
-
-   @dataclass
-   class Route:
-       name: str
-       waypoints: list[str] = field(default_factory=list)
-
-
-   patrol = Route("patrol")
-   dock = Route("dock")
-   patrol.waypoints.append("A")
-   print(patrol, dock)
-
-.. output: field_demo.txt all
-
-.. code-block:: text
-
-   Route(name='patrol', waypoints=['A']) Route(name='dock', waypoints=[])
-
-``default_factory`` is a function with no parameters. The generated
-``__init__`` calls it for each new object that gets no ``waypoints``:
-``list()`` makes an empty list. ``patrol`` got ``'A'``; ``dock`` still
-has its own empty list.
-
-The Competition's Task: __post_init__ Checks Rule 2
----------------------------------------------------
-
-Rule 8, chosen for this example and used by ``Team`` in `Object
-Relationships`_: a team scores points for each task one of its robots
-does: 1 for ``"low"``, 2 for ``"medium"``, 3 for ``"high"``, 5 for
-``"critical"``.
-
-.. code: lecture7/robotics_competition/task.py all
-
-.. code-block:: python
-   :caption: lecture7/robotics_competition/task.py
-
-   """The Task class of the robotics competition, as a data class."""
-
-   from dataclasses import dataclass
-
-   POINTS = {"low": 1, "medium": 2, "high": 3, "critical": 5}  # Rules 2, 8
-
-
-   @dataclass(frozen=True)
-   class Task:
-       """A task: a name, a priority (rule 2), and a length in minutes."""
-
-       name: str
-       priority: str
-       minutes: int
-
-       def __post_init__(self) -> None:
-           if self.priority not in POINTS:
-               raise ValueError(f"priority must be one of {list(POINTS)}")
-           m = self.minutes
-           if not isinstance(m, int) or isinstance(m, bool):
-               raise TypeError(f"minutes must be an int, got {m!r}")
-           if m <= 0:
-               raise ValueError(f"minutes must be positive, got {m}")
-
-       @property
-       def points(self) -> int:
-           """The points a team scores when one of its robots does it."""
-           return POINTS[self.priority]
-
-- The library: ``__post_init__`` "will be called by the generated
-  ``__init__()``", after the fields are set. Raising there refuses the
-  object.
-- ``POINTS`` holds the four priorities of rule 2 as its keys, and the
-  points of rule 8 as its values. ``points`` is a property, as in Lecture
-  6: a task's points are read from ``POINTS`` at each use.
-- ``frozen=True`` makes every assignment to a field raise an error.
-
-.. code: lecture7/task_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/task_demo.py
-
-   """The competition's Task: checked by __post_init__, and frozen."""
-
-   from robotics_competition.task import Task
-
-   pick = Task("pick widget", "high", 5)  # Values chosen for this example
-   print(pick, pick.points)
-   for args in [("dance", "urgent", 1), ("lift", "low", 2.5)]:
-       try:
-           Task(*args)
-       except (ValueError, TypeError) as err:
-           print(type(err).__name__, err)
-   try:
-       pick.minutes = 7
-   except AttributeError as err:
-       print(type(err).__name__, err)
-   done = {pick, Task("pick widget", "high", 5)}  # A set needs __hash__
-   print(len(done), hash(pick) == hash(Task("pick widget", "high", 5)))
-
-.. output: task_demo.txt all
-
-.. code-block:: text
-
-   Task(name='pick widget', priority='high', minutes=5) 3
-   ValueError priority must be one of ['low', 'medium', 'high', 'critical']
-   TypeError minutes must be an int, got 2.5
-   FrozenInstanceError cannot assign to field 'minutes'
-   1 True
-
-- ``pick.points`` is 3: ``"high"`` is worth 3 points (rule 8). ``Task(*args)``
-  unpacks each tuple into the three fields (Lecture 4). ``"urgent"`` is
-  not a priority; 2.5 is not an ``int``.
-- ``FrozenInstanceError`` is a kind of ``AttributeError``, so ``except
-  AttributeError`` handles it.
-- The library: "If ``eq`` and ``frozen`` are both true, by default
-  ``@dataclass`` will generate a ``__hash__()`` method for you." Two
-  equal tasks make a set of 1.
-
-
-__slots__
-====================================================
-
-__slots__ Lists the Only Attribute Names an Object Can Have
------------------------------------------------------------
-
-.. code: lecture7/slots_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/slots_demo.py
-
-   """__slots__ lists the only attribute names an object can have."""
-
-
-   class Pose:
-       __slots__ = ("theta", "x", "y")
-
-       def __init__(self, x: float, y: float, theta: float = 0.0):
-           self.x = x  # Meters
-           self.y = y
-           self.theta = theta  # Radians
-
-
-   p = Pose(1.0, 2.0)  # Values chosen for this example
-   p.x = 1.5  # A listed name: allowed
-   try:
-       p.thetta = 0.5  # Misspelled
-   except AttributeError as err:
-       print("AttributeError", err)
-   print(p.x, p.theta, hasattr(p, "__dict__"))
-
-.. output: slots_demo.txt all
-
-.. code-block:: text
-
-   AttributeError 'Pose' object has no attribute 'thetta'
-   1.5 0.0 False
-
-- The reference: "Attempts to assign to an unlisted variable name raises
-  ``AttributeError``." Lecture 6's misspelled ``batery`` made a new
-  attribute; here ``thetta`` is refused.
-- The object has no ``__dict__``, so ``vars(p)`` raises ``TypeError``.
-
-The Memory of 100,000 Poses, Measured
--------------------------------------
-
-.. code: lecture7/slots_memory.py all
-
-.. code-block:: python
-   :caption: lecture7/slots_memory.py
-
-   """Memory used by 100,000 poses, with and without __slots__."""
-
-   import tracemalloc
-   from dataclasses import dataclass
-
-
-   class Pose:
-       def __init__(self, x: float, y: float, theta: float):
-           self.x, self.y, self.theta = x, y, theta
-
-
-   class SlotPose:
-       __slots__ = ("theta", "x", "y")
-
-       def __init__(self, x: float, y: float, theta: float):
-           self.x, self.y, self.theta = x, y, theta
-
-
-   @dataclass(slots=True)
-   class DataPose:
-       x: float
-       y: float
-       theta: float
-
-
-   def bytes_per_pose(cls, ask_dict=False, n=100_000):
-       """Bytes allocated per object (list included) to make n of them."""
-       tracemalloc.start()
-       poses = [cls(1.0, 2.0, 0.5) for _ in range(n)]
-       if ask_dict:
-           for pose in poses:
-               vars(pose)  # Asks each object for its __dict__
-       used, _ = tracemalloc.get_traced_memory()
-       tracemalloc.stop()
-       del poses
-       return used / n
-
-
-   runs = [(Pose, False), (Pose, True), (SlotPose, False)]
-   runs.append((DataPose, False))
-   for cls, ask_dict in runs:
-       # The smallest of 5 runs
-       best = min(bytes_per_pose(cls, ask_dict) for _ in range(5))
-       label = cls.__name__ + (" + vars()" if ask_dict else "")
-       print(f"{label:16} {best:6.1f} bytes per pose")
-   print(DataPose.__slots__)
-
-.. output: slots_memory.txt all
-
-.. code-block:: text
-
-   Pose               96.0 bytes per pose
-   Pose + vars()     160.0 bytes per pose
-   SlotPose           64.0 bytes per pose
-   DataPose           64.0 bytes per pose
-   ('x', 'y', 'theta')
-
-The program was run three times, with the same numbers each time.
-
-- ``tracemalloc`` counts the bytes Python allocates between ``start()``
-  and ``get_traced_memory()``. The count includes the list's 8-byte
-  reference to each pose.
-- With slots, a pose takes 64 bytes instead of 96: 32 fewer, a third
-  less. ``@dataclass(slots=True)`` writes ``__slots__`` for you: also 64.
-- A plain pose grows to 160 bytes once ``vars()`` asks for its
-  ``__dict__``. `What's New in Python 3.11
-  <https://docs.python.org/3.12/whatsnew/3.11.html#whatsnew311-faster-cpython-misc>`_:
-  "Objects now require less memory due to lazily created object
-  namespaces."
-
-When to use slots:
-
-- Many small objects of one class: poses, waypoints, readings. ROS 2
-  message classes define ``__slots__`` (Lecture 6:
-  ``Point.__slots__``).
-- A subclass without its own ``__slots__`` gets a ``__dict__`` back, and
-  with it new attribute names.
-
-Exercise 2 on the :doc:`exercises page <l7_exercises>` practices the
-last two sections.
-
-
-Object Relationships
-====================================================
-
-Rules 7 and 8, and the Classes That Hold Them
+A Robot as a Dictionary, Changed by Functions
 ---------------------------------------------
 
-Business rules for teams and scores, chosen for this example, after
-Lecture 6's rules 1 to 6:
+.. code: lecture7/procedural_demo.py all
 
-7. A team has at most three robots, and a robot is added to a team
-   once.
-8. As in `The Competition's Task: __post_init__ Checks Rule 2`_: a team
-   scores 1, 2, 3, or 5 points for each ``"low"``, ``"medium"``,
-   ``"high"``, or ``"critical"`` task one of its robots does.
+.. code-block:: python
+   :caption: lecture7/procedural_demo.py
 
-.. list-table:: The package lecture7/robotics_competition/
+   """A robot as a dictionary, and functions that change it (Lecture 4)."""
+
+
+   def make_robot(name, battery=100):
+       return {"name": name, "battery": battery}
+
+
+   def drain(robot, percent):
+       robot["battery"] -= percent
+
+
+   scout = make_robot("Scout")
+   drain(scout, 30)  # 30%: chosen for this example
+   print(scout)
+
+   # Nothing checks a change made outside the functions
+   scout["battery"] = 150
+   scout["batery"] = 50  # A typo adds a new key
+   print(scout)
+
+.. output: procedural_demo.txt all
+
+.. code-block:: text
+
+   {'name': 'Scout', 'battery': 70}
+   {'name': 'Scout', 'battery': 150, 'batery': 50}
+
+- Lecture 4's ``make_robot()`` also returned a dictionary. The robot's
+  data is one object; the functions that change it are separate.
+- ``drain()`` works only if every caller passes a dictionary with a
+  ``"battery"`` key.
+- A battery level of 150% is accepted, and the misspelled key
+  ``"batery"`` becomes a second battery. Any line of the program can
+  change the dictionary, so a bug can come from anywhere.
+
+.. note::
+
+   **Object-oriented programming** (OOP) puts the data and the functions
+   that use it together, in an object. A **class** says which data its
+   objects hold (**attributes**) and what they can do (**methods**), and
+   its methods can check every change.
+
+Every Value Is an Object, and Its Type Is a Class
+-------------------------------------------------
+
+.. code: lecture7/objects_demo.py 3-12
+
+.. code-block:: python
+   :caption: From lecture7/objects_demo.py
+
+   import numpy as np
+
+   ranges = [2.5, 0.9]  # Meters, chosen for this example
+   ranges.append(3.1)  # A method of the list object
+   print(type(ranges), ranges)
+   kind = "lidar"
+   print(type(kind), kind.upper())
+   scan = np.array(ranges)
+   print(type(scan), scan.shape, scan.max())
+   print(isinstance(scan, np.ndarray), isinstance(ranges, list))
+
+.. output: objects_demo.txt all
+
+.. code-block:: text
+
+   <class 'list'> [2.5, 0.9, 3.1]
+   <class 'str'> LIDAR
+   <class 'numpy.ndarray'> (3,) 3.1
+   True True
+
+- ``type()`` returns an object's class: ``list``, ``str``,
+  ``numpy.ndarray``. ``isinstance(x, C)`` asks whether ``x`` is an
+  object of class ``C``, or of a subclass (Lecture 8).
+- ``append()``, ``upper()`` and ``max()`` are methods: functions that
+  belong to a class, called on an object with a dot. ``shape`` is an
+  attribute. The Memory reading's "Names and Objects": an object holds
+  a value and knows its type.
+
+The Four Principles of OOP
+--------------------------
+
+.. list-table::
    :header-rows: 1
-   :widths: 30 44 26
+   :widths: 20 60 20
+   :class: compact-table
+
+   * - Principle
+     - What it means
+     - Taught in
+   * - Encapsulation
+     - An object keeps its data with the methods that change it, and
+       controls every change
+     - This lecture
+   * - Abstraction
+     - A caller uses what an object does, not how it does it
+     - This lecture
+   * - Inheritance
+     - A new class reuses and extends an existing class
+     - Lecture 8
+   * - Polymorphism
+     - Objects of different classes can be used the same way, through
+       the same method names
+     - Lecture 8
+
+Python supports several styles: functions (Lecture 4), array code
+(Lecture 6), and classes. You pick the one that fits the problem.
+
+When a Class Helps
+------------------
+
+A class helps when:
+
+- Several values belong together and rules apply to them: a battery
+  level must stay from 0 to 100.
+- The program needs many objects of one kind: several robots, each with
+  its own battery.
+- A library is built on classes. In this course's ROS 2 code (Lecture 9
+  on), every node you write is a class, and every message is an object.
+
+A function is enough when:
+
+- The code is one computation on its inputs, with no data to keep
+  between calls: Lecture 4's ``drive_time()``.
+- A short script runs once. A class adds code to read and to design.
+
+
+The Design Phase
+====================================================
+
+Five Steps from a Problem to Code
+---------------------------------
+
+1. **Requirements:** what the system must do.
+2. **Business rules:** the limits the system must enforce.
+3. **Nouns and verbs:** candidate classes, attributes, and methods, read
+   from the requirements.
+4. **Modeling:** draw each class, for example as a UML (Unified Modeling
+   Language) class box.
+5. **Implementation:** write the classes, one module per class.
+
+The steps repeat: writing the code shows what the design missed, and you
+go back to an earlier step. This section takes one example, a robotics
+competition, through all five steps. The rest of the lecture writes its
+``Robot`` class.
+
+Step 1: What the System Must Do
+-------------------------------
+
+The problem, in the organizer's words:
+
+   In our robotics competition, teams of robots carry out tasks in an
+   arena. Our software tracks each robot's name, battery level, and
+   status; it assigns tasks to robots and records the points each team
+   scores. Each robot carries sensors, such as a lidar or a camera, and
+   each sensor has a range.
+
+Requirements read from it:
+
+- Track each robot: its name, its battery level, and its status.
+- Assign tasks to robots, and know whether a task was done.
+- Record which robots form each team, and each team's points.
+- Describe each robot's sensors and their ranges.
+
+Step 2: Business Rules
+----------------------
+
+Rules for the competition, chosen for this example:
+
+1. A robot's battery level is a whole percent from 0 to 100.
+2. A task's priority is ``"low"``, ``"medium"``, ``"high"``, or
+   ``"critical"``.
+3. Below 10%, a robot's status is ``"needs_recharge"``, and it does no
+   tasks.
+4. A task uses 2% of the battery for each minute it takes.
+5. A robot's name does not change after the robot is made.
+6. A sensor's range is a positive number of meters.
+
+Each rule becomes a check in a method, or a value computed by the class:
+the dictionary of `A Robot as a Dictionary, Changed by Functions`_ had
+no place for either. Rules about teams and scores come with the classes
+that hold them, in Lecture 8.
+
+Step 3: Nouns and Verbs
+-----------------------
+
+The same description, with the nouns in bold and the verbs in italics:
+
+   In our robotics **competition**, **teams** of **robots** *carry out*
+   **tasks** in an **arena**. Our **software** *tracks* each robot's
+   **name**, **battery level**, and **status**; it *assigns* tasks to
+   robots and *records* the **points** each team *scores*. Each robot
+   carries **sensors**, such as a **lidar** or a **camera**, and each
+   sensor has a **range**.
+
+- A noun that has data of its own and things it does is a candidate
+  class: robot, task, team, sensor, arena.
+- A noun that describes another noun is an attribute: a robot's name,
+  battery level, and status; a sensor's range.
+- A verb is a candidate method of the class that does it: a robot
+  carries out a task, so ``Robot`` gets ``perform_task()``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 28 28 30
+   :class: compact-table
+
+   * - Class
+     - Attributes
+     - Methods
+     - Written in
+   * - ``Robot``
+     - ``name``, ``battery``, ``status``
+     - ``perform_task()``, ``recharge()``
+     - This lecture
+   * - ``Sensor``
+     - ``kind``, ``range_m``
+     - none yet
+     - Exercise 3
+   * - ``Task``
+     - ``name``, ``priority``, ``minutes``
+     - none yet
+     - Exercise 4
+   * - ``Team``, ``Arena``
+     - ``name``, ``score``; size
+     - ``add_robot()``
+     - Lecture 8
+
+Not every noun becomes a class:
+
+- "Competition" is the whole system, and "software" is the program
+  itself.
+- "Lidar" and "camera" are values of a sensor's ``kind``, not classes of
+  their own.
+- "Points" is a number kept by a team: an attribute (``score``).
+
+Step 4: A UML Class Box for Robot
+---------------------------------
+
+.. figure:: /_static/images/l6/uml_robot.svg
+   :alt: A UML class box with three compartments. Tag 1, the top: the class name Robot. Tag 2, the middle: the attributes, one per line: plus name: str, marked readOnly in braces; plus battery: int; plus slash status: str; plus total_robots: int, underlined. Tag 3, the bottom: the operations: plus perform_task(task: str, minutes: int): bool; plus recharge().
+   :width: 70%
+
+   1: the class name. 2: the attributes, ``name: type``. 3: the methods,
+   with their parameters and return type.
+
+- UML is a standard way to draw a design. ``+`` marks a public member,
+  one callers may use; a ``-`` would mark a non-public one, for the
+  class's own code only.
+- ``{readOnly}``: cannot change (rule 5). ``/``: computed from other
+  attributes (rule 3). Underlined: one value shared by every robot.
+
+Step 5: One Module per Class
+----------------------------
+
+The package ``lecture7/robotics_competition/`` (Lecture 2: a package is
+a folder):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 35 35
    :class: compact-table
 
    * - Module
      - Holds
      - Written in
+   * - ``__init__.py``
+     - The package's docstring
+     - This lecture
    * - ``robot.py``
-     - ``Robot``, now with sensors
-     - Lecture 6, then here
+     - ``Robot``
+     - This lecture
    * - ``sensor.py``, ``task.py``
-     - ``Sensor``, ``Task``: frozen data classes
-     - This lecture
-   * - ``team.py``
-     - ``Team``: rules 7 and 8
-     - This lecture
-   * - ``scout.py``, ``hauler.py``
-     - Two kinds of robot
-     - `Inheritance`_
-   * - ``arena.py``
-     - ``Arena``
-     - Exercise 4, by you
+     - ``Sensor``, ``Task``
+     - Exercises 3 and 4, by you
+   * - ``team.py``, ``arena.py``
+     - ``Team``, ``Arena``
+     - Lecture 8
 
-Three Relationships in robotics_competition
--------------------------------------------
+A program next to the package imports a class by its module:
+``from robotics_competition.robot import Robot``. One class per module
+keeps each file short, and a change to one class touches one file.
 
-.. figure:: /_static/images/l7/relationships_uml.svg
-   :alt: A UML class diagram with four class boxes: Team, Robot and Sensor in a row, and Task below Team. Tag 1: a line from Team to Robot with a hollow diamond at Team and 0..3 at Robot. Tag 2: a line from Robot to Sensor with a filled diamond at Robot and 0..* at Sensor. Tag 3: a line from Team down to Task with an open arrowhead at Task and 0..* at Task.
-   :width: 85%
 
-   1: aggregation, a hollow diamond at the whole. 2: composition, a
-   filled diamond at the whole. 3: association, an open arrow to the
-   class that is known. A number at a line's end says how many objects:
-   ``0..3`` is 0 to 3, ``0..*`` is any number.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 16 32 22 30
-   :class: compact-table
-
-   * - Relationship
-     - Who makes the other object
-     - Without the first
-     - In the competition
-   * - Composition
-     - The whole, in its own methods; by design, no one else keeps the
-       part
-     - The part goes with it, if no other name refers to it
-     - A robot and its sensors
-   * - Aggregation
-     - Someone else; the whole receives it as a part
-     - The part stays
-     - A team and its robots
-   * - Association
-     - Someone else; the object is known, not a part
-     - The object stays
-     - A team and its tasks done
-
-All three keep a reference in an attribute. The difference is who made
-the object and what it is to the class: its part, or something it knows.
-Python keeps an object while any name refers to it: after
-``kept = scout.sensors[0]`` and ``del scout``, the sensor is still
-there.
-In Lecture 8, a ROS 2 node makes its own publishers and timers
-(composition).
-
-Composition: A Robot Makes Its Sensors
---------------------------------------
-
-.. code: lecture7/robotics_competition/robot.py 65-72
-
-.. code-block:: python
-   :caption: From lecture7/robotics_competition/robot.py, in class Robot
-
-       @property
-       def sensors(self) -> tuple[Sensor, ...]:
-           """The robot's sensors, as a tuple: a caller cannot add one."""
-           return tuple(self._sensors)
-
-       def add_sensor(self, kind: str, range_m: float) -> None:
-           """Make a sensor and mount it on this robot (composition)."""
-           self._sensors.append(Sensor(kind, range_m))
-
-.. code: lecture7/robotics_competition/sensor.py all
-
-.. code-block:: python
-   :caption: lecture7/robotics_competition/sensor.py
-
-   """The Sensor class of the robotics competition, as a data class."""
-
-   from dataclasses import dataclass
-
-
-   @dataclass(frozen=True)
-   class Sensor:
-       """A range sensor: its kind and its range in meters (rule 6)."""
-
-       kind: str
-       range_m: float
-
-       def __post_init__(self) -> None:
-           r = self.range_m
-           if not isinstance(r, (int, float)) or isinstance(r, bool):
-               raise TypeError(f"range_m must be a number, got {r!r}")
-           if r <= 0:
-               raise ValueError(f"range_m must be positive, got {r}")
-
-.. code: lecture7/composition_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/composition_demo.py
-
-   """Composition: a robot makes its own sensors and keeps them."""
-
-   from robotics_competition.robot import Robot
-
-   scout = Robot("Scout")
-   scout.add_sensor("lidar", 12.0)  # Ranges in meters, chosen
-   scout.add_sensor("sonar", 4.0)
-   print(scout.sensors)
-   print(max(sensor.range_m for sensor in scout.sensors))
-   try:
-       scout.add_sensor("camera", -1.0)
-   except ValueError as err:
-       print("ValueError", err)
-   print(len(scout.sensors))
-
-.. output: composition_demo.txt all
-
-.. code-block:: text
-
-   (Sensor(kind='lidar', range_m=12.0), Sensor(kind='sonar', range_m=4.0))
-   12.0
-   ValueError range_m must be positive, got -1.0
-   2
-
-- The caller passes a kind and a range; ``add_sensor()`` makes the
-  ``Sensor``, and ``__init__`` starts the list,
-  ``self._sensors = []``.
-- ``sensors`` returns a tuple: a caller can read the sensors, but cannot
-  add one to the robot's list. The ``Sensor`` checks rule 6 in its
-  ``__post_init__``: a sensor's range is a positive number of meters.
-
-Aggregation: A Team Holds Robots Made Elsewhere
------------------------------------------------
-
-.. code: lecture7/robotics_competition/team.py 7-32
-
-.. code-block:: python
-   :caption: From lecture7/robotics_competition/team.py
-
-   class Team:
-       """A team of robots made elsewhere, and the tasks they did."""
-
-       MAX_ROBOTS = 3  # Rule 7, chosen for this example
-
-       def __init__(self, name: str):
-           self._name = name
-           self._robots: list[Robot] = []  # Aggregation: robots are added
-           self._done: list[Task] = []  # Association: tasks done
-
-       @property
-       def name(self) -> str:
-           return self._name
-
-       @property
-       def score(self) -> int:
-           """The points of the tasks done (rule 8), added at each read."""
-           return sum(task.points for task in self._done)
-
-       def add_robot(self, robot: Robot) -> None:
-           """Add a robot made elsewhere, once; at most MAX_ROBOTS."""
-           if robot in self._robots:
-               raise ValueError(f"{robot.name} is already in {self._name}")
-           if len(self._robots) == Team.MAX_ROBOTS:  # Rule 7
-               raise ValueError(f"{self._name} is full")
-           self._robots.append(robot)
-
-``add_robot()`` receives a robot that the caller made. Rule 7:
-``robot in self._robots`` uses ``==``, and ``Robot`` has no ``__eq__``,
-so it asks whether this very object is already there (Lecture 6).
-
-.. code: lecture7/team_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/team_demo.py
-
-   """Aggregation: a team holds robots that were made outside it."""
-
-   from robotics_competition.robot import Robot
-   from robotics_competition.team import Team
-
-   scout = Robot("Scout")
-   hauler = Robot("Hauler", 60)  # 60%: chosen for this example
-   alpha = Team("Alpha")
-   alpha.add_robot(scout)
-   alpha.add_robot(hauler)
-   print(alpha, len(alpha))
-   for robot in [scout, Robot("Carrier"), Robot("Lifter")]:
-       try:
-           alpha.add_robot(robot)
-       except ValueError as err:
-           print("ValueError", err)
-   del alpha  # The team is gone; the robots are not
-   print(scout, hauler)
-
-.. output: team_demo.txt all
-
-.. code-block:: text
-
-   Team('Alpha', ['Scout', 'Hauler'], score=0) 2
-   ValueError Scout is already in Alpha
-   ValueError Alpha is full
-   Scout [100%, active] Hauler [60%, active]
-
-- ``Carrier`` joins as the third robot without a message; ``Lifter``
-  would be the fourth (rule 7).
-- ``del alpha`` removes the name ``alpha``. The robots still have their
-  own names, ``scout`` and ``hauler``, so they stay.
-
-Association: A Team Keeps the Tasks It Did
-------------------------------------------
-
-.. code: lecture7/robotics_competition/team.py 21-24,34-40
-
-.. code-block:: python
-   :caption: From lecture7/robotics_competition/team.py, in class Team
-
-       @property
-       def score(self) -> int:
-           """The points of the tasks done (rule 8), added at each read."""
-           return sum(task.points for task in self._done)
-       def assign(self, task: Task) -> bool:
-           """Give the task to the first robot that does it; True if done."""
-           for robot in self._robots:
-               if robot.perform_task(task.name, task.minutes):
-                   self._done.append(task)
-                   return True
-           return False
-
-- ``assign()`` offers the task to each robot in order. The first that
-  does it ends the loop, and the team keeps the task in
-  ``self._done``.
-- The tasks are made outside the team and are not parts of it.
-  ``score`` adds their points at each read (rule 8), like Lecture 6's
-  ``status``.
-
-.. code: lecture7/assign_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/assign_demo.py
-
-   """Association: a team uses each Task it is given, and scores it."""
-
-   from robotics_competition.robot import Robot
-   from robotics_competition.task import Task
-   from robotics_competition.team import Team
-
-   alpha = Team("Alpha")
-   alpha.add_robot(Robot("Scout", 30))  # 30%: chosen for this example
-   alpha.add_robot(Robot("Hauler"))
-   deliver = Task("deliver part", "critical", 12)  # Chosen tasks
-   scan = Task("scan shelf", "medium", 3)
-   for task in [deliver, scan]:
-       print(task.name, alpha.assign(task), alpha.score)
-   for robot in alpha:
-       print(robot)
-
-.. output: assign_demo.txt all
-
-.. code-block:: text
-
-   deliver part True 5
-   scan shelf True 7
-   Scout [6%, needs_recharge]
-   Hauler [94%, active]
-
-Rule 4, 2% per minute:
-
-1. Deliver part: 12 min uses 24%. Scout has 30%: done, 6% left. Score: 5
-   (critical).
-2. Scan shelf: Scout is below 10% (rule 3) and refuses. Hauler uses 6%:
-   94% left. Score: 5 + 2 = 7.
-
-
-Inheritance
+The Implementation Phase
 ====================================================
 
-A Subclass Is a Kind of Its Base Class
---------------------------------------
+A class Statement Makes a Class; Calling It Makes an Object
+-----------------------------------------------------------
 
-.. note::
+.. code: lecture7/first_class.py all
 
-   **Inheritance** makes a new class, the **subclass**, from an existing
-   one, the **base class**. The subclass has every attribute and method
-   of the base class, and adds or replaces some.
+.. code-block:: python
+   :caption: lecture7/first_class.py
 
-- Write the base class in parentheses: ``class Scout(Robot):``. A scout
-  *is a* robot, so everything a robot does, a scout does.
-- The tutorial: "if a requested attribute is not found in the class, the
-  search proceeds to look in the base class."
-- Use inheritance for *is a*. For *has a*, use composition: a robot has
-  sensors; it is not a sensor.
-- In Lecture 8, every ROS 2 node you write is a subclass of ``rclpy``'s
-  ``Node``.
+   """The smallest class, and two objects made from it."""
 
-.. figure:: /_static/images/l7/inheritance_uml.svg
-   :alt: A UML class diagram. Tag 1, at the top: the class Robot with plus battery: int; plus DRAIN_PCT_PER_MIN = 2, underlined; plus perform_task(task, minutes): bool; plus from_dict(config): Robot, underlined. Below it, two classes, each with a line up to a hollow triangle at Robot's bottom edge. Tag 2: Scout with plus DRAIN_PCT_PER_MIN = 1, underlined; plus max_speed_mps: float; plus drive_time(distance_m): float. Tag 3: Hauler with plus DRAIN_PCT_PER_MIN = 3, underlined; plus payload_kg: float; plus __str__(): str.
-   :width: 85%
 
-   1: the base class (some of its members). 2 and 3: each subclass lists
-   only what it adds or replaces. The hollow triangle means "inherits
-   from". Underlined: a class attribute or a class method.
+   class Robot:
+       """A robot in the competition."""
 
-super().__init__() Lets Robot Set Up Its Part
+
+   scout = Robot()
+   hauler = Robot()
+   print(type(Robot), type(scout))
+   print(scout is hauler, isinstance(scout, Robot))
+   print(scout)
+
+.. output: first_class.txt all
+
+.. code-block:: text
+
+   <class 'type'> <class '__main__.Robot'>
+   False True
+   <__main__.Robot object at 0x7b00aba7a180>
+
+- ``class Robot:`` makes a class object and binds the name ``Robot`` to
+  it. Its body here is only a docstring. PEP 8: "Class names should
+  normally use the CapWords convention."
+- ``Robot()`` calls the class and returns a new object, an **instance**
+  of ``Robot``. Two calls make two objects, so ``scout is hauler`` is
+  ``False``.
+- With no method to print it, an object prints as its module, its
+  class, and its address in hex (``id()``). The address differs on every
+  run.
+
+__init__ Gives Each New Object Its Attributes
 ---------------------------------------------
 
-.. code: lecture7/robotics_competition/scout.py all
+.. code: lecture7/robot_v1.py 4-16
 
 .. code-block:: python
-   :caption: lecture7/robotics_competition/scout.py
+   :caption: From lecture7/robot_v1.py
 
-   """The Scout class: a light robot, a kind of Robot."""
+   class Robot:
+       """A robot in the competition."""
 
-   from robotics_competition.robot import Robot
+       def __init__(self, name: str, battery: int = 100):
+           self.name = name
+           self.battery = battery  # Percent, 0 to 100
+
+       def perform_task(self, task: str, minutes: int) -> None:
+           self.battery -= 2 * minutes  # 2% per minute: an example value
+           print(f"{self.name} did {task}: battery {self.battery}%")
+
+       def recharge(self) -> None:
+           self.battery = 100
+
+- A ``def`` in the class body defines a **method**. Its first parameter,
+  ``self``, is the object it works on.
+- The tutorial: "class instantiation automatically invokes
+  ``__init__()`` for the newly created class instance."
+- ``self.name = name`` makes an attribute ``name`` on that object.
+  ``__init__`` is a dunder method (`Dunder Methods`_).
+
+Making Two Robots, Step by Step
+-------------------------------
+
+.. code: lecture7/robot_v1.py 19-21
+
+.. code-block:: python
+
+   scout = Robot("Scout")
+   hauler = Robot("Hauler", battery=60)
+   print(scout.name, scout.battery, hauler.name, hauler.battery)
+
+.. output: robot_v1.txt 1
+
+.. code-block:: text
+
+   Scout 100 Hauler 60
+
+What ``Robot("Scout")`` does:
+
+1. Python makes a new, empty ``Robot`` object.
+2. It calls ``__init__`` with ``self`` bound to that object,
+   ``name="Scout"``, and ``battery=100``, the default.
+3. ``__init__`` sets the object's two attributes and returns ``None``.
+4. ``Robot("Scout")`` returns the object, and ``scout = ...`` binds the
+   name ``scout`` to it.
+
+You never pass ``self``: the call has one argument, ``"Scout"``, for the
+parameter ``name``.
+
+A Method Call Passes the Object as self
+---------------------------------------
+
+.. code: lecture7/robot_v1.py 23-28
+
+.. code-block:: python
+
+   scout.perform_task("pick widget", 5)
+   print(scout.battery, hauler.battery)
+
+   Robot.perform_task(hauler, "carry crate", 10)  # The same kind of call
+   hauler.recharge()
+   print(hauler.battery)
+
+.. output: robot_v1.txt 2-5
+
+.. code-block:: text
+
+   Scout did pick widget: battery 90%
+   90 60
+   Hauler did carry crate: battery 40%
+   100
+
+- The tutorial: "the call ``x.f()`` is exactly equivalent to
+  ``MyClass.f(x)``." So ``scout.perform_task("pick widget", 5)`` runs
+  ``Robot.perform_task(scout, "pick widget", 5)``.
+- ``scout`` lost 10% (5 minutes at 2% per minute); ``hauler`` kept its
+  60%. A method changes only the object it was called on.
+- ``hauler`` lost 20% (10 minutes), from 60% to 40%, then
+  ``recharge()`` set it to 100%.
+
+.. figure:: /_static/images/l6/self_binding.svg
+   :alt: Tag 1: a gray box, the module's namespace, holds the name scout. Tag 2: a gray box, the namespace of the call perform_task, holds the names self, task and minutes. Tag 3: a red box, a Robot object, holds its own names name and battery, with arrows to a str object 'Scout' and an int object 100. Both scout and self have arrows to the Robot object. task has an arrow to a str object 'pick widget', and minutes to an int object 5.
+   :width: 70%
+
+   The names while ``scout.perform_task("pick widget", 5)`` runs, as the
+   call starts. 1: the module's names. 2: the names of the call. 3: the
+   ``Robot`` object, with its own names.
+
+``scout`` and ``self`` refer to the same object, so
+``self.battery -= 2 * minutes`` (10 for 5 minutes) changes the robot that ``scout`` refers to. The
+call's names disappear when it returns; the object stays, because
+``scout`` still refers to it (Memory reading, "Call Frames").
+
+A Method Without self Fails When It Is Called
+---------------------------------------------
+
+.. code: lecture7/errors/missing_self.py all
+
+.. code-block:: python
+   :caption: lecture7/errors/missing_self.py
+
+   class Robot:
+       def report():  # self is missing
+           print("Reporting")
 
 
-   class Scout(Robot):
-       """A light, fast robot: 1% of the battery per minute."""
+   scout = Robot()
+   scout.report()
 
-       DRAIN_PCT_PER_MIN = 1  # Replaces Robot's 2; chosen for this example
+.. output: err_missing_self.txt all short
 
-       def __init__(
-           self, name: str, battery: int = 100, max_speed_mps: float = 2.0
-       ) -> None:
-           super().__init__(name, battery)  # Robot sets name and battery
-           self.max_speed_mps = max_speed_mps
+.. code-block:: text
 
-       def drive_time(self, distance_m: float) -> float:
-           """Seconds to drive distance_m at the scout's top speed."""
-           return distance_m / self.max_speed_mps
+   Traceback (most recent call last):
+     File ".../missing_self.py", line 7, in <module>
+       scout.report()
+   TypeError: Robot.report() takes 0 positional arguments but 1 was given
 
-- ``super()`` returns an object that sends a method call to the base
-  class. ``super().__init__(name, battery)`` runs ``Robot``'s
-  ``__init__`` on this scout: the name, the battery check, the sensor
-  list, and the count.
-- Then ``Scout`` adds its own attribute and method. Its default top
-  speed, 2.0 m/s, is chosen for this example.
+``scout.report()`` passes ``scout`` as the first argument, but
+``report()`` has no parameter for it. The class itself is defined
+without an error: the mistake shows only at the first call.
 
-Without super().__init__(), the Base Class Sets Nothing
+
+Classes and Objects
+====================================================
+
+Each Object Keeps Its Attributes in Its Own Namespace
+-----------------------------------------------------
+
+.. code: lecture7/attributes_demo.py 4-18
+
+.. code-block:: python
+   :caption: From lecture7/attributes_demo.py
+
+   class Robot:
+       """A robot in the competition."""
+
+       total_robots = 0  # A class attribute: one value, shared
+
+       def __init__(self, name: str, battery: int = 100):
+           self.name = name  # Instance attributes: one per object
+           self.battery = battery
+           Robot.total_robots += 1
+
+
+   scout = Robot("Scout")
+   hauler = Robot("Hauler", 60)
+   print(vars(scout))
+   print(vars(hauler))
+
+.. output: attributes_demo.txt 1-2
+
+.. code-block:: text
+
+   {'name': 'Scout', 'battery': 100}
+   {'name': 'Hauler', 'battery': 60}
+
+``vars(scout)`` returns the object's namespace, a dictionary from
+attribute names to objects (Memory reading, "Names Live in
+Namespaces"). Each object has its own.
+
+A Class Attribute Is Shared by Every Object
+-------------------------------------------
+
+.. code: lecture7/attributes_demo.py 19-20
+
+.. code-block:: python
+
+   print(Robot.total_robots, scout.total_robots)
+   print("total_robots" in vars(scout), "total_robots" in vars(Robot))
+
+.. output: attributes_demo.txt 3-4
+
+.. code-block:: text
+
+   2 2
+   False True
+
+- ``total_robots = 0`` in the class body is a **class attribute**: one
+  name in the class's namespace, not in any object's. Two calls to
+  ``__init__`` added 1 each: 2.
+- ``scout.total_robots`` also reads 2, although ``"total_robots"`` is
+  not in ``vars(scout)``: `Python Looks in the Object First, Then in
+  Its Class`_.
+- The search never goes from the class to an object: ``Robot.name``
+  raises ``AttributeError: type object 'Robot' has no attribute
+  'name'`` (``lecture7/errors/instance_attr_on_class.py``).
+- The tutorial: "instance variables are for data unique to each
+  instance and class variables are for attributes and methods shared by
+  all instances of the class".
+
+Python Looks in the Object First, Then in Its Class
+---------------------------------------------------
+
+.. figure:: /_static/images/l6/class_lookup.svg
+   :alt: A gray box at the left, the module's namespace, holds the names scout and Robot. Tag 1: scout has an arrow to a red box, a Robot object, that holds its own names name and battery, with arrows to a str object 'Scout' and an int object 100. Tag 2: Robot has an arrow to a red box, the class object, of type type, that holds the names total_robots, with an arrow to an int object 2, and __init__, with an arrow to a function object. Tag 3: a dashed arrow from the Robot object down to the class object: the object's link to its class.
+   :width: 70%
+
+   1: the object's namespace, ``vars(scout)``. 2: the class's namespace,
+   ``vars(Robot)``. 3: the object's link to its class, ``type(scout)``.
+
+- ``scout.battery``: found at 1. ``scout.total_robots``: not at 1, so
+  Python follows 3 and finds it at 2.
+- Methods are found the same way: ``__init__`` is a name in the class,
+  used by every object.
+
+Assigning Through an Object Makes an Instance Attribute
 -------------------------------------------------------
 
-.. code: lecture7/errors/missing_super_init.py all
+.. code: lecture7/attributes_demo.py 22-25
 
 .. code-block:: python
-   :caption: lecture7/errors/missing_super_init.py
+
+   # Assigning through an object makes an instance attribute
+   scout.total_robots = 99
+   print(scout.total_robots, hauler.total_robots, Robot.total_robots)
+   print(vars(scout))
+
+.. output: attributes_demo.txt 5-6
+
+.. code-block:: text
+
+   99 2 2
+   {'name': 'Scout', 'battery': 100, 'total_robots': 99}
+
+- Reading looks in the object, then the class. Assigning always writes
+  to the object's own namespace.
+- ``scout.total_robots = 99`` adds ``total_robots`` to ``scout``'s
+  namespace. It hides the class attribute for ``scout`` only; ``hauler``
+  and ``Robot`` still read 2.
+- So ``__init__`` writes ``Robot.total_robots += 1``. With
+  ``self.total_robots += 1``, each object would read 0 from the class
+  and keep 1 for itself, and the class would stay at 0.
+
+A Misspelled Name: Assigning Works, Reading Fails
+-------------------------------------------------
+
+.. code: lecture7/attributes_demo.py 27-29
+
+.. code-block:: python
+
+   # A misspelled name in an assignment makes one more attribute
+   hauler.batery = 50
+   print(hauler.battery, vars(hauler))
+
+.. output: attributes_demo.txt 7
+
+.. code-block:: text
+
+   60 {'name': 'Hauler', 'battery': 60, 'batery': 50}
+
+.. code: lecture7/errors/misspelled_read.py all
+
+.. code-block:: python
+   :caption: lecture7/errors/misspelled_read.py
+
+   class Robot:
+       def __init__(self, name: str, battery: int = 100):
+           self.name = name
+           self.battery = battery
+
+
+   scout = Robot("Scout")
+   print(scout.batery)
+
+.. output: err_misspelled_read.txt all short
+
+.. code-block:: text
+
+   Traceback (most recent call last):
+     File ".../misspelled_read.py", line 8, in <module>
+       print(scout.batery)
+             ^^^^^^^^^^^^
+   AttributeError: 'Robot' object has no attribute 'batery'. Did you mean: 'battery'?
+
+- An assignment with a misspelled name adds a new attribute, ``batery``,
+  with no error; ``battery`` keeps 60.
+- Reading a name that exists nowhere raises ``AttributeError``, and
+  Python suggests the closest name.
+- Lecture 8's ``__slots__`` makes the misspelled assignment an
+  ``AttributeError`` too.
+
+Create Every Attribute in __init__
+----------------------------------
+
+.. code: lecture7/errors/attr_outside_init.py all
+
+.. code-block:: python
+   :caption: lecture7/errors/attr_outside_init.py
 
    class Robot:
        def __init__(self, name: str):
            self.name = name
 
+       def perform_task(self, task: str) -> None:
+           self.last_task = task  # Made only when this method runs
 
-   class Scout(Robot):
-       def __init__(self, name: str, max_speed_mps: float = 2.0):
-           self.max_speed_mps = max_speed_mps  # No super().__init__
+       def report(self) -> None:
+           print(self.name, self.last_task)
 
 
-   scout = Scout("Scout")
-   print(scout.max_speed_mps)
-   print(scout.name)
+   scout = Robot("Scout")
+   scout.report()
 
-.. output: err_missing_super_init.txt all short
+.. output: err_attr_outside_init.txt all short
 
 .. code-block:: text
 
-   2.0
    Traceback (most recent call last):
-     File ".../missing_super_init.py", line 13, in <module>
-       print(scout.name)
-             ^^^^^^^^^^
-   AttributeError: 'Scout' object has no attribute 'name'
+     File ".../attr_outside_init.py", line 13, in <module>
+       scout.report()
+     File ".../attr_outside_init.py", line 9, in report
+       print(self.name, self.last_task)
+                        ^^^^^^^^^^^^^^
+   AttributeError: 'Robot' object has no attribute 'last_task'
 
-``Scout`` has its own ``__init__``, so Python calls it and never
-``Robot``'s: ``name`` is never set. A subclass with no ``__init__`` of
-its own uses the base class's, found by the same search.
+``last_task`` exists only after ``perform_task()`` has run once. Write
+``self.last_task = None`` in ``__init__``, so every attribute is listed
+in one place.
 
-Overriding: Hauler Replaces __str__ and Calls Robot's
------------------------------------------------------
+A List as a Class Attribute Is One List for Every Object
+--------------------------------------------------------
 
-.. code: lecture7/robotics_competition/hauler.py all
+.. code: lecture7/errors/shared_log.py all
 
 .. code-block:: python
-   :caption: lecture7/robotics_competition/hauler.py
+   :caption: lecture7/errors/shared_log.py
 
-   """The Hauler class: a robot that carries loads, a kind of Robot."""
+   class Robot:
+       log = []  # A class attribute: one list for every robot
 
-   from robotics_competition.robot import Robot
+       def __init__(self, name: str):
+           self.name = name
+
+       def perform_task(self, task: str) -> None:
+           self.log.append(task)
 
 
-   class Hauler(Robot):
-       """A robot that carries loads: 3% of the battery per minute."""
+   scout = Robot("Scout")
+   hauler = Robot("Hauler")
+   scout.perform_task("pick widget")
+   print(hauler.log, scout.log is hauler.log)
 
-       DRAIN_PCT_PER_MIN = 3  # Replaces Robot's 2; chosen for this example
+.. output: err_shared_log.txt all
 
-       def __init__(
-           self, name: str, battery: int = 100, payload_kg: float = 120.0
-       ) -> None:
-           super().__init__(name, battery)
-           self.payload_kg = payload_kg
+.. code-block:: text
+
+   ['pick widget'] True
+
+- ``self.log.append(task)`` does not assign ``log``: it finds the
+  class's list and changes it. Every robot sees ``"pick widget"``, as
+  with Lecture 4's mutable default.
+- The fix: ``self.log = []`` in ``__init__``, one list per robot.
+
+Ruff reports it:
+
+.. output: ruff_shared_log.txt all
+
+.. code-block:: text
+   :caption: uv run ruff check lecture7/errors/shared_log.py
+
+   RUF012 Mutable default value for class attribute
+    --> lecture7/errors/shared_log.py:2:11
+     |
+   1 | class Robot:
+   2 |     log = []  # A class attribute: one list for every robot
+     |           ^^
+   3 |
+   4 |     def __init__(self, name: str):
+     |
+   help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+
+   Found 1 error.
+
+Exercise 1 on the :doc:`exercises page <l7_exercises>` practices this
+section and the one before it.
+
+
+Dunder Methods
+====================================================
+
+__str__ Sets the Text print() Shows
+-----------------------------------
+
+.. code: lecture7/str_demo.py 4-18
+
+.. code-block:: python
+   :caption: From lecture7/str_demo.py
+
+   class Robot:
+       """A robot in the competition."""
+
+       def __init__(self, name: str, battery: int = 100):
+           self.name = name
+           self.battery = battery
 
        def __str__(self) -> str:
-           return f"{super().__str__()} carrying {self.payload_kg} kg"
+           return f"{self.name} ({self.battery}%)"
 
-- A method with the name of a base class method **overrides** it:
-  ``print(hauler)`` runs ``Hauler``'s ``__str__``.
-- ``super().__str__()`` runs ``Robot``'s version, and the override adds
-  to its text instead of writing it again.
-- The default payload, 120.0 kg, is chosen for this example.
 
-Making a Scout and a Hauler
----------------------------
+   scout = Robot("Scout", 80)
+   print(scout)
+   print(str(scout), f"Robot: {scout}")
+   print([scout])
 
-.. code: lecture7/inheritance_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/inheritance_demo.py
-
-   """Scout and Hauler inherit from Robot."""
-
-   from robotics_competition.hauler import Hauler
-   from robotics_competition.robot import Robot
-   from robotics_competition.scout import Scout
-
-   scout = Scout("Scout", max_speed_mps=2.5)  # Values chosen
-   hauler = Hauler("Hauler", 80)
-   print(repr(scout), scout.max_speed_mps, scout.drive_time(10.0))
-   print(hauler.name, hauler.battery, hauler.payload_kg)
-   print(hauler)
-
-   print(isinstance(scout, Robot), isinstance(scout, Hauler))
-   print(issubclass(Scout, Robot), issubclass(Robot, Scout))
-   print([cls.__name__ for cls in Scout.__mro__])
-
-   print(Scout.DRAIN_PCT_PER_MIN, Robot.DRAIN_PCT_PER_MIN)
-   print("perform_task" in vars(Scout), "perform_task" in vars(Robot))
-   print(Robot.total_robots, Scout.total_robots)
-   print(repr(Scout.from_dict({"name": "S2", "battery": 70})))
-
-.. output: inheritance_demo.txt all
+.. output: str_demo.txt all
 
 .. code-block:: text
 
-   Scout('Scout', battery=100) 2.5 4.0
-   Hauler 80 120.0
-   Hauler [80%, active] carrying 120.0 kg
-   True False
-   True False
-   ['Scout', 'Robot', 'object']
-   1 2
-   False True
-   2 2
-   Scout('S2', battery=70)
+   Scout (80%)
+   Scout (80%) Robot: Scout (80%)
+   [<__main__.Robot object at 0x7b0267d7a5a0>]
 
-- Lines 1 to 3: ``name``, ``battery`` and ``__repr__`` come from
-  ``Robot``. The repr says ``Scout``: Lecture 7's ``__repr__`` writes
-  ``type(self).__name__``, the object's own class. 10.0 m at 2.5 m/s
-  takes 4.0 s.
-- Lines 4 to 6: the tutorial says ``isinstance(obj, int)`` "will be
-  ``True`` only if ``obj.__class__`` is ``int`` or some class derived from
-  ``int``." A scout is a ``Robot``, not a ``Hauler``. ``__mro__``, the
-  **method resolution order**, lists the classes Python searches for an
-  attribute, after the object itself: ``Scout``, ``Robot``, and
-  ``object``, the base of every class.
+- A **dunder method** ("double underscore") such as ``__str__`` is
+  called by Python from a built-in operation.
+- ``print()``, ``str()`` and f-strings call ``__str__``. A list uses
+  ``__repr__`` for its items: still the default.
 
-Robot's Methods Read the Subclass's Class Attribute
----------------------------------------------------
+__repr__ Sets the Text for Developers
+-------------------------------------
 
-.. code: lecture7/robotics_competition/robot.py 74-80
+``Robot`` has both methods; ``Sensor`` has only ``__repr__``.
+
+.. code: lecture7/repr_demo.py 4-34
 
 .. code-block:: python
-   :caption: From lecture7/robotics_competition/robot.py, in class Robot
+   :caption: From lecture7/repr_demo.py
+
+   class Robot:
+       """A robot in the competition."""
+
+       def __init__(self, name: str, battery: int = 100):
+           self.name = name
+           self.battery = battery
+
+       def __repr__(self) -> str:
+           return f"Robot({self.name!r}, battery={self.battery})"
+
+       def __str__(self) -> str:
+           return f"{self.name} ({self.battery}%)"
+
+
+   class Sensor:
+       """A range sensor, with __repr__ only."""
+
+       def __init__(self, kind: str, range_m: float):
+           self.kind = kind
+           self.range_m = range_m
+
+       def __repr__(self) -> str:
+           return f"Sensor({self.kind!r}, {self.range_m})"
+
+
+   scout = Robot("Scout", 80)
+   print(repr(scout))
+   print([scout, Robot("Hauler")])
+   print(f"{scout} and {scout!r}")
+   lidar = Sensor("lidar", 12.0)  # 12.0 m: the lidar of Lecture 2
+   print(lidar, str(lidar))
+
+.. output: repr_demo.txt all
+
+.. code-block:: text
+
+   Robot('Scout', battery=80)
+   [Robot('Scout', battery=80), Robot('Hauler', battery=100)]
+   Scout (80%) and Robot('Scout', battery=80)
+   Sensor('lidar', 12.0) Sensor('lidar', 12.0)
+
+- The reference
+  (`object.__repr__ <https://docs.python.org/3.12/reference/datamodel.html#object.__repr__>`_):
+  ``__repr__`` "should look like a valid Python expression that could be
+  used to recreate an object with the same value".
+  ``Robot('Scout', battery=80)`` does.
+- ``!r`` in an f-string calls ``repr()`` on the value, so a string keeps
+  its quotes.
+- ``Sensor`` has no ``__str__``, so ``print()`` and ``str()`` use its
+  ``__repr__``.
+
+Which Method Each Operation Calls
+---------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 55
+   :class: compact-table
+
+   * - Operation
+     - Method called
+   * - ``print(x)``, ``str(x)``, ``f"{x}"``
+     - ``__str__``, or ``__repr__`` if the class has no ``__str__``
+   * - ``repr(x)``, ``f"{x!r}"``
+     - ``__repr__``
+   * - ``print([x])``: an item of a list, tuple, or dictionary
+     - ``__repr__``
+   * - A class with neither
+     - The default: ``<__main__.Robot object at 0x...>``
+
+Write ``__repr__`` for every class: it is what you see in lists, in the
+debugger, and in error messages. Add ``__str__`` when users need a
+shorter text. Both must return a ``str``.
+
+Without __eq__, == Compares Identity; Without __lt__, sorted() Fails
+--------------------------------------------------------------------
+
+.. code: lecture7/errors/default_eq.py all
+
+.. code-block:: python
+   :caption: lecture7/errors/default_eq.py
+
+   class Sensor:
+       def __init__(self, kind: str, range_m: float):
+           self.kind = kind
+           self.range_m = range_m
+
+
+   lidar = Sensor("lidar", 12.0)
+   same = lidar  # A second name for the same object
+   print(lidar == Sensor("lidar", 12.0), lidar == same)
+   print(sorted([lidar, Sensor("sonar", 4.0)]))
+
+.. output: err_default_eq.txt all short
+
+.. code-block:: text
+
+   False True
+   Traceback (most recent call last):
+     File ".../default_eq.py", line 10, in <module>
+       print(sorted([lidar, Sensor("sonar", 4.0)]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   TypeError: '<' not supported between instances of 'Sensor' and 'Sensor'
+
+- The reference: "By default, ``object`` implements ``__eq__()`` by
+  using ``is``". Two sensors with the same values are two objects, so
+  ``==`` gives ``False``.
+- "order comparisons raise ``TypeError``", so ``sorted()`` fails on the
+  first ``<``.
+
+__eq__ Compares Values, and Returns NotImplemented for Other Types
+------------------------------------------------------------------
+
+.. code: lecture7/sensor_compare.py 4-28
+
+.. code-block:: python
+   :caption: From lecture7/sensor_compare.py
+
+   class Sensor:
+       """A range sensor: its kind and its range in meters."""
+
+       def __init__(self, kind: str, range_m: float):
+           self.kind = kind
+           self.range_m = range_m
+
+       def __repr__(self) -> str:
+           return f"Sensor({self.kind!r}, {self.range_m})"
+
+       def __eq__(self, other):
+           if not isinstance(other, Sensor):
+               return NotImplemented
+           return self.kind == other.kind and self.range_m == other.range_m
+
+       def __lt__(self, other):
+           if not isinstance(other, Sensor):
+               return NotImplemented
+           return self.range_m < other.range_m
+
+
+   # Ranges in meters, chosen for this example
+   lidar = Sensor("lidar", 12.0)
+   print(lidar == Sensor("lidar", 12.0), lidar is Sensor("lidar", 12.0))
+   print(lidar == "lidar", lidar != Sensor("sonar", 4.0))
+
+.. output: sensor_compare.txt 1-2
+
+.. code-block:: text
+
+   True False
+   False True
+
+- ``a == b`` calls ``a.__eq__(b)``. Equal values now give ``True``;
+  ``is`` still gives ``False``.
+- ``NotImplemented`` is a value, not an error: Python then tries the
+  other operand, and ``==`` falls back to ``is``: ``False``.
+- The reference: for ``__ne__``, "by default it delegates to
+  ``__eq__()`` and inverts the result unless it is ``NotImplemented``".
+
+__lt__ Lets sorted(), min(), and > Compare Sensors
+--------------------------------------------------
+
+.. code: lecture7/sensor_compare.py 30-32
+
+.. code-block:: python
+
+   sensors = [lidar, Sensor("sonar", 4.0), Sensor("camera", 10.0)]
+   print(sorted(sensors))
+   print(min(sensors), lidar > Sensor("camera", 10.0))
+
+.. output: sensor_compare.txt 3-4
+
+.. code-block:: text
+
+   [Sensor('sonar', 4.0), Sensor('camera', 10.0), Sensor('lidar', 12.0)]
+   Sensor('sonar', 4.0) True
+
+- ``sorted()`` and ``min()`` compare items with ``<`` only: by range,
+  4.0 m, 10.0 m, 12.0 m.
+- ``>``: ``Sensor`` defines no ``__gt__``, and the default one returns
+  ``NotImplemented``, so Python calls the reflected method: the camera's
+  ``__lt__``, with ``lidar`` as ``other``. The reference: "``__lt__()``
+  and ``__gt__()`` are each other's reflection".
+
+A Class with __eq__ and No __hash__ Cannot Go in a Set
+------------------------------------------------------
+
+.. code: lecture7/errors/unhashable.py all
+
+.. code-block:: python
+   :caption: lecture7/errors/unhashable.py
+
+   class Sensor:
+       def __init__(self, kind: str, range_m: float):
+           self.kind = kind
+           self.range_m = range_m
+
+       def __eq__(self, other):
+           if not isinstance(other, Sensor):
+               return NotImplemented
+           return self.kind == other.kind and self.range_m == other.range_m
+
+
+   print(Sensor.__hash__)
+   mounted = {Sensor("lidar", 12.0)}
+
+.. output: err_unhashable.txt all short
+
+.. code-block:: text
+
+   None
+   Traceback (most recent call last):
+     File ".../unhashable.py", line 13, in <module>
+       mounted = {Sensor("lidar", 12.0)}
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+   TypeError: unhashable type: 'Sensor'
+
+- The reference
+  (`object.__hash__ <https://docs.python.org/3.12/reference/datamodel.html#object.__hash__>`_):
+  "A class that overrides ``__eq__()`` and does not define
+  ``__hash__()`` will have its ``__hash__()`` implicitly set to
+  ``None``."
+- Set items and dictionary keys must be hashable (Lecture 3), so these
+  sensors cannot be either. A class whose objects never change can
+  define ``__hash__``; Lecture 8's data classes can write it for you.
+
+__add__, __mul__, __rmul__, and __abs__ for a 2D Vector
+-------------------------------------------------------
+
+.. code: lecture7/vec2_demo.py all
+
+.. code-block:: python
+   :caption: lecture7/vec2_demo.py
+
+   """+, *, and abs() for a 2D vector class."""
+
+   import math
+
+
+   class Vec2:
+       """A 2D vector, in meters."""
+
+       def __init__(self, x: float, y: float):
+           self.x = x
+           self.y = y
+
+       def __repr__(self) -> str:
+           return f"Vec2({self.x}, {self.y})"
+
+       def __add__(self, other):
+           if not isinstance(other, Vec2):
+               return NotImplemented
+           return Vec2(self.x + other.x, self.y + other.y)
+
+       def __mul__(self, k):
+           if not isinstance(k, (int, float)):
+               return NotImplemented
+           return Vec2(self.x * k, self.y * k)
+
+       def __rmul__(self, k):
+           return self.__mul__(k)
+
+       def __abs__(self) -> float:
+           return math.hypot(self.x, self.y)
+
+
+   # Positions and steps in meters, chosen for this example
+   start = Vec2(1.0, 2.0)
+   step = Vec2(0.5, 0.0)
+   print(start + step, step * 4, 4 * step)
+   print(start + 4 * step, abs(Vec2(3.0, 4.0)))
+   print(start + 3)  # No rule for Vec2 + int: TypeError
+
+.. output: vec2_demo.txt all short
+
+.. code-block:: text
+
+   Vec2(1.5, 2.0) Vec2(2.0, 0.0) Vec2(2.0, 0.0)
+   Vec2(3.0, 2.0) 5.0
+   Traceback (most recent call last):
+     File ".../vec2_demo.py", line 38, in <module>
+       print(start + 3)  # No rule for Vec2 + int: TypeError
+             ~~~~~~^~~
+   TypeError: unsupported operand type(s) for +: 'Vec2' and 'int'
+
+- ``a + b`` calls ``a.__add__(b)``; ``a * k`` calls ``a.__mul__(k)``.
+  Each returns a new ``Vec2`` and leaves both operands unchanged.
+- A vector times a vector is not defined here, so ``__mul__`` returns
+  ``NotImplemented`` for anything but a number.
+- ``4 * step`` first tries ``int``'s multiplication, which cannot
+  multiply a ``Vec2`` and returns ``NotImplemented``. Python then calls
+  ``step.__rmul__(4)``, the reflected method. The reference: the
+  reflected methods "are only called if the left operand does not
+  support the corresponding operation and the operands are of different
+  types."
+- ``start + 4 * step``: x is 1.0 + 4 × 0.5 = 3.0 m, y stays 2.0 m.
+  ``abs(Vec2(3.0, 4.0))`` calls ``__abs__``: √(3² + 4²) = 5.0 m.
+- ``start + 3``: ``Vec2.__add__`` and ``int``'s reflected addition both
+  return ``NotImplemented``, so Python raises ``TypeError``.
+- For many points, use a NumPy array (Lecture 6). A small class shows
+  how the operators work.
+
+len(), in, for, and bool() on a TaskLog
+---------------------------------------
+
+.. code: lecture7/task_log_demo.py 4-29
+
+.. code-block:: python
+   :caption: From lecture7/task_log_demo.py
+
+   class TaskLog:
+       """The tasks a robot has done, in order."""
+
+       def __init__(self):
+           self.tasks = []
+
+       def add(self, task: str) -> None:
+           self.tasks.append(task)
+
+       def __len__(self) -> int:
+           return len(self.tasks)
+
+       def __contains__(self, task: str) -> bool:
+           return task in self.tasks
+
+       def __iter__(self):
+           return iter(self.tasks)
+
+
+   log = TaskLog()
+   print(len(log), bool(log))
+   log.add("pick widget")
+   log.add("carry crate")
+   print(len(log), bool(log), "carry crate" in log)
+   for task in log:
+       print("-", task)
+
+.. output: task_log_demo.txt all
+
+.. code-block:: text
+
+   0 False
+   2 True True
+   - pick widget
+   - carry crate
+
+- ``len(log)`` calls ``log.__len__()``, and ``x in log`` calls
+  ``log.__contains__(x)``.
+- A ``for`` loop calls ``__iter__``, which must return an iterator
+  (Lecture 3). The list's own iterator does the work.
+- Each method hands the work to the list: the caller uses a ``TaskLog``
+  and never sees the list.
+- ``bool(log)`` uses ``__len__``: a length of 0 is ``False``, as for an
+  empty list (Lecture 2). The reference: "an object that doesn't define
+  a ``__bool__()`` method and whose ``__len__()`` method returns zero is
+  considered to be false in a Boolean context".
+
+Exercise 2 on the :doc:`exercises page <l7_exercises>` practices this
+section.
+
+
+Abstraction and Encapsulation
+====================================================
+
+Abstraction: Use What an Object Does, Not How It Does It
+--------------------------------------------------------
+
+.. note::
+
+   **Abstraction** shows a caller what an object does and hides how it
+   does it. The caller depends on the object's **public interface**:
+   the methods and attributes it is meant to use, with their docstrings.
+
+- You call ``len(scan)`` and ``ranges.append(3.1)`` without reading how
+  lists and arrays store their items.
+- A caller of ``hauler.recharge()`` needs its docstring, "Fill the
+  battery to 100%", not its code. The class can change how it recharges
+  without changing any caller.
+- This lecture: docstrings, and the names a caller is meant to use
+  (`help() Lists the Public Interface`_). Lecture 8: abstract base
+  classes, which require a subclass to define a set of methods.
+
+Without Encapsulation, Any Line Can Break an Object
+---------------------------------------------------
+
+.. code: lecture7/errors/battery_string.py all
+
+.. code-block:: python
+   :caption: lecture7/errors/battery_string.py
+
+   class Robot:
+       def __init__(self, name: str, battery: int = 100):
+           self.name = name
+           self.battery = battery
+
+       def perform_task(self, task: str, minutes: int) -> None:
+           self.battery -= 2 * minutes
+
+
+   scout = Robot("Scout")
+   scout.battery = "full"  # Any code can assign any value
+   scout.perform_task("pick widget", 5)
+
+.. output: err_battery_string.txt all short
+
+.. code-block:: text
+
+   Traceback (most recent call last):
+     File ".../battery_string.py", line 12, in <module>
+       scout.perform_task("pick widget", 5)
+     File ".../battery_string.py", line 7, in perform_task
+       self.battery -= 2 * minutes
+   TypeError: unsupported operand type(s) for -=: 'str' and 'int'
+
+- The bad value goes in at line 11; the error shows at line 7, inside
+  the method. In a large program, the two lines can be far apart.
+- **Encapsulation**: the class keeps its data with its methods and
+  checks every change. The rest of this section builds it.
+
+raise Stops a Call That Gets a Bad Value
+----------------------------------------
+
+.. code: lecture7/raise_demo.py all
+
+.. code-block:: python
+   :caption: lecture7/raise_demo.py
+
+   """raise stops __init__ when it gets a battery level out of range."""
+
+
+   class Robot:
+       """A robot in the competition."""
+
+       def __init__(self, name: str, battery: int = 100):
+           if not 0 <= battery <= 100:
+               raise ValueError(f"battery must be 0 to 100, got {battery}")
+           self.name = name
+           self.battery = battery
+
+
+   scout = Robot("Scout", 80)
+   print(scout.name, scout.battery)
+   hauler = Robot("Hauler", 150)
+   print("This line does not run")
+
+.. output: raise_demo.txt all short
+
+.. code-block:: text
+
+   Scout 80
+   Traceback (most recent call last):
+     File ".../raise_demo.py", line 16, in <module>
+       hauler = Robot("Hauler", 150)
+                ^^^^^^^^^^^^^^^^^^^^
+     File ".../raise_demo.py", line 9, in __init__
+       raise ValueError(f"battery must be 0 to 100, got {battery}")
+   ValueError: battery must be 0 to 100, got 150
+
+- ``raise ValueError("...")`` makes an exception with that message and
+  stops the call: ``hauler`` is never bound, and the last ``print()``
+  never runs.
+- With no handler, Python prints the traceback and stops the program.
+- Pick the type that names the problem. The
+  `built-in exceptions <https://docs.python.org/3.12/library/exceptions.html>`_
+  page: ``ValueError`` is "Raised when an operation or function receives
+  an argument that has the right type but an inappropriate value";
+  ``TypeError`` is "Raised when an operation or function is applied to
+  an object of inappropriate type".
+
+try and except Handle an Exception
+----------------------------------
+
+.. code: lecture7/try_demo.py 14-20
+
+.. code-block:: python
+   :caption: From lecture7/try_demo.py, after the same class
+
+   for level in [80, 150, 5]:  # Battery levels, chosen for this example
+       try:
+           robot = Robot("Hauler", level)
+           print("Made", robot.name, "with", robot.battery)
+       except ValueError as err:
+           print("Not made:", err)
+   print("Done")
+
+.. output: try_demo.txt all
+
+.. code-block:: text
+
+   Made Hauler with 80
+   Not made: battery must be 0 to 100, got 150
+   Made Hauler with 5
+   Done
+
+- Python runs the ``try`` block. If it raises a ``ValueError``, the rest
+  of the block is skipped and the ``except`` block runs, with ``err``
+  bound to the exception. Then the program goes on.
+- ``print(err)`` prints the message given to ``raise``.
+- PEP 8: "When catching exceptions, mention specific exceptions whenever
+  possible instead of using a bare ``except:`` clause". A bare
+  ``except:`` also hides your own bugs.
+
+A Leading Underscore Marks a Name as Non-Public
+-----------------------------------------------
+
+.. code: lecture7/underscore_demo.py all
+
+.. code-block:: python
+   :caption: lecture7/underscore_demo.py
+
+   """A leading underscore marks an attribute as non-public."""
+
+
+   class Robot:
+       """A robot in the competition."""
+
+       def __init__(self, name: str, battery: int = 100):
+           self._name = name  # Non-public: use the methods
+           self._battery = battery
+
+       def report(self) -> str:
+           return f"{self._name}: {self._battery}%"
+
+
+   scout = Robot("Scout")
+   print(scout.report())
+   scout._battery = 5  # Python allows it; Ruff's SLF001 reports it
+   print(scout.report())
+
+.. output: underscore_demo.txt all
+
+.. code-block:: text
+
+   Scout: 100%
+   Scout: 5%
+
+The tutorial
+(`Private Variables <https://docs.python.org/3.12/tutorial/classes.html#private-variables>`_):
+"a name prefixed with an underscore (e.g. ``_spam``) should be treated
+as a non-public part of the API". Python itself does not stop
+``scout._battery = 5``. Ruff reports it when you select its rule SLF001:
+
+.. output: ruff_slf001.txt all
+
+.. code-block:: text
+   :caption: uv run ruff check --select SLF001 lecture7/underscore_demo.py
+
+   SLF001 Private member accessed: `_battery`
+     --> lecture7/underscore_demo.py:17:1
+      |
+   15 | scout = Robot("Scout")
+   16 | print(scout.report())
+   17 | scout._battery = 5  # Python allows it; Ruff's SLF001 reports it
+      | ^^^^^^^^^^^^^^
+   18 | print(scout.report())
+      |
+
+   Found 1 error.
+
+Two Leading Underscores Change the Name
+---------------------------------------
+
+.. code: lecture7/errors/mangled_name.py all
+
+.. code-block:: python
+   :caption: lecture7/errors/mangled_name.py
+
+   class Robot:
+       def __init__(self, battery: int = 100):
+           self.__battery = battery  # Two underscores: the name is mangled
+
+
+   scout = Robot()
+   print(vars(scout))
+   print(scout.__battery)
+
+.. output: err_mangled_name.txt all short
+
+.. code-block:: text
+
+   {'_Robot__battery': 100}
+   Traceback (most recent call last):
+     File ".../mangled_name.py", line 8, in <module>
+       print(scout.__battery)
+             ^^^^^^^^^^^^^^^
+   AttributeError: 'Robot' object has no attribute '__battery'
+
+- The tutorial: "Any identifier of the form ``__spam`` (at least two
+  leading underscores, at most one trailing underscore) is textually
+  replaced with ``_classname__spam``". This is **name mangling**.
+- Outside the class, ``scout.__battery`` is not found.
+  ``scout._Robot__battery`` still works: mangling avoids name clashes
+  with Lecture 8's subclasses; it does not hide data.
+- Use one underscore for non-public names.
+
+A Getter and a Setter Method Check Every Change
+-----------------------------------------------
+
+.. code: lecture7/getter_setter_demo.py all
+
+.. code-block:: python
+   :caption: lecture7/getter_setter_demo.py
+
+   """A getter and a setter method that checks every change."""
+
+
+   class Robot:
+       """A robot in the competition."""
+
+       def __init__(self, name: str, battery: int = 100):
+           self._name = name
+           self.set_battery(battery)
+
+       def get_battery(self) -> int:
+           return self._battery
+
+       def set_battery(self, value: int) -> None:
+           if not 0 <= value <= 100:
+               raise ValueError(f"battery must be 0 to 100, got {value}")
+           self._battery = value
+
+
+   scout = Robot("Scout")
+   scout.set_battery(scout.get_battery() - 30)
+   print(scout.get_battery())
+
+.. output: getter_setter_demo.txt all
+
+.. code-block:: text
+
+   70
+
+Every change, even in ``__init__``, goes through ``set_battery()``,
+which checks rule 1. The cost: callers write
+``scout.set_battery(scout.get_battery() - 30)`` instead of
+``scout.battery -= 30``.
+
+A Property Runs a Method When You Read an Attribute
+---------------------------------------------------
+
+.. code: lecture7/robotics_competition/robot.py 20-28
+
+.. code-block:: python
+   :caption: From lecture7/robotics_competition/robot.py, the two getters
+
+       @property
+       def name(self) -> str:
+           """The robot's name. It cannot change (rule 5)."""
+           return self._name
+
+       @property
+       def battery(self) -> int:
+           """The battery level, in percent."""
+           return self._battery
+
+- The library reference
+  (`property <https://docs.python.org/3.12/library/functions.html#property>`_):
+  "The ``@property`` decorator turns the ``voltage()`` method into a
+  'getter' for a read-only attribute with the same name". Here: the
+  getters of ``name`` and ``battery``; ``battery`` gets a setter in the
+  next section.
+- ``scout.battery`` has no parentheses, but it calls the method, which
+  returns ``self._battery``. The value lives in the non-public
+  ``_battery``.
+- A line that starts with ``@`` is a decorator. Lecture 8 shows how
+  decorators work; here, use ``@property`` as shown.
+
+The Setter Checks Every Assignment, Even in __init__
+----------------------------------------------------
+
+.. code: lecture7/robotics_competition/robot.py 15-19,30-36
+
+.. code-block:: python
+
+       def __init__(self, name: str, battery: int = 100):
+           self._name = name
+           self.battery = battery  # Runs the battery setter
+           Robot.total_robots += 1
+
+       @battery.setter
+       def battery(self, value: int) -> None:
+           if not isinstance(value, int) or isinstance(value, bool):
+               raise TypeError(f"battery must be an int, got {value!r}")
+           if not 0 <= value <= 100:
+               raise ValueError(f"battery must be 0 to 100, got {value}")
+           self._battery = value
+
+- ``@battery.setter`` adds a setter to the property ``battery``:
+  ``scout.battery = value`` calls it. It stores the value only if both
+  checks pass (rule 1). ``True`` is an ``int`` (Lecture 2), so the first
+  check also refuses a ``bool``.
+- ``__init__`` writes ``self.battery = battery``, not
+  ``self._battery``, so a new robot goes through the same checks.
+- ``name`` has no setter, so it is read-only (rule 5).
+
+Using the Properties
+--------------------
+
+.. code: lecture7/property_demo.py all
+
+.. code-block:: python
+   :caption: lecture7/property_demo.py
+
+   """The battery and name properties of the competition's Robot."""
+
+   from robotics_competition.robot import Robot
+
+   scout = Robot("Scout")
+   scout.battery = 80  # Runs the setter
+   print(scout.battery, scout.name)  # Run the getters
+   print(vars(scout))
+
+   for value in [150, "full"]:
+       try:
+           scout.battery = value
+       except (ValueError, TypeError) as err:
+           print(type(err).__name__, err)
+
+   try:
+       scout.name = "Bob"
+   except AttributeError as err:
+       print("AttributeError", err)
+   print(scout)
+
+.. output: property_demo.txt all
+
+.. code-block:: text
+
+   80 Scout
+   {'_name': 'Scout', '_battery': 80}
+   ValueError battery must be 0 to 100, got 150
+   TypeError battery must be an int, got 'full'
+   AttributeError property 'name' of 'Robot' object has no setter
+   Scout [80%, active]
+
+- The caller writes plain attribute code: ``scout.battery = 80`` runs
+  the setter, and ``scout.battery`` runs the getter.
+- ``vars(scout)`` shows the names the object stores, ``_name`` and
+  ``_battery``. The properties are names in the class.
+- ``except (ValueError, TypeError)`` handles either type.
+  ``type(err).__name__`` is the name of the exception's class. After the
+  three refused assignments, the robot still has its name and 80%.
+
+A Property Can Compute Its Value: status
+----------------------------------------
+
+.. code: lecture7/robotics_competition/robot.py 38-51
+
+.. code-block:: python
+
+       @property
+       def status(self) -> str:
+           """'needs_recharge' below LOW_BATTERY_PCT, else 'active'."""
+           if self._battery < Robot.LOW_BATTERY_PCT:
+               return "needs_recharge"
+           return "active"
 
        def perform_task(self, task: str, minutes: int) -> bool:
            """Do the task if active and the battery covers it; True if done."""
-           drain = minutes * self.DRAIN_PCT_PER_MIN
+           drain = minutes * Robot.DRAIN_PCT_PER_MIN
            if self.status != "active" or drain > self._battery:
                return False
            self.battery = self._battery - drain
            return True
 
-What the last four lines of ``inheritance_demo.py`` show (output lines 7
-to 10):
+- ``status`` is computed from ``_battery`` at each read (rule 3, the
+  ``/`` in the UML box), so it can never disagree with the battery.
+- ``LOW_BATTERY_PCT = 10`` and ``DRAIN_PCT_PER_MIN = 2`` are class
+  attributes of ``Robot`` (rules 3 and 4).
+- ``perform_task()`` refuses a task when the status is not
+  ``"active"`` or the task needs more than the battery holds. It writes
+  ``self.battery = ...``, so the setter checks the result too.
 
-1. ``Scout`` replaces ``DRAIN_PCT_PER_MIN`` with 1; ``Robot`` keeps 2.
-2. ``perform_task`` is defined only in ``Robot``. On a scout, Python
-   finds it there by the method resolution order, and
-   ``self.DRAIN_PCT_PER_MIN`` then finds the scout's 1 first.
-3. Lecture 6's ``robot.py`` read ``Robot.DRAIN_PCT_PER_MIN``, which
-   always gives 2. Lecture 7's reads it through ``self``, so a subclass
-   can change it.
-4. ``Robot.total_robots += 1`` counts every robot, scouts and haulers
-   too: 2.
-5. ``Scout.from_dict(...)`` passes ``Scout`` as ``cls``, so it makes a
-   scout.
-
-Two Underscores Keep a Base Class's Name Apart
-----------------------------------------------
-
-.. code: lecture7/mangling_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/mangling_demo.py
-
-   """Two leading underscores: a base class and a subclass keep apart."""
-
-
-   class Robot:
-       def __init__(self):
-           self.__serial = "R-100"  # Stored as _Robot__serial
-           self._code = "R"
-
-
-   class Scout(Robot):
-       def __init__(self):
-           super().__init__()
-           self.__serial = "S-200"  # Stored as _Scout__serial: no clash
-           self._code = "S"  # One underscore: replaces Robot's _code
-
-
-   print(vars(Scout()))
-
-.. output: mangling_demo.txt all
-
-.. code-block:: text
-
-   {'_Robot__serial': 'R-100', '_code': 'S', '_Scout__serial': 'S-200'}
-
-- Lecture 6's name mangling: in class ``Scout``, ``__serial`` becomes
-  ``_Scout__serial``, so it cannot overwrite ``Robot``'s
-  ``_Robot__serial``.
-- With one underscore, the subclass's ``self._code = "S"`` replaced
-  ``Robot``'s ``"R"``.
-
-A ROS 2 Node Is an Object of a Subclass of Node
------------------------------------------------
-
-This program needs ROS 2 Jazzy (Lecture 8). It makes one node and shuts
-it down: nothing is published. It was run with ROS 2 sourced:
-
-.. code-block:: bash
-
-   source /opt/ros/jazzy/setup.bash
-   uv run lecture7/ros_node_check.py
-
-.. code: lecture7/ros_node_check.py all
-
-.. code-block:: python
-   :caption: lecture7/ros_node_check.py
-
-   """A ROS 2 node is an object of a class that inherits from Node.
-
-   Needs ROS 2 Jazzy sourced (Lecture 8). Makes one node and shuts it
-   down: nothing is published.
-   """
-
-   import rclpy
-   from rclpy.node import Node
-
-
-   class ScoutNode(Node):
-       def __init__(self):
-           super().__init__("scout")  # Node.__init__ takes the node's name
-           self.max_speed_mps = 2.0  # Chosen for this example
-
-
-   rclpy.init()
-   node = ScoutNode()
-   print(node.get_name(), node.max_speed_mps, isinstance(node, Node))
-   print([cls.__name__ for cls in ScoutNode.__mro__])
-   node.destroy_node()
-   rclpy.shutdown()
-
-.. output: ros_node_check.txt all
-
-.. code-block:: text
-
-   scout 2.0 True
-   ['ScoutNode', 'Node', 'object']
-
-``super().__init__("scout")`` lets ``Node`` set up the node and give it
-its name. Lecture 8 starts every node this way.
-
-
-Polymorphism
-====================================================
-
-One Loop, Three Classes, Three Results
+The Robot Class Enforces Rules 3 and 4
 --------------------------------------
 
-.. code: lecture7/polymorphism_demo.py all
+.. code: lecture7/competition_demo.py all
 
 .. code-block:: python
-   :caption: lecture7/polymorphism_demo.py
+   :caption: lecture7/competition_demo.py
 
-   """The same calls on a Robot, a Scout, and a Hauler."""
-
-   from robotics_competition.hauler import Hauler
-   from robotics_competition.robot import Robot
-   from robotics_competition.scout import Scout
-
-   fleet = [Robot("Basic"), Scout("Scout"), Hauler("Hauler")]
-   for robot in fleet:
-       robot.perform_task("patrol", 10)  # 10 min: chosen for this example
-       print(robot)
-
-.. output: polymorphism_demo.txt all
-
-.. code-block:: text
-
-   Basic [80%, active]
-   Scout [90%, active]
-   Hauler [70%, active] carrying 120.0 kg
-
-- **Polymorphism**: the same call does what each object's class says.
-  The loop never asks which class it has.
-- 10 minutes uses 10 × 2 = 20%, 10 × 1 = 10%, and 10 × 3 = 30%;
-  ``print()`` runs ``Hauler``'s ``__str__`` for the hauler.
-- Lecture 6's dunder methods work the same way: ``len()`` calls
-  whichever ``__len__`` the object's class has.
-
-Duck Typing: A Team Accepts Any Object with the Right Methods
--------------------------------------------------------------
-
-.. code: lecture7/duck_typing_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/duck_typing_demo.py
-
-   """Duck typing: Team works with any object that has the methods."""
-
-   from robotics_competition.task import Task
-   from robotics_competition.team import Team
-
-
-   class SimRobot:
-       """A robot in a simulator: not a Robot, but the same names."""
-
-       def __init__(self, name: str):
-           self.name = name
-
-       def perform_task(self, task: str, minutes: int) -> bool:
-           print(f"[sim] {self.name} does {task} ({minutes} min)")
-           return True
-
-
-   beta = Team("Beta")
-   beta.add_robot(SimRobot("Sim-1"))  # Not a Robot
-   print(beta.assign(Task("scan shelf", "medium", 3)), beta.score)
-
-.. output: duck_typing_demo.txt all
-
-.. code-block:: text
-
-   [sim] Sim-1 does scan shelf (3 min)
-   True 2
-
-- ``Team`` only reads ``name`` and calls ``perform_task()``.
-  ``SimRobot`` has both, so it works, although it is not a ``Robot``.
-- The glossary: duck typing "does not look at an object's type to
-  determine if it has the right interface; instead, the method or
-  attribute is simply called or used".
-
-Exercise 3 on the :doc:`exercises page <l7_exercises>` practices the
-`Inheritance`_ section and this one.
-
-
-Abstract Base Classes
-====================================================
-
-An Abstract Base Class Says Which Methods a Subclass Must Have
---------------------------------------------------------------
-
-.. code: lecture7/abc_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/abc_demo.py
-
-   """An abstract base class: every range reader must define read_m()."""
-
-   from abc import ABC, abstractmethod
-
-
-   class RangeReader(ABC):
-       """Reads ranges from a sensor. Subclasses say how."""
-
-       def __init__(self, max_range_m: float):
-           self.max_range_m = max_range_m
-
-       @abstractmethod
-       def read_m(self) -> float:
-           """Return one range, in meters."""
-
-       def obstacle_within(self, limit_m: float) -> bool:
-           """True if the reading is closer than limit_m."""
-           return self.read_m() < limit_m
-
-
-   class Lidar(RangeReader):
-       def __init__(self, reading_m: float):
-           super().__init__(12.0)  # A 12 m lidar, as in Lecture 2
-           self._reading_m = reading_m  # A recorded reading, chosen
-
-       def read_m(self) -> float:
-           return min(self._reading_m, self.max_range_m)
-
-
-   class Sonar(RangeReader):
-       def __init__(self, echo_s: float):
-           super().__init__(4.0)  # A 4 m sonar, chosen for this example
-           self._echo_s = echo_s  # Time for the sound to go and come back
-
-       def read_m(self) -> float:
-           return round(343.0 * self._echo_s / 2, 2)  # Sound: 343 m/s
-
-
-   for reader in [Lidar(2.5), Sonar(0.004)]:
-       near = reader.obstacle_within(1.0)  # 1 m: chosen for this example
-       print(type(reader).__name__, reader.read_m(), near)
-
-.. output: abc_demo.txt all
-
-.. code-block:: text
-
-   Lidar 2.5 False
-   Sonar 0.69 True
-
-- An **abstract base class** (ABC) is a base class for others, never
-  used for objects of its own. ``@abstractmethod`` marks ``read_m()``:
-  each kind of sensor reads in its own way.
-- ``obstacle_within()`` is **concrete**: it has code, and every subclass
-  inherits it. It calls ``read_m()``, which the subclass defines.
-
-What the output shows:
-
-1. The lidar reads 2.5 m, more than 1.0 m: no obstacle.
-2. The sonar's echo comes back after 0.004 s. Sound travels 343 m/s,
-   there and back: 343 × 0.004 / 2 = 0.686 m, rounded to 0.69 m. That
-   is less than 1.0 m: an obstacle.
-3. Both answers came from ``RangeReader``'s ``obstacle_within()``, which
-   called each subclass's own ``read_m()``.
-
-The tutorial: "a method of a base class that calls another method
-defined in the same base class may end up calling a method of a derived
-class that overrides it."
-
-A Missing Method Stops the Object from Being Made
--------------------------------------------------
-
-.. code: lecture7/errors/abstract_missing.py all
-
-.. code-block:: python
-   :caption: lecture7/errors/abstract_missing.py
-
-   from abc import ABC, abstractmethod
-
-
-   class RangeReader(ABC):
-       @abstractmethod
-       def read_m(self) -> float:
-           """Return one range, in meters."""
-
-
-   class Camera(RangeReader):
-       def read_range(self) -> float:  # Not read_m: a different name
-           return 3.0
-
-
-   print("Camera is defined")
-   cam = Camera()
-
-.. output: err_abstract_missing.txt all short
-
-.. code-block:: text
-
-   Camera is defined
-   Traceback (most recent call last):
-     File ".../abstract_missing.py", line 16, in <module>
-       cam = Camera()
-             ^^^^^^^^
-   TypeError: Can't instantiate abstract class Camera without an implementation for abstract method 'read_m'
-
-- The class is defined, but ``Camera()`` fails with a ``TypeError``.
-- The library: such a class "cannot be instantiated unless all of its
-  abstract methods and properties are overridden."
-  ``RangeReader(5.0)`` fails the same way.
-- The error comes when the object is made, not later, when ``read_m()``
-  would be called. The class must inherit from ``ABC``: without it,
-  nothing is checked.
-
-
-Protocols
-====================================================
-
-mypy Rejects SimRobot: add_robot() Is Hinted Robot
---------------------------------------------------
-
-.. code-block:: bash
-
-   uvx mypy --pretty lecture7/duck_typing_demo.py
-
-.. output: mypy_duck_typing_demo.txt all
-
-.. code-block:: text
-
-   lecture7/duck_typing_demo.py:19: error: Argument 1 to "add_robot" of
-   "Team" has incompatible type "SimRobot"; expected "Robot"  [arg-type]
-       beta.add_robot(SimRobot("Sim-1"))  # Not a Robot
-                      ^~~~~~~~~~~~~~~~~
-   Found 1 error in 1 file (checked 1 source file)
-
-- The program ran (`Duck Typing: A Team Accepts Any Object with the
-  Right Methods`_), but ``team.py`` hints ``robot: Robot``, and
-  ``SimRobot`` is not a subclass of ``Robot``.
-- mypy (Lecture 4) checks the hints without running the code. It found
-  the ``robotics_competition`` package next to the file. Recorded with
-  mypy 2.4.0 in a 72-column terminal; mypy wraps its messages to the
-  width of yours.
-
-A Protocol Names What a Caller Needs
-------------------------------------
-
-.. code: lecture7/protocol_demo.py all
-
-.. code-block:: python
-   :caption: lecture7/protocol_demo.py
-
-   """A Protocol: any class with these names fits, with no inheritance."""
-
-   from typing import Protocol, runtime_checkable
+   """Business rules 3 and 4, enforced by the Robot class."""
 
    from robotics_competition.robot import Robot
-   from robotics_competition.scout import Scout
-   from robotics_competition.sensor import Sensor
 
+   hauler = Robot("Hauler", 30)  # 30%: chosen for this example
+   for minutes in [5, 6, 3]:  # Task lengths, chosen for this example
+       done = hauler.perform_task("carry crate", minutes)
+       print(f"{minutes} min: done={done}, {hauler}")
+   hauler.recharge()
+   print(hauler, Robot.total_robots)
+   print(hauler.perform_task("long haul", 60), hauler)  # Needs 120%
 
-   @runtime_checkable
-   class Performer(Protocol):
-       """What a team needs from a robot: a name and perform_task()."""
-
-       @property
-       def name(self) -> str: ...
-
-       def perform_task(self, task: str, minutes: int) -> bool: ...
-
-
-   class SimRobot:
-       """A robot in a simulator: not a Robot, but the same names."""
-
-       def __init__(self, name: str):
-           self.name = name
-
-       def perform_task(self, task: str, minutes: int) -> bool:
-           return True
-
-
-   def run_all(performers: list[Performer], task: str) -> None:
-       for performer in performers:
-           print(performer.name, performer.perform_task(task, 5))
-
-
-   run_all([Robot("Basic"), Scout("Scout"), SimRobot("Sim-1")], "patrol")
-   print(isinstance(SimRobot("Sim-2"), Performer))
-   print(isinstance(Sensor("lidar", 12.0), Performer))
-
-.. output: protocol_demo.txt all
+.. output: competition_demo.txt all
 
 .. code-block:: text
 
-   Basic True
-   Scout True
-   Sim-1 True
-   True
-   False
+   5 min: done=True, Hauler [20%, active]
+   6 min: done=True, Hauler [8%, needs_recharge]
+   3 min: done=False, Hauler [8%, needs_recharge]
+   Hauler [100%, active] 1
+   False Hauler [100%, active]
 
-- A class fits ``Performer`` if it has a ``name`` and a
-  ``perform_task()`` with these types. It does not inherit from
-  ``Performer``.
-- The library: protocols are "primarily used with static type checkers
-  that recognize structural subtyping (static duck-typing)".
+The arithmetic (rule 4: 2% per minute; the hauler starts at 30%,
+chosen for this example):
 
-mypy Accepts Every Class That Fits, and Reports One That Does Not
------------------------------------------------------------------
+1. 5 min uses 10%: 30% becomes 20%, still active.
+2. 6 min uses 12%: 20% becomes 8%, below 10%: ``"needs_recharge"``.
+3. 3 min would use 6%, but the status is ``"needs_recharge"``: refused
+   (rule 3). ``recharge()``: 100%. One robot was made: ``total_robots``
+   is 1.
+4. 60 min would use 120%, more than the battery holds: refused, and the
+   battery stays at 100%.
 
-.. code-block:: bash
-
-   uvx mypy --pretty lecture7/protocol_demo.py
-   uvx mypy --pretty lecture7/errors/not_a_performer.py
-
-.. output: mypy_protocol_demo.txt all
-
-.. code-block:: text
-
-   Success: no issues found in 1 source file
-
-.. output: mypy_not_a_performer.txt all
-
-.. code-block:: text
-
-   lecture7/errors/not_a_performer.py:21: error: List item 0 has
-   incompatible type "Sensor"; expected "Performer"  [list-item]
-       run_all([Sensor("lidar")])  # No name, no perform_task
-                ^~~~~~~~~~~~~~~
-   Found 1 error in 1 file (checked 1 source file)
-
-.. code: lecture7/errors/not_a_performer.py all
-
-.. code-block:: python
-   :caption: lecture7/errors/not_a_performer.py
-
-   from typing import Protocol
-
-
-   class Performer(Protocol):
-       @property
-       def name(self) -> str: ...
-
-       def perform_task(self, task: str, minutes: int) -> bool: ...
-
-
-   class Sensor:
-       def __init__(self, kind: str):
-           self.kind = kind
-
-
-   def run_all(performers: list[Performer]) -> None:
-       for performer in performers:
-           print(performer.name, performer.perform_task("patrol", 5))
-
-
-   run_all([Sensor("lidar")])  # No name, no perform_task
-
-``not_a_performer.py`` passes a ``Sensor``, a class of that file with
-only a ``kind``: no ``name`` and no ``perform_task()``. mypy reports it without running the program. Run
-with Python, the program fails at ``performer.name``:
-
-.. output: err_not_a_performer.txt 8
-
-.. code-block:: text
-
-   AttributeError: 'Sensor' object has no attribute 'name'
-
-@runtime_checkable Lets isinstance() Check the Names
-----------------------------------------------------
-
-The last two lines of ``protocol_demo.py`` print ``True`` for a
-``SimRobot`` and ``False`` for a ``Sensor``.
-
-- ``@runtime_checkable`` on ``Performer`` lets ``isinstance()`` test an
-  object against it while the program runs.
-- The library: it "will check only the presence of the required methods
-  or attributes, not their type signatures or types." A class whose
-  ``perform_task`` is the number 5 passes too.
-
-An Abstract Base Class or a Protocol
-------------------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 39 39
-   :class: compact-table
-
-   * -
-     - Abstract base class
-     - Protocol
-   * - A class fits if
-     - It inherits from the ABC
-     - It has the names and types
-   * - Checked by
-     - Python, when an object is made
-     - mypy, before the program runs
-   * - Shared code
-     - Concrete methods, inherited
-     - None, for a class that fits without inheriting
-   * - Example here
-     - ``RangeReader``
-     - ``Performer``
-
-Use an ABC when you write the subclasses and they share code. Use a
-protocol to accept classes you did not write, such as a simulator's
-robot.
-
-Exercise 4 on the :doc:`exercises page <l7_exercises>` (after class)
-uses the relationships, inheritance, and polymorphism of this lecture.
-
-
-The Package robotics_competition
-====================================================
+The Whole Robot Class
+---------------------
 
 .. dropdown:: lecture7/robotics_competition/robot.py
     :class-container: sd-border-secondary
@@ -1835,15 +1614,7 @@ The Package robotics_competition
 
     .. code-block:: python
 
-       """The Robot class of the robotics competition (Lecture 7 version).
-
-       Lecture 6's robot.py with four changes: from_dict() and battery_bar()
-       (a class method and a static method); add_sensor(), which makes the
-       robot's sensors (composition); the rule constants read through self, so
-       a subclass can change them; and a repr that names the object's class.
-       """
-
-       from robotics_competition.sensor import Sensor
+       """The Robot class of the robotics competition."""
 
 
        class Robot:
@@ -1860,19 +1631,7 @@ The Package robotics_competition
            def __init__(self, name: str, battery: int = 100):
                self._name = name
                self.battery = battery  # Runs the battery setter
-               self._sensors: list[Sensor] = []
                Robot.total_robots += 1
-
-           @classmethod
-           def from_dict(cls, config: dict) -> "Robot":
-               """Make a robot from a dictionary, such as one read from a file."""
-               return cls(config["name"], config.get("battery", 100))
-
-           @staticmethod
-           def battery_bar(level: int) -> str:
-               """Draw a battery level as ten characters: [######----]."""
-               bars = level // 10
-               return "[" + "#" * bars + "-" * (10 - bars) + "]"
 
            @property
            def name(self) -> str:
@@ -1895,22 +1654,13 @@ The Package robotics_competition
            @property
            def status(self) -> str:
                """'needs_recharge' below LOW_BATTERY_PCT, else 'active'."""
-               if self._battery < self.LOW_BATTERY_PCT:
+               if self._battery < Robot.LOW_BATTERY_PCT:
                    return "needs_recharge"
                return "active"
 
-           @property
-           def sensors(self) -> tuple[Sensor, ...]:
-               """The robot's sensors, as a tuple: a caller cannot add one."""
-               return tuple(self._sensors)
-
-           def add_sensor(self, kind: str, range_m: float) -> None:
-               """Make a sensor and mount it on this robot (composition)."""
-               self._sensors.append(Sensor(kind, range_m))
-
            def perform_task(self, task: str, minutes: int) -> bool:
                """Do the task if active and the battery covers it; True if done."""
-               drain = minutes * self.DRAIN_PCT_PER_MIN
+               drain = minutes * Robot.DRAIN_PCT_PER_MIN
                if self.status != "active" or drain > self._battery:
                    return False
                self.battery = self._battery - drain
@@ -1921,81 +1671,174 @@ The Package robotics_competition
                self.battery = 100
 
            def __repr__(self) -> str:
-               cls = type(self).__name__
-               return f"{cls}({self._name!r}, battery={self._battery})"
+               return f"Robot({self._name!r}, battery={self._battery})"
 
            def __str__(self) -> str:
                return f"{self._name} [{self._battery}%, {self.status}]"
 
-.. dropdown:: lecture7/robotics_competition/team.py
-    :class-container: sd-border-secondary
+help() Lists the Public Interface
+---------------------------------
 
-    .. code: lecture7/robotics_competition/team.py all
+.. code: lecture7/help_demo.py all
 
-    .. code-block:: python
+.. code-block:: python
+   :caption: lecture7/help_demo.py
 
-       """The Team class of the robotics competition."""
+   """help() on the competition's Robot: its public interface."""
 
-       from robotics_competition.robot import Robot
-       from robotics_competition.task import Task
+   from robotics_competition.robot import Robot
+
+   help(Robot)  # In a terminal, help() opens a pager: press q to quit
+
+.. output: help_demo.txt 1-56
+
+.. code-block:: text
+
+   Help on class Robot in module robotics_competition.robot:
+
+   class Robot(builtins.object)
+    |  Robot(name: str, battery: int = 100)
+    |
+    |  A competition robot with a name, a battery level, and a status.
+    |
+    |  The battery level is a whole percent from 0 to 100. Below
+    |  LOW_BATTERY_PCT, the robot needs a recharge and does no tasks.
+    |
+    |  Methods defined here:
+    |
+    |  __init__(self, name: str, battery: int = 100)
+    |      Initialize self.  See help(type(self)) for accurate signature.
+    |
+    |  __repr__(self) -> str
+    |      Return repr(self).
+    |
+    |  __str__(self) -> str
+    |      Return str(self).
+    |
+    |  perform_task(self, task: str, minutes: int) -> bool
+    |      Do the task if active and the battery covers it; True if done.
+    |
+    |  recharge(self) -> None
+    |      Fill the battery to 100%.
+    |
+    |  ----------------------------------------------------------------------
+    |  Readonly properties defined here:
+    |
+    |  name
+    |      The robot's name. It cannot change (rule 5).
+    |
+    |  status
+    |      'needs_recharge' below LOW_BATTERY_PCT, else 'active'.
+    |
+    |  ----------------------------------------------------------------------
+    |  Data descriptors defined here:
+    |
+    |  __dict__
+    |      dictionary for instance variables
+    |
+    |  __weakref__
+    |      list of weak references to the object
+    |
+    |  battery
+    |      The battery level, in percent.
+    |
+    |  ----------------------------------------------------------------------
+    |  Data and other attributes defined here:
+    |
+    |  DRAIN_PCT_PER_MIN = 2
+    |
+    |  LOW_BATTERY_PCT = 10
+    |
+    |  total_robots = 0
 
 
-       class Team:
-           """A team of robots made elsewhere, and the tasks they did."""
+- ``help()`` prints the methods and properties with their docstrings:
+  what a caller needs, without the code (abstraction). In a terminal, it
+  opens a pager, a viewer that shows one screen at a time: press ``q`` to
+  quit.
+- ``name`` and ``status`` are read-only properties; ``battery`` also has
+  a setter, so ``help()`` lists it with the data descriptors.
 
-           MAX_ROBOTS = 3  # Rule 7, chosen for this example
+A ROS 2 Message Is an Object, and Its Fields Are Properties
+-----------------------------------------------------------
 
-           def __init__(self, name: str):
-               self._name = name
-               self._robots: list[Robot] = []  # Aggregation: robots are added
-               self._done: list[Task] = []  # Association: tasks done
+This program needs ROS 2 Jazzy (Lecture 9). It makes a message object
+only: no node, nothing sent. It was run with ROS 2 sourced:
 
-           @property
-           def name(self) -> str:
-               return self._name
+.. code-block:: bash
 
-           @property
-           def score(self) -> int:
-               """The points of the tasks done (rule 8), added at each read."""
-               return sum(task.points for task in self._done)
+   source /opt/ros/jazzy/setup.bash
+   uv run lecture7/ros_point_check.py
 
-           def add_robot(self, robot: Robot) -> None:
-               """Add a robot made elsewhere, once; at most MAX_ROBOTS."""
-               if robot in self._robots:
-                   raise ValueError(f"{robot.name} is already in {self._name}")
-               if len(self._robots) == Team.MAX_ROBOTS:  # Rule 7
-                   raise ValueError(f"{self._name} is full")
-               self._robots.append(robot)
+.. code: lecture7/ros_point_check.py all
 
-           def assign(self, task: Task) -> bool:
-               """Give the task to the first robot that does it; True if done."""
-               for robot in self._robots:
-                   if robot.perform_task(task.name, task.minutes):
-                       self._done.append(task)
-                       return True
-               return False
+.. code-block:: python
+   :caption: lecture7/ros_point_check.py
 
-           def __len__(self) -> int:
-               return len(self._robots)
+   """A ROS 2 message is an object: repr, ==, and its x property.
 
-           def __iter__(self):
-               return iter(self._robots)
+   Needs ROS 2 Jazzy sourced (Lecture 9). Makes a message object only:
+   no node, nothing sent.
+   """
 
-           def __repr__(self) -> str:
-               names = [robot.name for robot in self._robots]
-               return f"Team({self._name!r}, {names}, score={self.score})"
+   from geometry_msgs.msg import Point
+
+   p = Point(x=1.0, y=2.0)
+   print(repr(p))
+   print(p == Point(x=1.0, y=2.0, z=0.0))
+   print(type(vars(Point)["x"]).__name__, Point.__slots__[:3])
+   p.x = "far"  # Checked only when ROS_PYTHON_CHECK_FIELDS=1
+   print(repr(p))
+
+.. output: ros_point_check.txt all
+
+.. code-block:: text
+
+   geometry_msgs.msg.Point(x=1.0, y=2.0, z=0.0)
+   True
+   property ['_x', '_y', '_z']
+   geometry_msgs.msg.Point(x='far', y=2.0, z=0.0)
+
+- The class ``Point`` has a ``__repr__`` that looks like a call, an
+  ``__eq__``, and a property per field, stored in ``_x``, ``_y``,
+  ``_z``.
+- Its setter checks the type only when ``ROS_PYTHON_CHECK_FIELDS=1``.
+  Run that way (``ROS_PYTHON_CHECK_FIELDS=1 uv run
+  lecture7/ros_point_check.py``), the assignment fails:
+
+.. output: ros_point_check_checked.txt 4-11 short
+
+.. code-block:: text
+
+   Traceback (most recent call last):
+     File ".../ros_point_check.py", line 13, in <module>
+       p.x = "far"  # Checked only when ROS_PYTHON_CHECK_FIELDS=1
+       ^^^
+     File "/opt/ros/jazzy/lib/python3.12/site-packages/geometry_msgs/msg/_point.py", line 152, in x
+       isinstance(value, float), \
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+   AssertionError: The 'x' field must be of type 'float'
+
+The last ``File`` line is in ROS 2's generated ``_point.py``, the
+setter of ``x``. Its check is an ``assert``, so the error is an
+``AssertionError``.
+
+Exercise 3 on the :doc:`exercises page <l7_exercises>` practices this
+section; Exercise 4 is for after class.
 
 
 Next Class
 ====================================================
 
-:doc:`L8: ROS 2 Foundations </lectures/lecture8/l8_index>` (Tuesday,
-March 30). **Quiz 3** takes the first 20 minutes of the class.
+:doc:`L8: Object-Oriented Programming, Part II </lectures/lecture8/l8_index>`
+(Tuesday, March 30).
 
-- What ROS is
-- ROS 2 architecture: monolithic versus distributed systems
-- Core components and the Data Distribution Service (DDS)
-- The publish/subscribe model
-- Introspection tools
-- Workspaces and packages
-- Writing nodes in Python with ``rclpy``
+- Decorators
+- Class methods and static methods
+- Object relationships
+- Inheritance
+- Polymorphism
+- Abstract base classes
+- Data classes
+- ``__slots__``
+- Protocols

@@ -1,21 +1,22 @@
 ====================================================
-L8: ROS 2 Foundations
+L8: Object-Oriented Programming, Part II
 ====================================================
 
 Overview
 --------
 
-This lecture starts the ROS 2 half of the course. It says what ROS is
-and why the course uses ROS 2 Jazzy, then splits a robot's software into
-nodes: separate processes that send each other messages. You meet the
-core parts of ROS 2 (nodes, topics, services, actions, and messages),
-the layers under a Python node down to DDS, and the domain ID that keeps
-your nodes apart from your classmates'. You run the talker and the
-listener that come with ROS 2, inspect them with the ``ros2`` command,
-build a workspace with ``colcon``, and write your own nodes in Python
-with ``rclpy``: a battery publisher and a battery monitor for Lecture
-6's robotics competition. **Quiz 3** takes the first 20 minutes of this
-class, and **Team Project 1** is posted today.
+This lecture continues Lecture 7's robotics competition. It starts with
+decorators, from the ``@property`` that Lecture 7 used, to a decorator
+that takes an argument, with ``functools.wraps``. Class methods and
+static methods, data classes, and ``__slots__`` write classes with less
+code: the competition's ``Task`` and ``Sensor`` become frozen data
+classes that check their fields. The second half has classes working
+together: composition, aggregation, and association in a ``Team``;
+inheritance with ``super()``, overriding, and the method resolution
+order in ``Scout`` and ``Hauler``; polymorphism and duck typing;
+abstract base classes; and protocols checked with mypy. A ROS 2 node, a
+subclass of ``rclpy``'s ``Node``, links the lecture to Lecture 9.
+**Assignment 2** is due at the start of this class.
 
 
 .. admonition:: Learning Objectives
@@ -23,17 +24,20 @@ class, and **Team Project 1** is posted today.
 
    By the end of this lecture, you will be able to:
 
-   - Say what ROS 2 is, which distribution this course uses, and why a
-     robot's software is split into nodes.
-   - Name the core parts of ROS 2: nodes, topics, services, actions, and
-     messages, and the layers from ``rclpy`` down to DDS.
-   - Keep your nodes apart from other people's with ``ROS_DOMAIN_ID``.
-   - Explain the publish/subscribe model, run nodes, and inspect them
-     with the ``ros2`` command.
-   - Build a workspace with ``colcon``, and make a Python package with
-     its ``package.xml``, ``setup.py``, and entry points.
-   - Write nodes with ``rclpy``: a node class, a timer callback,
-     spinning, a publisher, and a subscriber.
+   - Explain what a decorator does; write one with ``functools.wraps``,
+     and one that takes an argument.
+   - Write class methods and static methods, and say what each one
+     receives.
+   - Write data classes, check their fields in ``__post_init__``, and
+     freeze them; limit an object's attributes with ``__slots__``.
+   - Tell association, aggregation, and composition apart, in code and
+     in a UML diagram.
+   - Write subclasses with ``super()``, replace methods and class
+     attributes, and read the method resolution order.
+   - Use polymorphism and duck typing, and require methods with an
+     abstract base class.
+   - Describe what a caller needs with a protocol, and check it with
+     mypy.
 
 
 .. toctree::
@@ -50,20 +54,22 @@ Next Steps
 ----------
 
 - In the next lecture (**Apr 6**), we will cover
-  :doc:`L9: Launch Files, Namespaces, Remapping, and Executors </lectures/lecture9/l9_index>`.
-- **Team Project 1** is posted today (**Mar 30**) and due on **Apr 13**
+  :doc:`L9: ROS 2 Foundations </lectures/lecture9/l9_index>`.
+- **Quiz 3** takes the first 20 minutes of the next class (**Apr 6**):
+  closed notes, no slides, and no software to test code.
+- **Team Project 1** is posted on **Apr 6**
   (:doc:`Assignments </assignments/index>`). For it, an AI tool may
   explain a concept or an error, but it may not write code that you
   submit.
 - **Pre-work:**
 
-  - Clone the
-    `ROS repository <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_
-    into ``~/ros_ws/src``, build it, and run every node of
-    ``competition_nodes`` with your own domain ID.
+  - Run every program in ``lecture8/``, change its values, and predict
+    each output before you run it.
   - Complete the Lecture 8 :doc:`Python exercises <l8_exercises>`,
     Exercise 4 included, and the :doc:`self-check quiz <l8_quiz>`.
-  - If you skipped it, read the
-    :doc:`Memory reading </reading_material/memory/mem_index>`'s
-    "Objects Live on the Heap": each process has its own heap, so two
-    nodes in two processes share no objects.
+  - Install ROS 2 Jazzy before the next class, as the
+    :doc:`ROS 2 setup page </setup/ros_setup>` says: Lecture 9 runs ROS 2
+    from its first section.
+  - If you skipped them, read the
+    :doc:`Memory reading </reading_material/memory/mem_index>`'s "Names
+    and Objects" and "Names Live in Namespaces", which this lecture used.

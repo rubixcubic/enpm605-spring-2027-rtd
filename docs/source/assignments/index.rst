@@ -35,8 +35,8 @@ guide.
      - Feb 16
      - Mar 2
    * - Assignment 2
-     - Mar 2
-     - Mar 23
+     - Mar 9
+     - Mar 30
 
 
 Team Projects
@@ -56,14 +56,14 @@ submission.
      - Posted
      - Due
    * - Team Project 1
-     - Mar 30
-     - Apr 13
+     - Apr 6
+     - Apr 20
    * - Team Project 2
-     - Apr 13
-     - Apr 27
+     - Apr 20
+     - May 4
    * - Final Project
-     - Apr 27
-     - May 11
+     - May 4
+     - May 18
 
 
 Late Policy

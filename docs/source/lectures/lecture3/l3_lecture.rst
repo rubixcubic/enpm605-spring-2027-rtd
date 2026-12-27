@@ -1029,7 +1029,7 @@ A List of Lists Stores a Grid
 
 - An **occupancy grid** splits the floor into cells and marks each cell
   free or occupied. ROS 2 sends a map as an occupancy grid
-  (``nav_msgs/OccupancyGrid``, :doc:`Lecture 12 </lectures/lecture12/l12_index>`).
+  (``nav_msgs/OccupancyGrid``, :doc:`Lecture 13 </lectures/lecture13/l13_index>`).
 - ``grid`` is a list of 3 rows, and each row is a list of 3 cells.
   ``grid[1][1]`` reads row 1, then item 1 of that row: the center cell.
 - A loop inside a loop is a **nested loop**. The inner loop prints the
@@ -1401,8 +1401,8 @@ A Dictionary Maps Keys to Values
 
    # Keys and values (chosen for this example)
    robot = {
-       "name": "waffle_01",
-       "max_speed_mps": 0.26,
+       "name": "rosbot_01",
+       "max_speed_mps": 1.0,
        "sensors": ["lidar"],
    }
    print(robot["name"], robot["max_speed_mps"])
@@ -1413,9 +1413,9 @@ A Dictionary Maps Keys to Values
 
 .. code-block:: text
 
-   waffle_01 0.26
+   rosbot_01 1.0
    3
-   {'name': 'waffle_01', 'max_speed_mps': 0.26, 'sensors': ['lidar']}
+   {'name': 'rosbot_01', 'max_speed_mps': 1.0, 'sensors': ['lidar']}
 
 - A ``dict`` holds **key: value** pairs between braces. You look a value
   up by its key, ``robot["name"]``, not by a position.
@@ -1463,7 +1463,7 @@ A Missing Key Raises KeyError
 .. code-block:: python
    :caption: lecture3/errors/key_error.py
 
-   robot = {"name": "waffle_01", "max_speed_mps": 0.26}
+   robot = {"name": "rosbot_01", "max_speed_mps": 1.0}
    print(robot["battery_pct"])
 
 .. output: err_key_error.txt all short
@@ -1489,7 +1489,7 @@ get() and in Handle a Missing Key
 .. code-block:: python
 
    # A missing key: get() and in
-   robot = {"name": "waffle_01", "max_speed_mps": 0.26}
+   robot = {"name": "rosbot_01", "max_speed_mps": 1.0}
    print(robot.get("battery_pct"))
    print(robot.get("battery_pct", 100))
    print("battery_pct" in robot, "name" in robot)
@@ -1506,7 +1506,7 @@ get() and in Handle a Missing Key
   ``robot.get(key, 100)`` returns the default you give. Neither raises an
   error.
 - ``key in robot`` tests the **keys**, not the values: ``"name" in
-  robot`` is ``True``, ``"waffle_01" in robot`` would be ``False``.
+  robot`` is ``True``, ``"rosbot_01" in robot`` would be ``False``.
 - Test with ``in`` when a missing key needs its own branch; use ``get()``
   when a default value is enough.
 
@@ -1531,9 +1531,9 @@ Adding, Changing, and Removing Entries
 
 .. code-block:: text
 
-   {'name': 'waffle_01', 'max_speed_mps': 0.2, 'battery_pct': 87}
+   {'name': 'rosbot_01', 'max_speed_mps': 0.2, 'battery_pct': 87}
    map 80
-   0.2 {'name': 'waffle_01', 'battery_pct': 80}
+   0.2 {'name': 'rosbot_01', 'battery_pct': 80}
 
 - ``robot[key] = value`` adds the pair when the key is new, and replaces
   the value when the key exists. The documentation: "updating a key does
@@ -1593,7 +1593,7 @@ keys(), values(), and items() Are Live Views
 .. code-block:: python
 
    # Views
-   robot = {"name": "waffle_01", "battery_pct": 87}
+   robot = {"name": "rosbot_01", "battery_pct": 87}
    keys = robot.keys()
    print(keys)
    robot["mode"] = "explore"
@@ -1607,8 +1607,8 @@ keys(), values(), and items() Are Live Views
 
    dict_keys(['name', 'battery_pct'])
    dict_keys(['name', 'battery_pct', 'mode'])
-   ['waffle_01', 87, 'explore']
-   [('name', 'waffle_01'), ('battery_pct', 87), ('mode', 'explore')]
+   ['rosbot_01', 87, 'explore']
+   [('name', 'rosbot_01'), ('battery_pct', 87), ('mode', 'explore')]
 
 - ``keys()``, ``values()``, and ``items()`` return **view objects**. The
   documentation: "when the dictionary changes, the view reflects these
@@ -1638,7 +1638,7 @@ Looping over a Dictionary
    name
    battery_pct
    mode
-          name: waffle_01
+          name: rosbot_01
    battery_pct: 87
           mode: explore
 
@@ -1772,7 +1772,7 @@ A Value Can Be Another Dictionary
 
    # Nested dictionaries
    robot = {
-       "name": "waffle_01",
+       "name": "rosbot_01",
        "lidar": {"range_max_m": 12.0, "rate_hz": 5},
        "camera": {"fps": 30, "width_px": 640},
    }
@@ -1784,7 +1784,7 @@ A Value Can Be Another Dictionary
 .. code-block:: text
 
    12.0
-   {'name': 'waffle_01',
+   {'name': 'rosbot_01',
     'lidar': {'range_max_m': 12.0,
               'rate_hz': 5},
     'camera': {'fps': 30, 'width_px': 640}}
@@ -1793,7 +1793,7 @@ A Value Can Be Another Dictionary
   inside ``robot``. Each ``[...]`` goes one level down:
   ``robot["lidar"]`` is the lidar's dictionary, and ``["range_max_m"]``
   reads one value from it.
-- ROS 2 parameter files (:doc:`Lecture 10 </lectures/lecture10/l10_index>`)
+- ROS 2 parameter files (:doc:`Lecture 11 </lectures/lecture11/l11_index>`)
   nest settings the same way: the name of a node, then its parameters.
 - ``print(robot)`` would put the whole dictionary on one line of 107
   characters: ``len(str(robot))`` gives 107. ``pp()``, from the ``pprint`` module ("pretty print"),
@@ -2075,7 +2075,7 @@ A Set Comprehension
   topics end in ``scan``, so the set keeps two names.
 - In a multi-robot system, this lists the kinds of topics in use,
   whatever the robot namespace
-  (:doc:`Lecture 9 </lectures/lecture9/l9_index>` covers namespaces).
+  (:doc:`Lecture 10 </lectures/lecture10/l10_index>` covers namespaces).
 
 
 Choosing a Collection

@@ -23,254 +23,252 @@ Multiple Choice
 .. admonition:: Question 1
    :class: hint
 
-   Lecture 8's battery publisher calls
-   ``self.create_publisher(BatteryState, 'battery', 10)``. It is started
-   with ``--ros-args -r __ns:=/robot1``. What is the full name of its
-   topic?
+   A talker runs in a terminal with ``ROS_DOMAIN_ID=77``. In a second
+   terminal, with ``ROS_DOMAIN_ID=78``, you run ``ros2 node list``. What
+   does it print?
 
-   A. ``/battery``
-   B. ``/robot1/battery``
-   C. ``/robot1/battery_publisher/battery``
-   D. ``battery``
+   A. ``/talker``
+   B. Nothing
+   C. An error: the domain is wrong
+   D. ``/talker`` with a warning about the domain
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``/robot1/battery``
+   **B**, nothing
 
-   *Explanation:* ``'battery'`` is a relative name, so the namespace is put in front of it. ``ros2 topic list`` showed ``/robot1/battery`` and ``/robot2/battery`` ("A Namespace Is a Prefix for Names").
+   *Explanation:* Nodes on different domains do not discover each other. Domain 78 has no nodes, so the list is empty; it is not an error.
 
 
 .. admonition:: Question 2
    :class: hint
 
-   You run ``ros2 run demo_nodes_py listener -r __node:=fan``, without
-   ``--ros-args``. What happens in Jazzy?
+   Which file of a Python package says that ``ros2 run my_pkg talker``
+   runs the function ``main()`` of ``my_pkg/talker.py``?
 
-   A. An error: ``-r`` is not an argument of the listener
-   B. The node is named ``listener``: the rule is ignored
-   C. The node is named ``fan``, after a warning that this syntax is deprecated
-   D. The node is named ``fan``, and nothing else is printed
+   A. ``package.xml``
+   B. ``setup.cfg``
+   C. ``setup.py``
+   D. ``resource/my_pkg``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**
+   **C**, ``setup.py``
 
-   *Explanation:* rcl still reads a rule written without ``--ros-args``, and warns: "This syntax is deprecated. Use ``'--ros-args --remap __node:=fan'`` instead." (checked by running it; "The ROS Arguments of a Node"). Write ROS arguments after ``--ros-args``, as the docs ask.
+   *Explanation:* Its ``entry_points``, under ``console_scripts``, hold lines of the form ``talker = my_pkg.talker:main``. ``setup.cfg`` only says where the executables are installed.
 
 
 .. admonition:: Question 3
    :class: hint
 
-   A node's ``main()`` calls ``rclpy.init(args=[])`` and then makes a
-   node named ``scout``. It is run with
-   ``--ros-args -r __node:=scout_1``. What is the node's name?
+   A node with no namespace calls
+   ``self.create_publisher(BatteryState, 'battery', 10)``. What is the
+   full name of the topic?
 
-   A. ``/scout_1``
-   B. ``/scout``
-   C. An error: the arguments are not used
-   D. ``/scout/scout_1``
+   A. ``battery``
+   B. ``/battery``
+   C. ``/battery_publisher/battery``
+   D. ``/sensor_msgs/battery``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``/scout``
+   **B**, ``/battery``
 
-   *Explanation:* A list passed to ``rclpy.init()`` is read instead of ``sys.argv``, and the empty list has no ROS arguments (measured on "From ros2 run to main(args=None)"). With ``args=None``, ``rclpy.init()`` reads ``sys.argv`` and the node is ``/scout_1``.
+   *Explanation:* A name without a leading ``/`` is completed with ``/``; ``ros2 topic list`` shows ``/battery`` while ``battery_publisher`` runs.
 
 
 .. admonition:: Question 4
    :class: hint
 
-   The battery monitor runs in the namespace ``/robot1`` with the rule
-   ``-r battery:=status``. Which topic does it subscribe to?
+   In a node's ``main()``, which call must come before the node is made?
 
-   A. ``/robot1/battery``
-   B. ``/status``
-   C. ``/robot1/status``
-   D. ``/battery``
+   A. ``rclpy.spin(node)``
+   B. ``rclpy.init(args=args)``
+   C. ``node.destroy_node()``
+   D. ``rclpy.try_shutdown()``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**, ``/robot1/status``
+   **B**, ``rclpy.init(args=args)``
 
-   *Explanation:* Both sides of the rule are relative names, so both are completed in the node's namespace: ``/robot1/battery`` becomes ``/robot1/status`` (checked with ``resolve_topic_name()``).
+   *Explanation:* ``rclpy.init()`` starts ROS 2 in the process; a node is made after it, then spun, then destroyed, then ROS 2 is shut down.
 
 
 .. admonition:: Question 5
    :class: hint
 
-   In a launch file, which argument of ``Node()`` gives the node the name
-   ``robot2_watch`` in place of the name written in its code?
+   The battery publisher sends a battery of 10% as
+   ``msg.percentage = 10 / 100``. The field is a ``float32``, so the
+   monitor receives 0.10000000149011612. What does the monitor of the
+   lecture log? (Rule 3: below 10%, the status is ``needs_recharge``.)
 
-   A. ``executable='robot2_watch'``
-   B. ``namespace='robot2_watch'``
-   C. ``name='robot2_watch'``
-   D. ``remappings=[('battery_monitor', 'robot2_watch')]``
+   A. ``[WARN] [battery_monitor]: 10%: needs_recharge``
+   B. ``[INFO] [battery_monitor]: 10%: active``
+   C. ``[INFO] [battery_monitor]: 9%: active``
+   D. ``[WARN] [battery_monitor]: 9%: needs_recharge``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**, ``name='robot2_watch'``
+   **B**, ``10%: active``
 
-   *Explanation:* Launch passes it as ``-r __node:=robot2_watch`` ("Renaming and Remapping in a Launch File"). ``executable`` names the program to run, and a namespace is a prefix, not a name.
+   *Explanation:* 0.10000000149011612 × 100 rounds to 10, and 10 is not below 10. The fourth line of the monitor's output in the lecture is this case.
 
 
 .. admonition:: Question 6
    :class: hint
 
-   ``robot_launch.py`` starts the monitor with
-   ``condition=IfCondition(with_monitor)``. What happens with
-   ``with_monitor:=yes``?
+   Which command prints the fields of the message type
+   ``sensor_msgs/msg/Range``?
 
-   A. The monitor starts: ``yes`` is true
-   B. The monitor does not start: only ``true`` is true
-   C. launch stops with an error; the publisher it had already started keeps running
-   D. launch asks for a new value
+   A. ``ros2 topic info sensor_msgs/msg/Range``
+   B. ``ros2 topic echo sensor_msgs/msg/Range``
+   C. ``ros2 interface show sensor_msgs/msg/Range``
+   D. ``ros2 node info sensor_msgs/msg/Range``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**
+   **C**, ``ros2 interface show``
 
-   *Explanation:* Only ``true``, ``1``, ``false``, and ``0`` (in any case) are valid. The error said so, ``ros2 launch`` ended with status 1, and ``ros2 node list`` still showed ``/robot1/battery_publisher`` ("What Counts as True").
+   *Explanation:* ``topic`` and ``node`` commands take a topic or a node name. ``interface show`` prints the ``.msg`` definition of a type.
 
 
 .. admonition:: Question 7
    :class: hint
 
-   A launch file includes ``robot_launch.py`` twice, without groups:
-   first with ``robot:=robot2`` and ``with_monitor:=false``, then with
-   ``robot:=robot1`` only. Which nodes run?
+   A workspace was built with ``colcon build --symlink-install``. You
+   change a log message in a node's ``.py`` file. What must you do
+   before ``ros2 run`` uses the new message?
 
-   A. ``/robot1/battery_publisher``, ``/robot1/battery_monitor``, ``/robot2/battery_publisher``
-   B. ``/robot1/battery_publisher``, ``/robot2/battery_publisher``
-   C. All four battery nodes
-   D. Only ``/robot2/battery_publisher``
+   A. Nothing: run it again
+   B. ``colcon build`` again
+   C. ``source install/setup.bash`` again
+   D. Delete ``build``, ``install``, and ``log``, then build
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**
+   **A**, nothing
 
-   *Explanation:* The value ``false`` set by the first include stays set for the second one, so robot1 has no monitor either ("Each Include in Its Own Group"). Putting each include in its own ``GroupAction`` keeps each include's arguments inside it.
+   *Explanation:* With ``--symlink-install``, the installed module is a link to the file in ``src``. Exercise 2's solution changed ``hello_node.py`` and ran it again without a build. A new entry point would need a build.
 
 
 .. admonition:: Question 8
    :class: hint
 
-   A node has two timers and no callback group of its own. It is spun
-   with ``MultiThreadedExecutor(num_threads=4)``. While one timer's
-   callback runs, can the other one run?
+   A node runs ``rclpy.spin(node)`` and you press Ctrl+C. What does
+   ``spin()`` raise in ROS 2 Jazzy?
 
-   A. Yes: there are four threads
-   B. No: both are in the node's default group, which is mutually exclusive
-   C. Only if the callbacks are short
-   D. Yes, but only on a computer with four CPUs
+   A. ``ExternalShutdownException``
+   B. ``KeyboardInterrupt``
+   C. ``RCLError``
+   D. Nothing: it returns normally
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **B**, ``KeyboardInterrupt``
+
+   *Explanation:* ``spin_probe.py`` printed ``spin raised KeyboardInterrupt`` for Ctrl+C, and ``ExternalShutdownException`` for ``SIGTERM``. ``RCLError`` came from a second ``rclpy.shutdown()``.
+
+
+.. admonition:: Question 9
+   :class: hint
+
+   In ``__init__`` of a node class,
+   ``self._timer = self.create_timer(0.5, self._tick)``. What happens?
+
+   A. ``self._tick()`` runs once now, then every 0.5 s
+   B. ``self._tick()`` runs every 0.5 s while the node spins
+   C. ``self._tick()`` runs every 0.5 s, even if the node never spins
+   D. ``self._tick()`` runs once, 0.5 s from now
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **B**
 
-   *Explanation:* ``multi_threaded`` printed the same late checks as ``single_threaded`` in all five runs ("Five Runs of Each"). The default group is a ``MutuallyExclusiveCallbackGroup``.
-
-
-.. admonition:: Question 9
-   :class: hint
-
-   In ``reentrant_plan``, a plan is due every 1.0 s, takes 1.5 s, and is
-   in a reentrant group. How many plans run at 2.2 s after the node was
-   made?
-
-   A. 0
-   B. 1
-   C. 2
-   D. 3
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **C**, 2
-
-   *Explanation:* The plan of 1.00 s runs until 2.51 s (one run), and the plan of 2.00 s has started ("Reentrant: The Plan Overlaps Itself").
+   *Explanation:* The timer's callback is called by ``spin()``; without spinning, it never runs. ``self._tick`` is passed, not called, so nothing runs at once.
 
 
 .. admonition:: Question 10
    :class: hint
 
-   One thread that counts in a Python loop takes 0.20 s. About how long
-   do two such threads take when started at the same time?
+   Which domain ID does a ROS 2 node use when ``ROS_DOMAIN_ID`` is not
+   set?
 
-   A. 0.10 s
-   B. 0.20 s
-   C. 0.40 s
-   D. 0.80 s
+   A. 0
+   B. 1
+   C. 77
+   D. 101
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**, about 0.40 s
+   **A**, 0
 
-   *Explanation:* The global interpreter lock lets one thread run Python bytecode at a time, so the threads take turns: 2 × 0.20 = 0.40 s ("Python Threads Take Turns on Python Code", one run). Two threads that only wait take 0.20 s.
+   *Explanation:* The ROS 2 docs: "All ROS 2 nodes use domain ID 0 by default." 77 is the value chosen for the lecture's recordings; 101 is the top of the docs' safe range.
 
 
-True/False
-==========
+True or False
+=============
 
 .. admonition:: Question 11
    :class: hint
 
-   In a workspace built with ``colcon build --symlink-install``, you must
-   build again after every edit to an existing launch file.
+   **True or False:** A publisher waits until a subscriber exists before
+   it sends its first message.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* The installed launch file is a link that leads back to the file in ``src`` ("Installing the Launch Files"), so an edit is used at once. A new launch file does need a build (Exercise 4's solution).
+   *Explanation:* "There may be zero or more publishers and zero or more subscribers on any particular topic." A publisher sends even when no one listens. The lecture starts each subscriber first so that it gets the first message.
 
 
 .. admonition:: Question 12
    :class: hint
 
-   ``rclpy.spin(node)`` runs the node's callbacks in a pool of threads.
+   **True or False:** With the default settings, ``msg.percentage =
+   "full"`` on a ``BatteryState`` raises an error at that line.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* It adds the node to a ``SingleThreadedExecutor`` (``get_global_executor()`` in ``rclpy/__init__.py``), which runs callbacks in the thread that called ``spin()``.
+   *Explanation:* ``message_demo.py`` printed ``full``: the assignment is not checked. The error comes at ``publish()``, which stops the process, or at the assignment if ``ROS_PYTHON_CHECK_FIELDS=1`` is set.
 
 
 .. admonition:: Question 13
    :class: hint
 
-   The rule ``-r max_speed_mps:=top_speed`` renames the parameter
-   ``max_speed_mps`` of the node.
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **False**
-
-   *Explanation:* ``ros2 param list`` still showed ``max_speed_mps`` ("A Parameter Follows Its Node's Name"). A parameter moves with its node's name and namespace; a remapping rule does not rename it.
-
-
-.. admonition:: Question 14
-   :class: hint
-
-   In a ``MultiThreadedExecutor``, a callback of one mutually exclusive
-   group can run while a callback of another mutually exclusive group
-   runs.
+   **True or False:** After you source ROS 2 and then your workspace,
+   ``AMENT_PREFIX_PATH`` lists your workspace's package before
+   ``/opt/ros/jazzy``.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **True**
 
-   *Explanation:* ``two_groups`` gives each timer its own group, and no safety check was late during the plans in all five runs ("Five Runs of Each").
+   *Explanation:* The overlay is searched first: ``.../ros_ws/install/competition_nodes:/opt/ros/jazzy``.
+
+
+.. admonition:: Question 14
+   :class: hint
+
+   **True or False:** ``ros2 run`` runs a node with the Python of the
+   course's uv environment, ``.venv``.
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **False**
+
+   *Explanation:* The executable that ``colcon`` writes starts with ``#!/usr/bin/python3``: Ubuntu's Python. A package added with ``uv add`` is not seen by a node.

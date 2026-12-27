@@ -8,1837 +8,2102 @@ Run each one from the root of the repository, for example:
 
 .. code-block:: bash
 
-   uv run lecture6/robot_v1.py
+   uv run lecture6/arrays_demo.py
 
 Every output on this page was printed by running the program in the
 course environment (``.venv``, what ``uv run`` uses): Python 3.12.3 on
-Ubuntu 24.04. In paths, ``...`` marks a path shortened to fit. The
-values in the examples (battery levels, task lengths, sensor ranges) are
-chosen for the examples. A program that prints an object without a
-``__repr__`` prints its memory address, which differs on every run.
+Ubuntu 24.04, with NumPy 1.26.4 and Matplotlib 3.11.2 installed by uv
+(`Installing NumPy next to ROS 2`_). Before you run the plotting
+programs, run ``uv sync`` in the course repository: it installs
+Matplotlib. In paths,
+``...`` marks a path shortened to fit. The values in the examples
+(ranges, poses, positions) are chosen for the examples, and the laser
+scan is synthetic: see `This Lecture's Scan Is Synthetic`_.
 
 
-Introduction to Object-Oriented Programming
+Arrays versus Lists
 ====================================================
 
-A Robot as a Dictionary, Changed by Functions
----------------------------------------------
+One Array Expression Replaces a Loop over a List
+------------------------------------------------
 
-.. code: lecture6/procedural_demo.py all
-
-.. code-block:: python
-   :caption: lecture6/procedural_demo.py
-
-   """A robot as a dictionary, and functions that change it (Lecture 4)."""
-
-
-   def make_robot(name, battery=100):
-       return {"name": name, "battery": battery}
-
-
-   def drain(robot, percent):
-       robot["battery"] -= percent
-
-
-   scout = make_robot("Scout")
-   drain(scout, 30)  # 30%: chosen for this example
-   print(scout)
-
-   # Nothing checks a change made outside the functions
-   scout["battery"] = 150
-   scout["batery"] = 50  # A typo adds a new key
-   print(scout)
-
-.. output: procedural_demo.txt all
-
-.. code-block:: text
-
-   {'name': 'Scout', 'battery': 70}
-   {'name': 'Scout', 'battery': 150, 'batery': 50}
-
-- Lecture 4's ``make_robot()`` also returned a dictionary. The robot's
-  data is one object; the functions that change it are separate.
-- ``drain()`` works only if every caller passes a dictionary with a
-  ``"battery"`` key.
-- A battery level of 150% is accepted, and the misspelled key
-  ``"batery"`` becomes a second battery. Any line of the program can
-  change the dictionary, so a bug can come from anywhere.
-
-.. note::
-
-   **Object-oriented programming** (OOP) puts the data and the functions
-   that use it together, in an object. A **class** says which data its
-   objects hold (**attributes**) and what they can do (**methods**), and
-   its methods can check every change.
-
-Every Value Is an Object, and Its Type Is a Class
--------------------------------------------------
-
-.. code: lecture6/objects_demo.py 3-12
+.. code: lecture6/arrays_demo.py 3-9
 
 .. code-block:: python
-   :caption: From lecture6/objects_demo.py
+   :caption: From lecture6/arrays_demo.py
 
    import numpy as np
 
-   ranges = [2.5, 0.9]  # Meters, chosen for this example
-   ranges.append(3.1)  # A method of the list object
-   print(type(ranges), ranges)
-   kind = "lidar"
-   print(type(kind), kind.upper())
-   scan = np.array(ranges)
-   print(type(scan), scan.shape, scan.max())
-   print(isinstance(scan, np.ndarray), isinstance(ranges, list))
+   # The same computation with a list and with an array
+   ranges_list = [2.5, 0.9, 3.1, 1.2]  # Meters, chosen for this example
+   print([r * 100 for r in ranges_list])  # To centimeters
+   ranges = np.array(ranges_list)
+   print(ranges * 100)
 
-.. output: objects_demo.txt all
+.. output: arrays_demo.txt 1-2
 
 .. code-block:: text
 
-   <class 'list'> [2.5, 0.9, 3.1]
-   <class 'str'> LIDAR
-   <class 'numpy.ndarray'> (3,) 3.1
-   True True
+   [250.0, 90.0, 310.0, 120.0]
+   [250.  90. 310. 120.]
 
-- ``type()`` returns an object's class: ``list``, ``str``,
-  ``numpy.ndarray``. ``isinstance(x, C)`` asks whether ``x`` is an
-  object of class ``C``, or of a subclass (Lecture 7).
-- ``append()``, ``upper()`` and ``max()`` are methods: functions that
-  belong to a class, called on an object with a dot. ``shape`` is an
-  attribute. The Memory reading's "Names and Objects": an object holds
-  a value and knows its type.
+- ``np.array()`` makes a NumPy array, type ``numpy.ndarray``, from a
+  list. The NumPy guide for beginners: "We recommend to always use
+  ``import numpy as np``."
+- ``ranges * 100`` multiplies every item. Your code has no loop; NumPy
+  runs the loop. Its guide
+  (`What is NumPy? <https://numpy.org/doc/1.26/user/whatisnumpy.html>`_):
+  "the element-by-element operation is speedily executed by pre-compiled
+  C code."
+- An array prints without commas, and ``250.`` is the float 250.0.
 
-The Four Principles of OOP
---------------------------
+The Operators + and * Do Different Things to Lists and Arrays
+-------------------------------------------------------------
 
-.. list-table::
-   :header-rows: 1
-   :widths: 20 60 20
-   :class: compact-table
+.. code: lecture6/arrays_demo.py 11-15
 
-   * - Principle
-     - What it means
-     - Taught in
-   * - Encapsulation
-     - An object keeps its data with the methods that change it, and
-       controls every change
-     - This lecture
-   * - Abstraction
-     - A caller uses what an object does, not how it does it
-     - This lecture
-   * - Inheritance
-     - A new class reuses and extends an existing class
-     - Lecture 7
-   * - Polymorphism
-     - Objects of different classes can be used the same way, through
-       the same method names
-     - Lecture 7
+.. code-block:: python
 
-Python supports several styles: functions (Lecture 4), array code
-(Lecture 5), and classes. You pick the one that fits the problem.
+   # + and * mean different things for a list and for an array
+   print(ranges_list + ranges_list)
+   print(ranges + ranges)
+   print(ranges_list * 2)
+   print(ranges * 2)
 
-When a Class Helps
-------------------
+.. output: arrays_demo.txt 3-6
 
-A class helps when:
+.. code-block:: text
 
-- Several values belong together and rules apply to them: a battery
-  level must stay from 0 to 100.
-- The program needs many objects of one kind: several robots, each with
-  its own battery.
-- A library is built on classes. In this course's ROS 2 code (Lecture 8
-  on), every node you write is a class, and every message is an object.
+   [2.5, 0.9, 3.1, 1.2, 2.5, 0.9, 3.1, 1.2]
+   [5.  1.8 6.2 2.4]
+   [2.5, 0.9, 3.1, 1.2, 2.5, 0.9, 3.1, 1.2]
+   [5.  1.8 6.2 2.4]
 
-A function is enough when:
+- For lists (Lecture 3), ``+`` joins two lists and ``* 2`` repeats the
+  list.
+- For arrays, ``+`` adds item by item and ``* 2`` doubles each number.
 
-- The code is one computation on its inputs, with no data to keep
-  between calls: Lecture 4's ``drive_time()``.
-- A short script runs once. A class adds code to read and to design.
+.. warning::
 
+   A function written for a list of readings can return a different
+   answer when it gets an array. Python reports no error.
 
-The Design Phase
-====================================================
-
-Five Steps from a Problem to Code
----------------------------------
-
-1. **Requirements:** what the system must do.
-2. **Business rules:** the limits the system must enforce.
-3. **Nouns and verbs:** candidate classes, attributes, and methods, read
-   from the requirements.
-4. **Modeling:** draw each class, for example as a UML (Unified Modeling
-   Language) class box.
-5. **Implementation:** write the classes, one module per class.
-
-The steps repeat: writing the code shows what the design missed, and you
-go back to an earlier step. This section takes one example, a robotics
-competition, through all five steps. The rest of the lecture writes its
-``Robot`` class.
-
-Step 1: What the System Must Do
--------------------------------
-
-The problem, in the organizer's words:
-
-   In our robotics competition, teams of robots carry out tasks in an
-   arena. Our software tracks each robot's name, battery level, and
-   status; it assigns tasks to robots and records the points each team
-   scores. Each robot carries sensors, such as a lidar or a camera, and
-   each sensor has a range.
-
-Requirements read from it:
-
-- Track each robot: its name, its battery level, and its status.
-- Assign tasks to robots, and know whether a task was done.
-- Record which robots form each team, and each team's points.
-- Describe each robot's sensors and their ranges.
-
-Step 2: Business Rules
-----------------------
-
-Rules for the competition, chosen for this example:
-
-1. A robot's battery level is a whole percent from 0 to 100.
-2. A task's priority is ``"low"``, ``"medium"``, ``"high"``, or
-   ``"critical"``.
-3. Below 10%, a robot's status is ``"needs_recharge"``, and it does no
-   tasks.
-4. A task uses 2% of the battery for each minute it takes.
-5. A robot's name does not change after the robot is made.
-6. A sensor's range is a positive number of meters.
-
-Each rule becomes a check in a method, or a value computed by the class:
-the dictionary of `A Robot as a Dictionary, Changed by Functions`_ had
-no place for either. Rules about teams and scores come with the classes
-that hold them, in Lecture 7.
-
-Step 3: Nouns and Verbs
------------------------
-
-The same description, with the nouns in bold and the verbs in italics:
-
-   In our robotics **competition**, **teams** of **robots** *carry out*
-   **tasks** in an **arena**. Our **software** *tracks* each robot's
-   **name**, **battery level**, and **status**; it *assigns* tasks to
-   robots and *records* the **points** each team *scores*. Each robot
-   carries **sensors**, such as a **lidar** or a **camera**, and each
-   sensor has a **range**.
-
-- A noun that has data of its own and things it does is a candidate
-  class: robot, task, team, sensor, arena.
-- A noun that describes another noun is an attribute: a robot's name,
-  battery level, and status; a sensor's range.
-- A verb is a candidate method of the class that does it: a robot
-  carries out a task, so ``Robot`` gets ``perform_task()``.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 14 28 28 30
-   :class: compact-table
-
-   * - Class
-     - Attributes
-     - Methods
-     - Written in
-   * - ``Robot``
-     - ``name``, ``battery``, ``status``
-     - ``perform_task()``, ``recharge()``
-     - This lecture
-   * - ``Sensor``
-     - ``kind``, ``range_m``
-     - none yet
-     - Exercise 3
-   * - ``Task``
-     - ``name``, ``priority``, ``minutes``
-     - none yet
-     - Exercise 4
-   * - ``Team``, ``Arena``
-     - ``name``, ``score``; size
-     - ``add_robot()``
-     - Lecture 7
-
-Not every noun becomes a class:
-
-- "Competition" is the whole system, and "software" is the program
-  itself.
-- "Lidar" and "camera" are values of a sensor's ``kind``, not classes of
-  their own.
-- "Points" is a number kept by a team: an attribute (``score``).
-
-Step 4: A UML Class Box for Robot
----------------------------------
-
-.. figure:: /_static/images/l6/uml_robot.svg
-   :alt: A UML class box with three compartments. Tag 1, the top: the class name Robot. Tag 2, the middle: the attributes, one per line: plus name: str, marked readOnly in braces; plus battery: int; plus slash status: str; plus total_robots: int, underlined. Tag 3, the bottom: the operations: plus perform_task(task: str, minutes: int): bool; plus recharge().
-   :width: 70%
-
-   1: the class name. 2: the attributes, ``name: type``. 3: the methods,
-   with their parameters and return type.
-
-- UML is a standard way to draw a design. ``+`` marks a public member,
-  one callers may use; a ``-`` would mark a non-public one, for the
-  class's own code only.
-- ``{readOnly}``: cannot change (rule 5). ``/``: computed from other
-  attributes (rule 3). Underlined: one value shared by every robot.
-
-Step 5: One Module per Class
+Functions That Make an Array
 ----------------------------
 
-The package ``lecture6/robotics_competition/`` (Lecture 2: a package is
-a folder):
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 35 35
-   :class: compact-table
-
-   * - Module
-     - Holds
-     - Written in
-   * - ``__init__.py``
-     - The package's docstring
-     - This lecture
-   * - ``robot.py``
-     - ``Robot``
-     - This lecture
-   * - ``sensor.py``, ``task.py``
-     - ``Sensor``, ``Task``
-     - Exercises 3 and 4, by you
-   * - ``team.py``, ``arena.py``
-     - ``Team``, ``Arena``
-     - Lecture 7
-
-A program next to the package imports a class by its module:
-``from robotics_competition.robot import Robot``. One class per module
-keeps each file short, and a change to one class touches one file.
-
-
-The Implementation Phase
-====================================================
-
-A class Statement Makes a Class; Calling It Makes an Object
------------------------------------------------------------
-
-.. code: lecture6/first_class.py all
+.. code: lecture6/arrays_demo.py 17-21
 
 .. code-block:: python
-   :caption: lecture6/first_class.py
 
-   """The smallest class, and two objects made from it."""
+   # Ways to make an array
+   print(np.zeros(3), np.ones(2))
+   print(np.full(3, np.inf))
+   print(np.arange(0.0, 1.0, 0.25))
+   print(np.linspace(0.0, 1.0, 5))
 
-
-   class Robot:
-       """A robot in the competition."""
-
-
-   scout = Robot()
-   hauler = Robot()
-   print(type(Robot), type(scout))
-   print(scout is hauler, isinstance(scout, Robot))
-   print(scout)
-
-.. output: first_class.txt all
+.. output: arrays_demo.txt 7-10
 
 .. code-block:: text
 
-   <class 'type'> <class '__main__.Robot'>
-   False True
-   <__main__.Robot object at 0x7b00aba7a180>
+   [0. 0. 0.] [1. 1.]
+   [inf inf inf]
+   [0.   0.25 0.5  0.75]
+   [0.   0.25 0.5  0.75 1.  ]
 
-- ``class Robot:`` makes a class object and binds the name ``Robot`` to
-  it. Its body here is only a docstring. PEP 8: "Class names should
-  normally use the CapWords convention."
-- ``Robot()`` calls the class and returns a new object, an **instance**
-  of ``Robot``. Two calls make two objects, so ``scout is hauler`` is
-  ``False``.
-- With no method to print it, an object prints as its module, its
-  class, and its address in hex (``id()``). The address differs on every
-  run.
+- ``np.zeros(n)``, ``np.ones(n)``, ``np.full(n, value)``: ``n`` items
+  with one value. ``np.inf`` is the float infinity.
+- ``np.arange(start, stop, step)``: like ``range()``, ``stop`` left out,
+  but the step can be a float.
+- ``np.linspace(start, stop, num)``: ``num`` evenly spaced numbers,
+  ``stop`` included.
+- The `numpy.arange
+  <https://numpy.org/doc/1.26/reference/generated/numpy.arange.html>`_
+  page: "When using a non-integer step, such as 0.1, it is often better
+  to use ``numpy.linspace``."
 
-__init__ Gives Each New Object Its Attributes
+Every Item of an Array Has the Same Data Type
 ---------------------------------------------
 
-.. code: lecture6/robot_v1.py 4-16
+.. code: lecture6/arrays_demo.py 23-26
 
 .. code-block:: python
-   :caption: From lecture6/robot_v1.py
 
-   class Robot:
-       """A robot in the competition."""
+   # One data type for every item
+   print(np.array([1, 2, 3]).dtype)
+   print(np.array([1, 2.5, 3]).dtype)
+   print(repr(np.array([1, 2.5, "lidar"])))
 
-       def __init__(self, name: str, battery: int = 100):
-           self.name = name
-           self.battery = battery  # Percent, 0 to 100
+.. output: arrays_demo.txt 11-13
 
-       def perform_task(self, task: str, minutes: int) -> None:
-           self.battery -= 2 * minutes  # 2% per minute: an example value
-           print(f"{self.name} did {task}: battery {self.battery}%")
+.. code-block:: text
 
-       def recharge(self) -> None:
-           self.battery = 100
+   int64
+   float64
+   array(['1', '2.5', 'lidar'], dtype='<U32')
 
-- A ``def`` in the class body defines a **method**. Its first parameter,
-  ``self``, is the object it works on.
-- The tutorial: "class instantiation automatically invokes
-  ``__init__()`` for the newly created class instance."
-- ``self.name = name`` makes an attribute ``name`` on that object.
-  ``__init__`` is a dunder method (`Dunder Methods`_).
+- ``.dtype`` is the **data type** of the items: ``int64`` (8-byte
+  integers) or ``float64`` (8-byte floats).
+- One float makes every item a float. One string makes every item a
+  string: ``<U32`` is a Unicode string of up to 32 characters.
+- A list can mix types (Lecture 3); an array cannot. That is what lets
+  NumPy store the numbers side by side.
 
-Making Two Robots, Step by Step
+An Array Stores the Numbers Side by Side
+----------------------------------------
+
+.. figure:: /_static/images/l5/list_vs_array.svg
+   :alt: Two parts. Tag 1: a Python list is a block of slots; each slot holds a reference, drawn as an arrow, to a separate float object (0.0, 1.0, 2.0) somewhere else on the heap. Tag 2: a NumPy array of float64 is one block in which the numbers 0.0, 1.0, 2.0, 3.0 sit side by side, with no separate objects.
+   :width: 80%
+
+   1: a list of floats. 2: a NumPy array of ``float64``.
+
+- A list holds references to separate float objects. The array holds
+  the numbers themselves.
+- The :doc:`Memory reading </reading_material/memory/mem_index>`,
+  "Measuring Memory", measured 1,000,000 floats: 32,448,672 bytes as a
+  list, 8,000,000 bytes as an array.
+
+nbytes and itemsize Count an Array's Bytes
+------------------------------------------
+
+.. code: lecture6/arrays_demo.py 28-31
+
+.. code-block:: python
+
+   # An array holds the numbers themselves, 8 bytes each
+   a = np.arange(1_000_000, dtype=np.float64)
+   print(a.nbytes, a.itemsize)
+   print(type(a).__name__, type(a[0]).__name__)
+
+.. output: arrays_demo.txt 14-15
+
+.. code-block:: text
+
+   8000000 8
+   ndarray float64
+
+- ``np.arange(1_000_000, dtype=np.float64)``: the floats 0.0 to
+  999999.0.
+- ``.itemsize`` is the bytes per item, 8. ``.nbytes`` is all of them:
+  1,000,000 × 8 = 8,000,000.
+- An item read from the array is a ``numpy.float64``, which NumPy makes
+  when you read it. It behaves like a ``float``.
+
+Timing One Conversion on a List and on an Array
+-----------------------------------------------
+
+.. code: lecture6/array_timing.py all
+
+.. code-block:: python
+   :caption: lecture6/array_timing.py
+
+   """Time one operation on 1,000,000 ranges: a list against an array."""
+
+   from timeit import repeat
+
+   import numpy as np
+
+   N = 1_000_000
+   rng = np.random.default_rng(605)  # Seeded: the same ranges every run
+   ranges = rng.uniform(0.12, 12.0, N)  # Meters
+   ranges_list = ranges.tolist()  # The same numbers, as a list of floats
+
+   # Convert every range to centimeters; repeat() times 5 rounds of n
+   # conversions, and the fastest round, divided by n, is one conversion
+   n = 10
+   to_cm = "[r * 100 for r in ranges_list]"
+   rounds = repeat(to_cm, globals=globals(), number=n)
+   t_list = min(rounds) / n
+   rounds = repeat("ranges * 100", globals=globals(), number=n)
+   t_array = min(rounds) / n
+   print(f"list:  {t_list * 1e3:7.3f} ms per conversion")
+   print(f"array: {t_array * 1e3:7.3f} ms per conversion")
+   print(f"The array is {t_list / t_array:.0f} times faster")
+
+- 1,000,000 ranges, seeded, so every run converts the same numbers.
+  ``.tolist()`` gives the same numbers as a list.
+- As in Lecture 3's ``membership_timing.py``: ``repeat()`` times 5
+  rounds of 10 conversions; the fastest round, divided by 10, is one
+  conversion.
+
+The Array Was 75 to 81 Times Faster in 10 Runs
+----------------------------------------------
+
+Three of the ten recorded runs:
+
+.. output: array_timing_run1.txt all
+
+.. code-block:: text
+
+   list:   30.843 ms per conversion
+   array:   0.382 ms per conversion
+   The array is 81 times faster
+
+.. output: array_timing_run4.txt all
+
+.. code-block:: text
+
+   list:   29.669 ms per conversion
+   array:   0.385 ms per conversion
+   The array is 77 times faster
+
+.. output: array_timing_run10.txt all
+
+.. code-block:: text
+
+   list:   29.454 ms per conversion
+   array:   0.385 ms per conversion
+   The array is 76 times faster
+
+- Across all 10 runs on the instructor's PC (Intel Core i9-14900HX): the
+  list took 28.654 to 31.244 ms, the array 0.380 to 0.386 ms, and the
+  array was 75 to 81 times faster. Another PC gives other numbers.
+- The list comprehension runs Python code for each item and makes a new
+  float object for each result. The array runs one compiled loop over
+  8-byte numbers.
+
+
+Shape, Data Type, and Indexing
+====================================================
+
+A 2D Array of Poses Has a Shape
 -------------------------------
 
-.. code: lecture6/robot_v1.py 19-21
+.. code: lecture6/indexing_demo.py 5-6,8-13,15-16
 
 .. code-block:: python
+   :caption: From lecture6/indexing_demo.py
 
-   scout = Robot("Scout")
-   hauler = Robot("Hauler", battery=60)
-   print(scout.name, scout.battery, hauler.name, hauler.battery)
+   # Poses of a robot: one row per pose; columns x (m), y (m), theta (rad).
+   # Chosen for this example.
+   poses = np.array([
+       [0.0, 0.0, 0.00],
+       [1.0, 0.0, 0.00],
+       [2.0, 0.5, 0.46],
+       [2.5, 1.5, 1.11],
+   ])
+   print(poses.ndim, poses.shape, poses.size)
+   print(poses.dtype, poses.itemsize, poses.nbytes)
 
-.. output: robot_v1.txt 1
+.. output: indexing_demo.txt 1-2
 
 .. code-block:: text
 
-   Scout 100 Hauler 60
+   2 (4, 3) 12
+   float64 8 96
 
-What ``Robot("Scout")`` does:
+- A **pose** is a position and a heading: ``x``, ``y``, and the angle
+  ``theta`` from the x axis. Here, one pose per row.
+- ``ndim`` is 2 (rows and columns). ``shape`` is ``(4, 3)``: 4 rows, 3
+  columns. ``size`` is 4 × 3 = 12 items.
+- ``nbytes``: 12 items × 8 bytes = 96.
+- From pose 1 on, each ``theta`` is ``np.arctan2(dy, dx)`` from the
+  previous pose: ``np.arctan2(0.5, 1.0)`` is 0.4636 and
+  ``np.arctan2(1.0, 0.5)`` is 1.1071, rounded to 0.46 and 1.11.
+- The file keeps the array on 6 lines with ``# fmt: off`` and
+  ``# fmt: on``, which tell Ruff's formatter to leave those lines alone.
 
-1. Python makes a new, empty ``Robot`` object.
-2. It calls ``__init__`` with ``self`` bound to that object,
-   ``name="Scout"``, and ``battery=100``, the default.
-3. ``__init__`` sets the object's two attributes and returns ``None``.
-4. ``Robot("Scout")`` returns the object, and ``scout = ...`` binds the
-   name ``scout`` to it.
+[row, column] Picks an Item, a Row, or a Column
+-----------------------------------------------
 
-You never pass ``self``: the call has one argument, ``"Scout"``, for the
-parameter ``name``.
-
-A Method Call Passes the Object as self
----------------------------------------
-
-.. code: lecture6/robot_v1.py 23-28
+.. code: lecture6/indexing_demo.py 18-22
 
 .. code-block:: python
 
-   scout.perform_task("pick widget", 5)
-   print(scout.battery, hauler.battery)
+   # Indexing: [row, column]
+   print(poses[2, 0])  # Row 2, column 0
+   print(poses[-1])  # The last row
+   print(poses[:, 0])  # Column 0: every x
+   print(poses[1:3, :2])
 
-   Robot.perform_task(hauler, "carry crate", 10)  # The same kind of call
-   hauler.recharge()
-   print(hauler.battery)
-
-.. output: robot_v1.txt 2-5
+.. output: indexing_demo.txt 3-7
 
 .. code-block:: text
 
-   Scout did pick widget: battery 90%
-   90 60
-   Hauler did carry crate: battery 40%
-   100
+   2.0
+   [2.5  1.5  1.11]
+   [0.  1.  2.  2.5]
+   [[1.  0. ]
+    [2.  0.5]]
 
-- The tutorial: "the call ``x.f()`` is exactly equivalent to
-  ``MyClass.f(x)``." So ``scout.perform_task("pick widget", 5)`` runs
-  ``Robot.perform_task(scout, "pick widget", 5)``.
-- ``scout`` lost 10% (5 minutes at 2% per minute); ``hauler`` kept its
-  60%. A method changes only the object it was called on.
-- ``hauler`` lost 20% (10 minutes), from 60% to 40%, then
-  ``recharge()`` set it to 100%.
+- ``poses[2, 0]``: one item, row 2 and column 0, counted from 0 as in a
+  list.
+- ``poses[-1]``: one index picks a whole row, here the last pose.
+- ``poses[:, 0]``: ``:`` means every row, so this is column 0, every
+  ``x``.
+- ``poses[1:3, :2]``: a slice on each axis gives a smaller 2D array,
+  rows 1 and 2, columns 0 and 1.
 
-.. figure:: /_static/images/l6/self_binding.svg
-   :alt: Tag 1: a gray box, the module's namespace, holds the name scout. Tag 2: a gray box, the namespace of the call perform_task, holds the names self, task and minutes. Tag 3: a red box, a Robot object, holds its own names name and battery, with arrows to a str object 'Scout' and an int object 100. Both scout and self have arrows to the Robot object. task has an arrow to a str object 'pick widget', and minutes to an int object 5.
-   :width: 70%
+Slicing a 1D Array Works as for a List
+--------------------------------------
 
-   The names while ``scout.perform_task("pick widget", 5)`` runs, as the
-   call starts. 1: the module's names. 2: the names of the call. 3: the
-   ``Robot`` object, with its own names.
-
-``scout`` and ``self`` refer to the same object, so
-``self.battery -= 2 * minutes`` (10 for 5 minutes) changes the robot that ``scout`` refers to. The
-call's names disappear when it returns; the object stays, because
-``scout`` still refers to it (Memory reading, "Call Frames").
-
-A Method Without self Fails When It Is Called
----------------------------------------------
-
-.. code: lecture6/errors/missing_self.py all
+.. code: lecture6/indexing_demo.py 24-27
 
 .. code-block:: python
-   :caption: lecture6/errors/missing_self.py
 
-   class Robot:
-       def report():  # self is missing
-           print("Reporting")
+   # Slicing a 1D array works as for a list
+   ranges = np.array([2.5, 0.9, 3.1, 1.2, 0.4, 2.2])
+   print(ranges[1:4], ranges[::2])
+   print(ranges[::-1])
 
-
-   scout = Robot()
-   scout.report()
-
-.. output: err_missing_self.txt all short
+.. output: indexing_demo.txt 8-9
 
 .. code-block:: text
 
-   Traceback (most recent call last):
-     File ".../missing_self.py", line 7, in <module>
-       scout.report()
-   TypeError: Robot.report() takes 0 positional arguments but 1 was given
+   [0.9 3.1 1.2] [2.5 3.1 0.4]
+   [2.2 0.4 1.2 3.1 0.9 2.5]
 
-``scout.report()`` passes ``scout`` as the first argument, but
-``report()`` has no parameter for it. The class itself is defined
-without an error: the mistake shows only at the first call.
+- ``[start:stop:step]``, with the same rules as for a list (Lecture 3):
+  ``stop`` is left out.
+- ``ranges[::2]`` keeps every other reading. A scan with 360 readings
+  becomes 180, half the data to process.
+- ``ranges[::-1]`` gives the readings in reverse order.
+
+A Slice of a List Is a Copy; a Slice of an Array Is a View
+----------------------------------------------------------
+
+.. code: lecture6/indexing_demo.py 29-37
+
+.. code-block:: python
+
+   # A slice of a list is a copy; a slice of an array is a view
+   ranges_list = [2.5, 0.9, 3.1]
+   part = ranges_list[0:2]
+   part[0] = 99.0
+   print(ranges_list)
+   part = ranges[0:2]
+   part[0] = 99.0
+   print(ranges)
+   print(part.base is ranges)
+
+.. output: indexing_demo.txt 10-12
+
+.. code-block:: text
+
+   [2.5, 0.9, 3.1]
+   [99.   0.9  3.1  1.2  0.4  2.2]
+   True
+
+- Changing the list slice leaves ``ranges_list`` as it was. Changing the
+  array slice changes ``ranges``: ``99.`` is now its first item.
+- A **view** is a new array object that uses the same numbers as
+  another. ``.base`` is the array it views.
+- NumPy's guide (`Copies and views
+  <https://numpy.org/doc/1.26/user/basics.copies.html>`_): "basic
+  indexing always creates views." A function that gets a slice can
+  change the caller's array (Lecture 4, pass-by-assignment).
+
+copy() Makes Its Own Numbers; reshape() Gives a New Shape
+---------------------------------------------------------
+
+.. code: lecture6/indexing_demo.py 38-46
+
+.. code-block:: python
+
+   safe = ranges[2:4].copy()
+   safe[0] = -1.0
+   print(ranges[2], safe.base is None)
+
+   # reshape gives the same numbers a new shape
+   xy = np.array([0.0, 0.0, 1.0, 0.0, 2.0, 0.5])
+   pairs = xy.reshape(3, 2)
+   print(pairs)
+   print(xy.reshape(-1, 2).shape, pairs.base is xy)
+
+.. output: indexing_demo.txt 13-17
+
+.. code-block:: text
+
+   3.1 True
+   [[0.  0. ]
+    [1.  0. ]
+    [2.  0.5]]
+   (3, 2) True
+
+- ``.copy()`` makes an array with its own numbers: changing ``safe``
+  leaves ``ranges[2]`` at 3.1, and ``safe.base`` is ``None``.
+- ``xy`` holds ``x0, y0, x1, y1, x2, y2``. ``reshape(3, 2)`` reads the 6
+  numbers in order into 3 rows of 2: one ``(x, y)`` point per row.
+- ``-1`` lets NumPy compute that size: 6 items / 2 columns = 3 rows.
+  Here ``reshape()`` returned a view. NumPy's guide: "The
+  ``numpy.reshape`` function creates a view where possible or a copy
+  otherwise."
+
+float32 Is Less Precise than float64
+------------------------------------
+
+.. code: lecture6/dtypes_demo.py 5-10
+
+.. code-block:: python
+   :caption: From lecture6/dtypes_demo.py
+
+   # A LaserScan's ranges are float32: 4 bytes, less precise
+   r32 = np.array([0.1, 2.5], dtype=np.float32)
+   print(r32.dtype, r32.itemsize)
+   print(r32[0], float(r32[0]))
+   r64 = r32.astype(np.float64)  # A converted copy
+   print(r64.dtype, r64[0])
+
+.. output: dtypes_demo.txt 1-3
+
+.. code-block:: text
+
+   float32 4
+   0.1 0.10000000149011612
+   float64 0.10000000149011612
+
+- A ROS 2 ``LaserScan`` message stores its ranges as ``float32[]``: 4
+  bytes per number, half of a ``float64``.
+- ``float32`` cannot hold 0.1 exactly. It prints as ``0.1``, but as a
+  Python ``float`` the value it holds is 0.10000000149011612.
+- ``astype()`` makes a converted copy. Converting to ``float64`` keeps
+  that value: the lost digits do not come back.
+
+uint8 Pixels Wrap Around Past 255
+---------------------------------
+
+.. code: lecture6/dtypes_demo.py 12-15
+
+.. code-block:: python
+
+   # 8-bit pixel values: uint8 holds 0 to 255, and a sum wraps around
+   pixels = np.array([200, 250], dtype=np.uint8)
+   print(pixels + 100)
+   print(pixels.astype(np.int64) + 100)
+
+.. output: dtypes_demo.txt 4-5
+
+.. code-block:: text
+
+   [44 94]
+   [300 350]
+
+- ``uint8`` holds whole numbers from 0 to 255, one byte each: the pixel
+  values of an 8-bit image.
+- 200 + 100 = 300, which is 256 too many, so the item becomes
+  300 − 256 = 44. Likewise 250 + 100 gives 350 − 256 = 94. NumPy reports
+  no error.
+- Convert first, with ``astype()``: as ``int64``, 200 + 100 gives 300.
 
 
-Classes and Objects
+Boolean Masks
 ====================================================
 
-Each Object Keeps Its Attributes in Its Own Namespace
------------------------------------------------------
+A Comparison Gives One Boolean per Reading
+------------------------------------------
 
-.. code: lecture6/attributes_demo.py 4-18
+.. code: lecture6/masks_demo.py 5-9
 
 .. code-block:: python
-   :caption: From lecture6/attributes_demo.py
+   :caption: From lecture6/masks_demo.py
 
-   class Robot:
-       """A robot in the competition."""
+   ranges = np.array([2.5, 0.9, 3.1, 0.4, 14.0, 0.7])  # Chosen
+   close = ranges < 1.0
+   print(close)
+   print(ranges[close])
+   print(close.sum(), np.flatnonzero(close))
 
-       total_robots = 0  # A class attribute: one value, shared
-
-       def __init__(self, name: str, battery: int = 100):
-           self.name = name  # Instance attributes: one per object
-           self.battery = battery
-           Robot.total_robots += 1
-
-
-   scout = Robot("Scout")
-   hauler = Robot("Hauler", 60)
-   print(vars(scout))
-   print(vars(hauler))
-
-.. output: attributes_demo.txt 1-2
+.. output: masks_demo.txt 1-3
 
 .. code-block:: text
 
-   {'name': 'Scout', 'battery': 100}
-   {'name': 'Hauler', 'battery': 60}
+   [False  True False  True False  True]
+   [0.9 0.4 0.7]
+   3 [1 3 5]
 
-``vars(scout)`` returns the object's namespace, a dictionary from
-attribute names to objects (Memory reading, "Names Live in
-Namespaces"). Each object has its own.
+- ``ranges < 1.0`` compares every item and gives an array of ``bool``,
+  the same shape: a **Boolean mask**.
+- ``ranges[close]`` keeps the items where the mask is ``True``: 0.9,
+  0.4, and 0.7.
+- ``close.sum()`` counts the ``True`` items (each counts as 1).
+  ``np.flatnonzero()`` gives their positions: 1, 3, and 5.
 
-A Class Attribute Is Shared by Every Object
--------------------------------------------
+.. _l5-combine-tests:
 
-.. code: lecture6/attributes_demo.py 19-20
+Combine Tests with &, \|, and ~
+-------------------------------
+
+.. code: lecture6/masks_demo.py 11-15
 
 .. code-block:: python
 
-   print(Robot.total_robots, scout.total_robots)
-   print("total_robots" in vars(scout), "total_robots" in vars(Robot))
+   # Combine tests with & (and), | (or), and ~ (not), in parentheses
+   valid = (ranges >= 0.12) & (ranges <= 12.0)
+   print(valid)
+   print(ranges[valid & ~close])
+   print(ranges[(ranges < 0.5) | (ranges > 12.0)])
 
-.. output: attributes_demo.txt 3-4
+.. output: masks_demo.txt 4-6
 
 .. code-block:: text
 
-   2 2
-   False True
+   [ True  True  True  True False  True]
+   [2.5 3.1]
+   [ 0.4 14. ]
 
-- ``total_robots = 0`` in the class body is a **class attribute**: one
-  name in the class's namespace, not in any object's. Two calls to
-  ``__init__`` added 1 each: 2.
-- ``scout.total_robots`` also reads 2, although ``"total_robots"`` is
-  not in ``vars(scout)``: `Python Looks in the Object First, Then in
-  Its Class`_.
-- The search never goes from the class to an object: ``Robot.name``
-  raises ``AttributeError: type object 'Robot' has no attribute
-  'name'`` (``lecture6/errors/instance_attr_on_class.py``).
-- The tutorial: "instance variables are for data unique to each
-  instance and class variables are for attributes and methods shared by
-  all instances of the class".
+- ``&`` is "and", ``|`` is "or", ``~`` is "not", item by item. Each test
+  goes in parentheses (`& Runs Before >=, So Each Test Needs
+  Parentheses`_).
+- ``valid``: from 0.12 to 12.0 m, the lidar of Lecture 2. Only 14.0
+  fails.
+- ``valid & ~close``: valid and not closer than 1.0 m, so 2.5 and 3.1.
+- A mask selects a copy, not a view. NumPy's guide: "Advanced indexing,
+  on the other hand, always creates copies."
 
-Python Looks in the Object First, Then in Its Class
----------------------------------------------------
+and Does Not Work on Arrays
+---------------------------
 
-.. figure:: /_static/images/l6/class_lookup.svg
-   :alt: A gray box at the left, the module's namespace, holds the names scout and Robot. Tag 1: scout has an arrow to a red box, a Robot object, that holds its own names name and battery, with arrows to a str object 'Scout' and an int object 100. Tag 2: Robot has an arrow to a red box, the class object, of type type, that holds the names total_robots, with an arrow to an int object 2, and __init__, with an arrow to a function object. Tag 3: a dashed arrow from the Robot object down to the class object: the object's link to its class.
-   :width: 70%
-
-   1: the object's namespace, ``vars(scout)``. 2: the class's namespace,
-   ``vars(Robot)``. 3: the object's link to its class, ``type(scout)``.
-
-- ``scout.battery``: found at 1. ``scout.total_robots``: not at 1, so
-  Python follows 3 and finds it at 2.
-- Methods are found the same way: ``__init__`` is a name in the class,
-  used by every object.
-
-Assigning Through an Object Makes an Instance Attribute
--------------------------------------------------------
-
-.. code: lecture6/attributes_demo.py 22-25
+.. code: lecture6/errors/and_on_arrays.py all
 
 .. code-block:: python
+   :caption: lecture6/errors/and_on_arrays.py
 
-   # Assigning through an object makes an instance attribute
-   scout.total_robots = 99
-   print(scout.total_robots, hauler.total_robots, Robot.total_robots)
-   print(vars(scout))
+   import numpy as np
 
-.. output: attributes_demo.txt 5-6
+   ranges = np.array([2.5, 0.9, 14.0])
+   valid = ranges >= 0.12 and ranges <= 12.0
+   print(valid)
 
-.. code-block:: text
-
-   99 2 2
-   {'name': 'Scout', 'battery': 100, 'total_robots': 99}
-
-- Reading looks in the object, then the class. Assigning always writes
-  to the object's own namespace.
-- ``scout.total_robots = 99`` adds ``total_robots`` to ``scout``'s
-  namespace. It hides the class attribute for ``scout`` only; ``hauler``
-  and ``Robot`` still read 2.
-- So ``__init__`` writes ``Robot.total_robots += 1``. With
-  ``self.total_robots += 1``, each object would read 0 from the class
-  and keep 1 for itself, and the class would stay at 0.
-
-A Misspelled Name: Assigning Works, Reading Fails
--------------------------------------------------
-
-.. code: lecture6/attributes_demo.py 27-29
-
-.. code-block:: python
-
-   # A misspelled name in an assignment makes one more attribute
-   hauler.batery = 50
-   print(hauler.battery, vars(hauler))
-
-.. output: attributes_demo.txt 7
-
-.. code-block:: text
-
-   60 {'name': 'Hauler', 'battery': 60, 'batery': 50}
-
-.. code: lecture6/errors/misspelled_read.py all
-
-.. code-block:: python
-   :caption: lecture6/errors/misspelled_read.py
-
-   class Robot:
-       def __init__(self, name: str, battery: int = 100):
-           self.name = name
-           self.battery = battery
-
-
-   scout = Robot("Scout")
-   print(scout.batery)
-
-.. output: err_misspelled_read.txt all short
+.. output: err_and_on_arrays.txt all short
 
 .. code-block:: text
 
    Traceback (most recent call last):
-     File ".../misspelled_read.py", line 8, in <module>
-       print(scout.batery)
-             ^^^^^^^^^^^^
-   AttributeError: 'Robot' object has no attribute 'batery'. Did you mean: 'battery'?
+     File ".../and_on_arrays.py", line 4, in <module>
+       valid = ranges >= 0.12 and ranges <= 12.0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
 
-- An assignment with a misspelled name adds a new attribute, ``batery``,
-  with no error; ``battery`` keeps 60.
-- Reading a name that exists nowhere raises ``AttributeError``, and
-  Python suggests the closest name.
-- Lecture 7's ``__slots__`` makes the misspelled assignment an
-  ``AttributeError`` too.
+- ``and`` needs one ``True`` or ``False``. An array of 3 Booleans is not
+  one answer, so NumPy refuses to pick one.
+- Use ``&`` for item-by-item "and". ``.any()`` and ``.all()`` turn a
+  mask into one answer: is any item ``True``, or are all?
 
-Create Every Attribute in __init__
-----------------------------------
+& Runs Before >=, So Each Test Needs Parentheses
+------------------------------------------------
 
-.. code: lecture6/errors/attr_outside_init.py all
+.. code: lecture6/errors/mask_precedence.py all
 
 .. code-block:: python
-   :caption: lecture6/errors/attr_outside_init.py
+   :caption: lecture6/errors/mask_precedence.py
 
-   class Robot:
-       def __init__(self, name: str):
-           self.name = name
+   import numpy as np
 
-       def perform_task(self, task: str) -> None:
-           self.last_task = task  # Made only when this method runs
+   ranges = np.array([2.5, 0.9, 14.0])
+   valid = ranges >= 0.12 & ranges <= 12.0
+   print(valid)
 
-       def report(self) -> None:
-           print(self.name, self.last_task)
-
-
-   scout = Robot("Scout")
-   scout.report()
-
-.. output: err_attr_outside_init.txt all short
+.. output: err_mask_precedence.txt all short
 
 .. code-block:: text
 
    Traceback (most recent call last):
-     File ".../attr_outside_init.py", line 13, in <module>
-       scout.report()
-     File ".../attr_outside_init.py", line 9, in report
-       print(self.name, self.last_task)
-                        ^^^^^^^^^^^^^^
-   AttributeError: 'Robot' object has no attribute 'last_task'
+     File ".../mask_precedence.py", line 4, in <module>
+       valid = ranges >= 0.12 & ranges <= 12.0
+                         ~~~~~^~~~~~~~
+   TypeError: ufunc 'bitwise_and' not supported for the input types, and the inputs could not be safely coerced to any supported types according to the casting rule ''safe''
 
-``last_task`` exists only after ``perform_task()`` has run once. Write
-``self.last_task = None`` in ``__init__``, so every attribute is listed
-in one place.
+- In Python's `precedence table
+  <https://docs.python.org/3.12/reference/expressions.html#operator-precedence>`_,
+  ``&`` binds more tightly than the comparisons. Python reads line 4 as
+  ``ranges >= (0.12 & ranges) <= 12.0``.
+- ``0.12 & ranges`` runs first. ``&`` on floats is not defined, so
+  NumPy raises the ``TypeError``.
+- The fix is the one in :ref:`l5-combine-tests`:
+  ``(ranges >= 0.12) & (ranges <= 12.0)``.
 
-A List as a Class Attribute Is One List for Every Object
---------------------------------------------------------
+A Mask Can Change Items, and np.where() Picks Item by Item
+----------------------------------------------------------
 
-.. code: lecture6/errors/shared_log.py all
+.. code: lecture6/masks_demo.py 17-21
 
 .. code-block:: python
-   :caption: lecture6/errors/shared_log.py
 
-   class Robot:
-       log = []  # A class attribute: one list for every robot
+   # Assign through a mask, in a copy
+   capped = ranges.copy()
+   capped[~valid] = 12.0
+   print(capped)
+   print(np.where(valid, ranges, np.nan))
 
-       def __init__(self, name: str):
-           self.name = name
-
-       def perform_task(self, task: str) -> None:
-           self.log.append(task)
-
-
-   scout = Robot("Scout")
-   hauler = Robot("Hauler")
-   scout.perform_task("pick widget")
-   print(hauler.log, scout.log is hauler.log)
-
-.. output: err_shared_log.txt all
+.. output: masks_demo.txt 7-8
 
 .. code-block:: text
 
-   ['pick widget'] True
+   [ 2.5  0.9  3.1  0.4 12.   0.7]
+   [2.5 0.9 3.1 0.4 nan 0.7]
 
-- ``self.log.append(task)`` does not assign ``log``: it finds the
-  class's list and changes it. Every robot sees ``"pick widget"``, as
-  with Lecture 4's mutable default.
-- The fix: ``self.log = []`` in ``__init__``, one list per robot.
+- ``capped[~valid] = 12.0`` assigns 12.0 to every invalid item of the
+  copy. ``ranges`` keeps its 14.0.
+- ``np.where(cond, a, b)`` takes the item of ``a`` where ``cond`` is
+  ``True``, and of ``b`` where it is ``False``. A number is used for
+  every item.
+- ``np.nan`` is "not a number", a float that marks a missing value.
+  `A Laser Scan as an Array`_ meets it in the lecture's scan.
 
-Ruff reports it:
+An Array of Positions Selects Items: The 3 Nearest
+--------------------------------------------------
 
-.. output: ruff_shared_log.txt all
+.. code: lecture6/masks_demo.py 23-26
+
+.. code-block:: python
+
+   # An array of positions also selects items: here, the 3 nearest
+   order = np.argsort(ranges)
+   print(order)
+   print(ranges[order[:3]])
+
+.. output: masks_demo.txt 9-10
 
 .. code-block:: text
-   :caption: uv run ruff check lecture6/errors/shared_log.py
 
-   RUF012 Mutable default value for class attribute
-    --> lecture6/errors/shared_log.py:2:11
-     |
-   1 | class Robot:
-   2 |     log = []  # A class attribute: one list for every robot
-     |           ^^
-   3 |
-   4 |     def __init__(self, name: str):
-     |
-   help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+   [3 5 1 0 2 4]
+   [0.4 0.7 0.9]
 
-   Found 1 error.
+- ``np.argsort()`` returns the positions that would sort the array:
+  ``ranges[3]`` = 0.4 is smallest, then ``ranges[5]`` = 0.7, then
+  ``ranges[1]`` = 0.9.
+- ``ranges[order[:3]]``: an array of positions as the index picks those
+  items, in that order. Like a mask, it selects a copy.
 
 Exercise 1 on the :doc:`exercises page <l6_exercises>` practices this
 section and the one before it.
 
 
-Dunder Methods
+Vectorized Operations and Broadcasting
 ====================================================
 
-__str__ Sets the Text print() Shows
------------------------------------
+A Universal Function Works on Every Item
+----------------------------------------
 
-.. code: lecture6/str_demo.py 4-18
+.. code: lecture6/vectorized_demo.py 5-10
 
 .. code-block:: python
-   :caption: From lecture6/str_demo.py
+   :caption: From lecture6/vectorized_demo.py
 
-   class Robot:
-       """A robot in the competition."""
+   # Element by element, with no loop (offsets chosen for this example)
+   dx = np.array([3.0, 0.5, 1.0])  # m
+   dy = np.array([4.0, 0.0, 2.0])  # m
+   print(np.sqrt(dx**2 + dy**2))
+   print(np.hypot(dx, dy))
+   print(np.degrees(np.arctan2(dy, dx)))
 
-       def __init__(self, name: str, battery: int = 100):
-           self.name = name
-           self.battery = battery
-
-       def __str__(self) -> str:
-           return f"{self.name} ({self.battery}%)"
-
-
-   scout = Robot("Scout", 80)
-   print(scout)
-   print(str(scout), f"Robot: {scout}")
-   print([scout])
-
-.. output: str_demo.txt all
+.. output: vectorized_demo.txt 1-3
 
 .. code-block:: text
 
-   Scout (80%)
-   Scout (80%) Robot: Scout (80%)
-   [<__main__.Robot object at 0x7b0267d7a5a0>]
+   [5.         0.5        2.23606798]
+   [5.         0.5        2.23606798]
+   [53.13010235  0.         63.43494882]
 
-- A **dunder method** ("double underscore") such as ``__str__`` is
-  called by Python from a built-in operation.
-- ``print()``, ``str()`` and f-strings call ``__str__``. A list uses
-  ``__repr__`` for its items: still the default.
+- NumPy (`Universal functions
+  <https://numpy.org/doc/1.26/reference/ufuncs.html>`_): "A universal
+  function (or ufunc for short) is a function that operates on ndarrays
+  in an element-by-element fashion".
+- Three offsets at once: ``(3, 4)`` is 5.0 m away, √(3² + 4²) = 5.
+  ``np.hypot(dx, dy)`` computes the same length in one call.
+- ``np.arctan2(dy, dx)``, ``y`` first: the direction of ``(dx, dy)``
+  from the x axis, in radians. ``np.degrees()`` converts.
 
-__repr__ Sets the Text for Developers
--------------------------------------
+A Reduction Turns Many Numbers into One
+---------------------------------------
 
-``Robot`` has both methods; ``Sensor`` has only ``__repr__``.
-
-.. code: lecture6/repr_demo.py 4-34
+.. code: lecture6/vectorized_demo.py 12-14
 
 .. code-block:: python
-   :caption: From lecture6/repr_demo.py
 
-   class Robot:
-       """A robot in the competition."""
+   # Reductions: one number from many
+   ranges = np.array([2.5, 0.9, 3.1, 1.2])
+   print(ranges.sum(), ranges.mean(), ranges.min(), ranges.argmin())
 
-       def __init__(self, name: str, battery: int = 100):
-           self.name = name
-           self.battery = battery
-
-       def __repr__(self) -> str:
-           return f"Robot({self.name!r}, battery={self.battery})"
-
-       def __str__(self) -> str:
-           return f"{self.name} ({self.battery}%)"
-
-
-   class Sensor:
-       """A range sensor, with __repr__ only."""
-
-       def __init__(self, kind: str, range_m: float):
-           self.kind = kind
-           self.range_m = range_m
-
-       def __repr__(self) -> str:
-           return f"Sensor({self.kind!r}, {self.range_m})"
-
-
-   scout = Robot("Scout", 80)
-   print(repr(scout))
-   print([scout, Robot("Hauler")])
-   print(f"{scout} and {scout!r}")
-   lidar = Sensor("lidar", 12.0)  # 12.0 m: the lidar of Lecture 2
-   print(lidar, str(lidar))
-
-.. output: repr_demo.txt all
+.. output: vectorized_demo.txt 4
 
 .. code-block:: text
 
-   Robot('Scout', battery=80)
-   [Robot('Scout', battery=80), Robot('Hauler', battery=100)]
-   Scout (80%) and Robot('Scout', battery=80)
-   Sensor('lidar', 12.0) Sensor('lidar', 12.0)
+   7.7 1.925 0.9 1
 
-- The reference
-  (`object.__repr__ <https://docs.python.org/3.12/reference/datamodel.html#object.__repr__>`_):
-  ``__repr__`` "should look like a valid Python expression that could be
-  used to recreate an object with the same value".
-  ``Robot('Scout', battery=80)`` does.
-- ``!r`` in an f-string calls ``repr()`` on the value, so a string keeps
-  its quotes.
-- ``Sensor`` has no ``__str__``, so ``print()`` and ``str()`` use its
-  ``__repr__``.
+- ``.sum()``: 2.5 + 0.9 + 3.1 + 1.2 = 7.7. ``.mean()``: 7.7 / 4 = 1.925.
+- ``.min()`` gives the smallest value, 0.9. ``.argmin()`` gives its
+  position, 1. ``.max()`` and ``.argmax()`` work the same way.
+- The built-in ``min()`` and ``sum()`` also accept an array, but they
+  take its items one at a time, and NumPy makes a ``numpy.float64``
+  object for each. The methods work on the numbers directly.
 
-Which Method Each Operation Calls
----------------------------------
+axis Says Which Way a Reduction Runs
+------------------------------------
+
+.. code: lecture6/vectorized_demo.py 16-26
+
+.. code-block:: python
+
+   # axis: the direction a reduction runs in
+   # fmt: off
+   poses = np.array([  # x (m), y (m), theta (rad), as in indexing_demo.py
+       [0.0, 0.0, 0.00],
+       [1.0, 0.0, 0.00],
+       [2.0, 0.5, 0.46],
+       [2.5, 1.5, 1.11],
+   ])
+   # fmt: on
+   print(poses.mean(axis=0))
+   print(poses.max(axis=1))
+
+.. output: vectorized_demo.txt 5-6
+
+.. code-block:: text
+
+   [1.375  0.5    0.3925]
+   [0.  1.  2.  2.5]
+
+.. figure:: /_static/images/l5/axis.svg
+   :alt: A 4 by 3 grid of poses: rows 0.0 0.0 0.00; 1.0 0.0 0.00; 2.0 0.5 0.46; 2.5 1.5 1.11. Tag 1: an arrow runs down each column to a row of three means below the grid, 1.375, 0.5 and 0.3925 (axis=0). Tag 2: an arrow runs along each row to a column of four maxima at the right, 0.0, 1.0, 2.0 and 2.5 (axis=1).
+   :width: 60%
+
+   1: ``axis=0``, down each column. 2: ``axis=1``, along each row.
+
+- ``axis=0`` runs over the rows and leaves one value per column: the
+  mean ``x`` is (0.0 + 1.0 + 2.0 + 2.5) / 4 = 1.375.
+- ``axis=1`` runs over the columns and leaves one value per row: the
+  largest of each pose's three numbers.
+
+np.cumsum() Adds Up Steps, np.diff() Takes Them Apart
+-----------------------------------------------------
+
+.. code: lecture6/vectorized_demo.py 28-31
+
+.. code-block:: python
+
+   # cumsum: running totals, here of the distances a wheel reports
+   steps = np.array([0.1, 0.1, 0.2, 0.2])  # m per step, chosen
+   print(np.cumsum(steps))
+   print(np.diff(np.cumsum(steps)))
+
+.. output: vectorized_demo.txt 7-8
+
+.. code-block:: text
+
+   [0.1 0.2 0.4 0.6]
+   [0.1 0.2 0.2]
+
+- ``np.cumsum()`` gives the running total: 0.1, then 0.1 + 0.1 = 0.2,
+  then 0.2 + 0.2 = 0.4, then 0.4 + 0.2 = 0.6. That is the distance
+  driven after each step.
+- ``np.diff()`` gives the difference between neighbors: the steps again,
+  without the first one. The result has one item fewer.
+- Odometry adds up small steps in the same way. `Plotting with
+  Matplotlib`_ builds a whole path with ``np.cumsum()``.
+
+Broadcasting Uses a Number for Every Item
+-----------------------------------------
+
+.. code: lecture6/broadcasting_demo.py 5-7
+
+.. code-block:: python
+   :caption: From lecture6/broadcasting_demo.py
+
+   # An array and a number: the number is used for every item
+   ranges = np.array([2.5, 0.9, 3.1])
+   print(ranges - 0.1)
+
+.. output: broadcasting_demo.txt 1
+
+.. code-block:: text
+
+   [2.4 0.8 3. ]
+
+- **Broadcasting** lets one operation combine arrays of different
+  shapes. NumPy's guide (`Broadcasting
+  <https://numpy.org/doc/1.26/user/basics.broadcasting.html>`_): "The
+  term broadcasting describes how NumPy treats arrays with different
+  shapes during arithmetic operations."
+- The simplest case: ``ranges - 0.1`` uses the number 0.1 for every
+  item, as ``ranges * 100`` did in `One Array Expression Replaces a Loop
+  over a List`_.
+
+Broadcasting Uses One Row for Every Row
+---------------------------------------
+
+.. code: lecture6/broadcasting_demo.py 9-15
+
+.. code-block:: python
+
+   # A (3, 2) array minus a (2,) array: the row is used for every row
+   points = np.array([[1.0, 2.0], [3.0, 1.0], [4.0, 4.0]])  # x, y (m)
+   robot = np.array([1.0, 1.0])  # Chosen for this example
+   rel = points - robot
+   print(rel.shape)
+   print(rel)
+   print(np.linalg.norm(rel, axis=1))
+
+.. output: broadcasting_demo.txt 2-6
+
+.. code-block:: text
+
+   (3, 2)
+   [[0. 1.]
+    [2. 0.]
+    [3. 3.]]
+   [1.         2.         4.24264069]
+
+- ``points`` has shape ``(3, 2)``, ``robot`` has ``(2,)``. NumPy uses
+  the one row of ``robot`` for each of the 3 rows: each point relative
+  to the robot.
+- ``np.linalg.norm(rel, axis=1)``: the length of each row. ``(3, 3)`` is
+  √(9 + 9) = 4.24 m from the robot.
+
+The Broadcasting Rule Compares Shapes from the Right
+----------------------------------------------------
+
+NumPy: "When operating on two arrays, NumPy compares their shapes
+element-wise. It starts with the trailing (i.e. rightmost) dimension and
+works its way left. Two dimensions are compatible when they are equal,
+or one of them is 1." The same page adds: "missing dimensions are
+assumed to have size one." Each size of the result is the larger of the
+two.
 
 .. list-table::
    :header-rows: 1
-   :widths: 45 55
+   :widths: 25 25 25 25
    :class: compact-table
 
-   * - Operation
-     - Method called
-   * - ``print(x)``, ``str(x)``, ``f"{x}"``
-     - ``__str__``, or ``__repr__`` if the class has no ``__str__``
-   * - ``repr(x)``, ``f"{x!r}"``
-     - ``__repr__``
-   * - ``print([x])``: an item of a list, tuple, or dictionary
-     - ``__repr__``
-   * - A class with neither
-     - The default: ``<__main__.Robot object at 0x...>``
+   * - Shapes
+     - Rightmost
+     - Next
+     - Result
+   * - ``(3, 2)`` and ``(2,)``
+     - 2 and 2: equal
+     - 3 and missing (1)
+     - ``(3, 2)``
+   * - ``(3, 1)`` and ``(4,)``
+     - 1 and 4: one is 1
+     - 3 and missing (1)
+     - ``(3, 4)``
+   * - ``(3,)`` and ``(2,)``
+     - 3 and 2: neither
+     -
+     - ``ValueError``
 
-Write ``__repr__`` for every class: it is what you see in lists, in the
-debugger, and in error messages. Add ``__str__`` when users need a
-shorter text. Both must return a ``str``.
+A Column against a Row Gives a Table
+------------------------------------
 
-Without __eq__, == Compares Identity; Without __lt__, sorted() Fails
---------------------------------------------------------------------
-
-.. code: lecture6/errors/default_eq.py all
+.. code: lecture6/broadcasting_demo.py 17-23
 
 .. code-block:: python
-   :caption: lecture6/errors/default_eq.py
 
-   class Sensor:
-       def __init__(self, kind: str, range_m: float):
-           self.kind = kind
-           self.range_m = range_m
+   # A (3, 1) column against a (4,) row gives a (3, 4) table
+   robots_x = np.array([[0.0], [2.5], [5.5]])  # 3 robots on a line (m)
+   goals_x = np.array([1.0, 3.0, 4.0, 6.0])  # 4 goals on that line (m)
+   dist = np.abs(robots_x - goals_x)
+   print(dist.shape)
+   print(dist)
+   print(dist.argmin(axis=1))
 
-
-   lidar = Sensor("lidar", 12.0)
-   same = lidar  # A second name for the same object
-   print(lidar == Sensor("lidar", 12.0), lidar == same)
-   print(sorted([lidar, Sensor("sonar", 4.0)]))
-
-.. output: err_default_eq.txt all short
+.. output: broadcasting_demo.txt 7-11
 
 .. code-block:: text
 
-   False True
+   (3, 4)
+   [[1.  3.  4.  6. ]
+    [1.5 0.5 1.5 3.5]
+    [4.5 2.5 1.5 0.5]]
+   [0 1 3]
+
+.. figure:: /_static/images/l5/broadcasting.svg
+   :alt: Three 3 by 4 grids. Tag 1, robots_x, shape (3, 1): the column 0.0, 2.5, 5.5, with faded copies of it in the other three columns. Tag 2, goals_x, shape (4,): the row 1.0, 3.0, 4.0, 6.0, with faded copies of it in the other two rows. A minus sign between them and an arrow to tag 3, dist, shape (3, 4), the absolute differences: rows 1.0 3.0 4.0 6.0; 1.5 0.5 1.5 3.5; 4.5 2.5 1.5 0.5.
+   :width: 100%
+
+   1: ``robots_x``, shape ``(3, 1)``: its one column is used for all 4
+   columns (dashed copies). 2: ``goals_x``, shape ``(4,)``: its one row
+   is used for all 3 rows (dashed copies). 3: ``dist``, shape
+   ``(3, 4)``: ``np.abs()`` of tag 1 minus tag 2, item by item.
+
+- 3 robots and 4 goals on one line, positions in meters (chosen for this
+  example).
+- Row ``r``, column ``g`` holds the distance from robot ``r`` to goal
+  ``g``. Row 1, column 1: robot 1 at 2.5 m, goal 1 at 3.0 m, so 0.5 m.
+- ``dist.argmin(axis=1)``: the nearest goal of each robot, 0, 1, and 3.
+- NumPy does not store the dashed copies: it reads the same column or
+  row again. No copies of the inputs are made.
+
+Shapes That Do Not Match Raise ValueError
+-----------------------------------------
+
+.. code: lecture6/errors/broadcast_mismatch.py all
+
+.. code-block:: python
+   :caption: lecture6/errors/broadcast_mismatch.py
+
+   import numpy as np
+
+   ranges = np.array([2.5, 0.9, 3.1])
+   offsets = np.array([0.1, 0.2])
+   print(ranges - offsets)
+
+.. output: err_broadcast_mismatch.txt all short
+
+.. code-block:: text
+
    Traceback (most recent call last):
-     File ".../default_eq.py", line 10, in <module>
-       print(sorted([lidar, Sensor("sonar", 4.0)]))
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   TypeError: '<' not supported between instances of 'Sensor' and 'Sensor'
-
-- The reference: "By default, ``object`` implements ``__eq__()`` by
-  using ``is``". Two sensors with the same values are two objects, so
-  ``==`` gives ``False``.
-- "order comparisons raise ``TypeError``", so ``sorted()`` fails on the
-  first ``<``.
-
-__eq__ Compares Values, and Returns NotImplemented for Other Types
-------------------------------------------------------------------
-
-.. code: lecture6/sensor_compare.py 4-28
-
-.. code-block:: python
-   :caption: From lecture6/sensor_compare.py
-
-   class Sensor:
-       """A range sensor: its kind and its range in meters."""
-
-       def __init__(self, kind: str, range_m: float):
-           self.kind = kind
-           self.range_m = range_m
-
-       def __repr__(self) -> str:
-           return f"Sensor({self.kind!r}, {self.range_m})"
-
-       def __eq__(self, other):
-           if not isinstance(other, Sensor):
-               return NotImplemented
-           return self.kind == other.kind and self.range_m == other.range_m
-
-       def __lt__(self, other):
-           if not isinstance(other, Sensor):
-               return NotImplemented
-           return self.range_m < other.range_m
-
-
-   # Ranges in meters, chosen for this example
-   lidar = Sensor("lidar", 12.0)
-   print(lidar == Sensor("lidar", 12.0), lidar is Sensor("lidar", 12.0))
-   print(lidar == "lidar", lidar != Sensor("sonar", 4.0))
-
-.. output: sensor_compare.txt 1-2
-
-.. code-block:: text
-
-   True False
-   False True
-
-- ``a == b`` calls ``a.__eq__(b)``. Equal values now give ``True``;
-  ``is`` still gives ``False``.
-- ``NotImplemented`` is a value, not an error: Python then tries the
-  other operand, and ``==`` falls back to ``is``: ``False``.
-- The reference: for ``__ne__``, "by default it delegates to
-  ``__eq__()`` and inverts the result unless it is ``NotImplemented``".
-
-__lt__ Lets sorted(), min(), and > Compare Sensors
---------------------------------------------------
-
-.. code: lecture6/sensor_compare.py 30-32
-
-.. code-block:: python
-
-   sensors = [lidar, Sensor("sonar", 4.0), Sensor("camera", 10.0)]
-   print(sorted(sensors))
-   print(min(sensors), lidar > Sensor("camera", 10.0))
-
-.. output: sensor_compare.txt 3-4
-
-.. code-block:: text
-
-   [Sensor('sonar', 4.0), Sensor('camera', 10.0), Sensor('lidar', 12.0)]
-   Sensor('sonar', 4.0) True
-
-- ``sorted()`` and ``min()`` compare items with ``<`` only: by range,
-  4.0 m, 10.0 m, 12.0 m.
-- ``>``: ``Sensor`` defines no ``__gt__``, and the default one returns
-  ``NotImplemented``, so Python calls the reflected method: the camera's
-  ``__lt__``, with ``lidar`` as ``other``. The reference: "``__lt__()``
-  and ``__gt__()`` are each other's reflection".
-
-A Class with __eq__ and No __hash__ Cannot Go in a Set
-------------------------------------------------------
-
-.. code: lecture6/errors/unhashable.py all
-
-.. code-block:: python
-   :caption: lecture6/errors/unhashable.py
-
-   class Sensor:
-       def __init__(self, kind: str, range_m: float):
-           self.kind = kind
-           self.range_m = range_m
-
-       def __eq__(self, other):
-           if not isinstance(other, Sensor):
-               return NotImplemented
-           return self.kind == other.kind and self.range_m == other.range_m
-
-
-   print(Sensor.__hash__)
-   mounted = {Sensor("lidar", 12.0)}
-
-.. output: err_unhashable.txt all short
-
-.. code-block:: text
-
-   None
-   Traceback (most recent call last):
-     File ".../unhashable.py", line 13, in <module>
-       mounted = {Sensor("lidar", 12.0)}
-                 ^^^^^^^^^^^^^^^^^^^^^^^
-   TypeError: unhashable type: 'Sensor'
-
-- The reference
-  (`object.__hash__ <https://docs.python.org/3.12/reference/datamodel.html#object.__hash__>`_):
-  "A class that overrides ``__eq__()`` and does not define
-  ``__hash__()`` will have its ``__hash__()`` implicitly set to
-  ``None``."
-- Set items and dictionary keys must be hashable (Lecture 3), so these
-  sensors cannot be either. A class whose objects never change can
-  define ``__hash__``; Lecture 7's data classes can write it for you.
-
-__add__, __mul__, __rmul__, and __abs__ for a 2D Vector
--------------------------------------------------------
-
-.. code: lecture6/vec2_demo.py all
-
-.. code-block:: python
-   :caption: lecture6/vec2_demo.py
-
-   """+, *, and abs() for a 2D vector class."""
-
-   import math
-
-
-   class Vec2:
-       """A 2D vector, in meters."""
-
-       def __init__(self, x: float, y: float):
-           self.x = x
-           self.y = y
-
-       def __repr__(self) -> str:
-           return f"Vec2({self.x}, {self.y})"
-
-       def __add__(self, other):
-           if not isinstance(other, Vec2):
-               return NotImplemented
-           return Vec2(self.x + other.x, self.y + other.y)
-
-       def __mul__(self, k):
-           if not isinstance(k, (int, float)):
-               return NotImplemented
-           return Vec2(self.x * k, self.y * k)
-
-       def __rmul__(self, k):
-           return self.__mul__(k)
-
-       def __abs__(self) -> float:
-           return math.hypot(self.x, self.y)
-
-
-   # Positions and steps in meters, chosen for this example
-   start = Vec2(1.0, 2.0)
-   step = Vec2(0.5, 0.0)
-   print(start + step, step * 4, 4 * step)
-   print(start + 4 * step, abs(Vec2(3.0, 4.0)))
-   print(start + 3)  # No rule for Vec2 + int: TypeError
-
-.. output: vec2_demo.txt all short
-
-.. code-block:: text
-
-   Vec2(1.5, 2.0) Vec2(2.0, 0.0) Vec2(2.0, 0.0)
-   Vec2(3.0, 2.0) 5.0
-   Traceback (most recent call last):
-     File ".../vec2_demo.py", line 38, in <module>
-       print(start + 3)  # No rule for Vec2 + int: TypeError
-             ~~~~~~^~~
-   TypeError: unsupported operand type(s) for +: 'Vec2' and 'int'
-
-- ``a + b`` calls ``a.__add__(b)``; ``a * k`` calls ``a.__mul__(k)``.
-  Each returns a new ``Vec2`` and leaves both operands unchanged.
-- A vector times a vector is not defined here, so ``__mul__`` returns
-  ``NotImplemented`` for anything but a number.
-- ``4 * step`` first tries ``int``'s multiplication, which cannot
-  multiply a ``Vec2`` and returns ``NotImplemented``. Python then calls
-  ``step.__rmul__(4)``, the reflected method. The reference: the
-  reflected methods "are only called if the left operand does not
-  support the corresponding operation and the operands are of different
-  types."
-- ``start + 4 * step``: x is 1.0 + 4 × 0.5 = 3.0 m, y stays 2.0 m.
-  ``abs(Vec2(3.0, 4.0))`` calls ``__abs__``: √(3² + 4²) = 5.0 m.
-- ``start + 3``: ``Vec2.__add__`` and ``int``'s reflected addition both
-  return ``NotImplemented``, so Python raises ``TypeError``.
-- For many points, use a NumPy array (Lecture 5). A small class shows
-  how the operators work.
-
-len(), in, for, and bool() on a TaskLog
----------------------------------------
-
-.. code: lecture6/task_log_demo.py 4-29
-
-.. code-block:: python
-   :caption: From lecture6/task_log_demo.py
-
-   class TaskLog:
-       """The tasks a robot has done, in order."""
-
-       def __init__(self):
-           self.tasks = []
-
-       def add(self, task: str) -> None:
-           self.tasks.append(task)
-
-       def __len__(self) -> int:
-           return len(self.tasks)
-
-       def __contains__(self, task: str) -> bool:
-           return task in self.tasks
-
-       def __iter__(self):
-           return iter(self.tasks)
-
-
-   log = TaskLog()
-   print(len(log), bool(log))
-   log.add("pick widget")
-   log.add("carry crate")
-   print(len(log), bool(log), "carry crate" in log)
-   for task in log:
-       print("-", task)
-
-.. output: task_log_demo.txt all
-
-.. code-block:: text
-
-   0 False
-   2 True True
-   - pick widget
-   - carry crate
-
-- ``len(log)`` calls ``log.__len__()``, and ``x in log`` calls
-  ``log.__contains__(x)``.
-- A ``for`` loop calls ``__iter__``, which must return an iterator
-  (Lecture 3). The list's own iterator does the work.
-- Each method hands the work to the list: the caller uses a ``TaskLog``
-  and never sees the list.
-- ``bool(log)`` uses ``__len__``: a length of 0 is ``False``, as for an
-  empty list (Lecture 2). The reference: "an object that doesn't define
-  a ``__bool__()`` method and whose ``__len__()`` method returns zero is
-  considered to be false in a Boolean context".
-
-Exercise 2 on the :doc:`exercises page <l6_exercises>` practices this
-section.
-
-
-Abstraction and Encapsulation
+     File ".../broadcast_mismatch.py", line 5, in <module>
+       print(ranges - offsets)
+             ~~~~~~~^~~~~~~~~
+   ValueError: operands could not be broadcast together with shapes (3,) (2,) 
+
+- 3 and 2 are the rightmost sizes; they are not equal and neither is 1
+  (the table in `The Broadcasting Rule Compares Shapes from the
+  Right`_).
+- When a shape error appears, print the ``.shape`` of each operand
+  first.
+
+
+Vectors, Rotation Matrices, and 2D Transforms
 ====================================================
 
-Abstraction: Use What an Object Does, Not How It Does It
---------------------------------------------------------
+The Vector from a Robot to Its Goal
+-----------------------------------
 
-.. note::
-
-   **Abstraction** shows a caller what an object does and hides how it
-   does it. The caller depends on the object's **public interface**:
-   the methods and attributes it is meant to use, with their docstrings.
-
-- You call ``len(scan)`` and ``ranges.append(3.1)`` without reading how
-  lists and arrays store their items.
-- A caller of ``hauler.recharge()`` needs its docstring, "Fill the
-  battery to 100%", not its code. The class can change how it recharges
-  without changing any caller.
-- This lecture: docstrings, and the names a caller is meant to use
-  (`help() Lists the Public Interface`_). Lecture 7: abstract base
-  classes, which require a subclass to define a set of methods.
-
-Without Encapsulation, Any Line Can Break an Object
----------------------------------------------------
-
-.. code: lecture6/errors/battery_string.py all
+.. code: lecture6/transforms_demo.py 1-11
 
 .. code-block:: python
-   :caption: lecture6/errors/battery_string.py
+   :caption: From lecture6/transforms_demo.py
 
-   class Robot:
-       def __init__(self, name: str, battery: int = 100):
-           self.name = name
-           self.battery = battery
+   """Vectors, rotation matrices, and 2D transforms."""
 
-       def perform_task(self, task: str, minutes: int) -> None:
-           self.battery -= 2 * minutes
+   import numpy as np
+   from geometry import rot, transform
 
+   # The vector from a robot to a goal (positions chosen, in m)
+   robot = np.array([2.0, 1.0])
+   goal = np.array([5.0, 5.0])
+   d = goal - robot
+   print(d, np.linalg.norm(d))
+   print(np.degrees(np.arctan2(d[1], d[0])))
 
-   scout = Robot("Scout")
-   scout.battery = "full"  # Any code can assign any value
-   scout.perform_task("pick widget", 5)
-
-.. output: err_battery_string.txt all short
+.. output: transforms_demo.txt 1-2
 
 .. code-block:: text
 
-   Traceback (most recent call last):
-     File ".../battery_string.py", line 12, in <module>
-       scout.perform_task("pick widget", 5)
-     File ".../battery_string.py", line 7, in perform_task
-       self.battery -= 2 * minutes
-   TypeError: unsupported operand type(s) for -=: 'str' and 'int'
+   [3. 4.] 5.0
+   53.13010235415598
 
-- The bad value goes in at line 11; the error shows at line 7, inside
-  the method. In a large program, the two lines can be far apart.
-- **Encapsulation**: the class keeps its data with its methods and
-  checks every change. The rest of this section builds it.
+- A 2D **vector** is an array of 2 numbers. ``goal - robot`` is the step
+  from the robot to the goal: 3.0 m along x, 4.0 m along y.
+- ``np.linalg.norm(d)``: its length, √(3² + 4²) = 5.0 m.
+- ``np.arctan2(d[1], d[0])``: its direction, 53.13° counterclockwise
+  from the x axis. It gives the right angle in all four quadrants;
+  ``y / x`` alone cannot tell ``(1, 1)`` from ``(-1, -1)``.
+- ``geometry.py`` sits in ``lecture6/`` next to the program, so
+  ``from geometry import rot, transform`` finds it (Lecture 2, modules).
 
-raise Stops a Call That Gets a Bad Value
-----------------------------------------
+A Rotation Matrix Turns a Vector by an Angle
+--------------------------------------------
 
-.. code: lecture6/raise_demo.py all
+.. code: lecture6/geometry.py all
 
 .. code-block:: python
-   :caption: lecture6/raise_demo.py
+   :caption: lecture6/geometry.py
 
-   """raise stops __init__ when it gets a battery level out of range."""
+   """2D rotation matrices and homogeneous transforms."""
 
-
-   class Robot:
-       """A robot in the competition."""
-
-       def __init__(self, name: str, battery: int = 100):
-           if not 0 <= battery <= 100:
-               raise ValueError(f"battery must be 0 to 100, got {battery}")
-           self.name = name
-           self.battery = battery
+   import numpy as np
 
 
-   scout = Robot("Scout", 80)
-   print(scout.name, scout.battery)
-   hauler = Robot("Hauler", 150)
-   print("This line does not run")
+   def rot(theta):
+       """Return the 2x2 matrix that rotates a vector by theta (rad)."""
+       c, s = np.cos(theta), np.sin(theta)
+       return np.array([[c, -s], [s, c]])
 
-.. output: raise_demo.txt all short
+
+   def transform(x, y, theta):
+       """Return the transform of a frame at (x, y), turned by theta."""
+       T = np.eye(3)
+       T[:2, :2] = rot(theta)
+       T[:2, 2] = [x, y]
+       return T
+
+.. math::
+
+   R(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\
+   \sin\theta & \cos\theta \end{bmatrix}
+
+.. code: lecture6/transforms_demo.py 13-17
+
+.. code-block:: python
+
+   # Turn (1, 0) by 90 degrees: (0, 1)
+   R = rot(np.radians(90))
+   p = np.array([1.0, 0.0])
+   print(R @ p)
+   print(np.round(R @ p, 12))
+
+.. output: transforms_demo.txt 3-4
 
 .. code-block:: text
 
-   Scout 80
-   Traceback (most recent call last):
-     File ".../raise_demo.py", line 16, in <module>
-       hauler = Robot("Hauler", 150)
-                ^^^^^^^^^^^^^^^^^^^^
-     File ".../raise_demo.py", line 9, in __init__
-       raise ValueError(f"battery must be 0 to 100, got {battery}")
-   ValueError: battery must be 0 to 100, got 150
+   [6.123234e-17 1.000000e+00]
+   [0. 1.]
 
-- ``raise ValueError("...")`` makes an exception with that message and
-  stops the call: ``hauler`` is never bound, and the last ``print()``
-  never runs.
-- With no handler, Python prints the traceback and stops the program.
-- Pick the type that names the problem. The
-  `built-in exceptions <https://docs.python.org/3.12/library/exceptions.html>`_
-  page: ``ValueError`` is "Raised when an operation or function receives
-  an argument that has the right type but an inappropriate value";
-  ``TypeError`` is "Raised when an operation or function is applied to
-  an object of inappropriate type".
+- :math:`R(\theta)` turns a vector by :math:`\theta` counterclockwise.
+  ``@`` is the matrix product (Python's operator for it).
+- ``(1, 0)``, turned by 90°, is ``(0, 1)``. The first item prints as
+  ``6.123234e-17``: cos 90° in floating point is not exactly 0. Rounded
+  to 12 places, it is ``0.``
 
-try and except Handle an Exception
-----------------------------------
+@ Multiplies Matrices; * Multiplies Item by Item
+------------------------------------------------
 
-.. code: lecture6/try_demo.py 14-20
+.. code: lecture6/transforms_demo.py 18
 
 .. code-block:: python
-   :caption: From lecture6/try_demo.py, after the same class
 
-   for level in [80, 150, 5]:  # Battery levels, chosen for this example
-       try:
-           robot = Robot("Hauler", level)
-           print("Made", robot.name, "with", robot.battery)
-       except ValueError as err:
-           print("Not made:", err)
-   print("Done")
+   print(R * p)  # * multiplies item by item: not a rotation
 
-.. output: try_demo.txt all
+.. output: transforms_demo.txt 5-6
 
 .. code-block:: text
 
-   Made Hauler with 80
-   Not made: battery must be 0 to 100, got 150
-   Made Hauler with 5
-   Done
+   [[ 6.123234e-17 -0.000000e+00]
+    [ 1.000000e+00  0.000000e+00]]
 
-- Python runs the ``try`` block. If it raises a ``ValueError``, the rest
-  of the block is skipped and the ``except`` block runs, with ``err``
-  bound to the exception. Then the program goes on.
-- ``print(err)`` prints the message given to ``raise``.
-- PEP 8: "When catching exceptions, mention specific exceptions whenever
-  possible instead of using a bare ``except:`` clause". A bare
-  ``except:`` also hides your own bugs.
+- ``R * p`` broadcasts ``p`` to each row of ``R`` (shapes ``(2, 2)`` and
+  ``(2,)``) and multiplies item by item. The result is a ``(2, 2)``
+  array, not a vector.
+- ``R @ p`` sums each row's products: row 0 gives
+  cos 90° × 1 + (−sin 90°) × 0, row 1 gives sin 90° × 1 + cos 90° × 0.
 
-A Leading Underscore Marks a Name as Non-Public
------------------------------------------------
+.. warning::
 
-.. code: lecture6/underscore_demo.py all
+   For a rotation or any other matrix product, write ``@``. ``*`` runs
+   without an error and gives a different array.
 
-.. code-block:: python
-   :caption: lecture6/underscore_demo.py
-
-   """A leading underscore marks an attribute as non-public."""
-
-
-   class Robot:
-       """A robot in the competition."""
-
-       def __init__(self, name: str, battery: int = 100):
-           self._name = name  # Non-public: use the methods
-           self._battery = battery
-
-       def report(self) -> str:
-           return f"{self._name}: {self._battery}%"
-
-
-   scout = Robot("Scout")
-   print(scout.report())
-   scout._battery = 5  # Python allows it; Ruff's SLF001 reports it
-   print(scout.report())
-
-.. output: underscore_demo.txt all
-
-.. code-block:: text
-
-   Scout: 100%
-   Scout: 5%
-
-The tutorial
-(`Private Variables <https://docs.python.org/3.12/tutorial/classes.html#private-variables>`_):
-"a name prefixed with an underscore (e.g. ``_spam``) should be treated
-as a non-public part of the API". Python itself does not stop
-``scout._battery = 5``. Ruff reports it when you select its rule SLF001:
-
-.. output: ruff_slf001.txt all
-
-.. code-block:: text
-   :caption: uv run ruff check --select SLF001 lecture6/underscore_demo.py
-
-   SLF001 Private member accessed: `_battery`
-     --> lecture6/underscore_demo.py:17:1
-      |
-   15 | scout = Robot("Scout")
-   16 | print(scout.report())
-   17 | scout._battery = 5  # Python allows it; Ruff's SLF001 reports it
-      | ^^^^^^^^^^^^^^
-   18 | print(scout.report())
-      |
-
-   Found 1 error.
-
-Two Leading Underscores Change the Name
----------------------------------------
-
-.. code: lecture6/errors/mangled_name.py all
-
-.. code-block:: python
-   :caption: lecture6/errors/mangled_name.py
-
-   class Robot:
-       def __init__(self, battery: int = 100):
-           self.__battery = battery  # Two underscores: the name is mangled
-
-
-   scout = Robot()
-   print(vars(scout))
-   print(scout.__battery)
-
-.. output: err_mangled_name.txt all short
-
-.. code-block:: text
-
-   {'_Robot__battery': 100}
-   Traceback (most recent call last):
-     File ".../mangled_name.py", line 8, in <module>
-       print(scout.__battery)
-             ^^^^^^^^^^^^^^^
-   AttributeError: 'Robot' object has no attribute '__battery'
-
-- The tutorial: "Any identifier of the form ``__spam`` (at least two
-  leading underscores, at most one trailing underscore) is textually
-  replaced with ``_classname__spam``". This is **name mangling**.
-- Outside the class, ``scout.__battery`` is not found.
-  ``scout._Robot__battery`` still works: mangling avoids name clashes
-  with Lecture 7's subclasses; it does not hide data.
-- Use one underscore for non-public names.
-
-A Getter and a Setter Method Check Every Change
------------------------------------------------
-
-.. code: lecture6/getter_setter_demo.py all
-
-.. code-block:: python
-   :caption: lecture6/getter_setter_demo.py
-
-   """A getter and a setter method that checks every change."""
-
-
-   class Robot:
-       """A robot in the competition."""
-
-       def __init__(self, name: str, battery: int = 100):
-           self._name = name
-           self.set_battery(battery)
-
-       def get_battery(self) -> int:
-           return self._battery
-
-       def set_battery(self, value: int) -> None:
-           if not 0 <= value <= 100:
-               raise ValueError(f"battery must be 0 to 100, got {value}")
-           self._battery = value
-
-
-   scout = Robot("Scout")
-   scout.set_battery(scout.get_battery() - 30)
-   print(scout.get_battery())
-
-.. output: getter_setter_demo.txt all
-
-.. code-block:: text
-
-   70
-
-Every change, even in ``__init__``, goes through ``set_battery()``,
-which checks rule 1. The cost: callers write
-``scout.set_battery(scout.get_battery() - 30)`` instead of
-``scout.battery -= 30``.
-
-A Property Runs a Method When You Read an Attribute
----------------------------------------------------
-
-.. code: lecture6/robotics_competition/robot.py 20-28
-
-.. code-block:: python
-   :caption: From lecture6/robotics_competition/robot.py, the two getters
-
-       @property
-       def name(self) -> str:
-           """The robot's name. It cannot change (rule 5)."""
-           return self._name
-
-       @property
-       def battery(self) -> int:
-           """The battery level, in percent."""
-           return self._battery
-
-- The library reference
-  (`property <https://docs.python.org/3.12/library/functions.html#property>`_):
-  "The ``@property`` decorator turns the ``voltage()`` method into a
-  'getter' for a read-only attribute with the same name". Here: the
-  getters of ``name`` and ``battery``; ``battery`` gets a setter in the
-  next section.
-- ``scout.battery`` has no parentheses, but it calls the method, which
-  returns ``self._battery``. The value lives in the non-public
-  ``_battery``.
-- A line that starts with ``@`` is a decorator. Lecture 7 shows how
-  decorators work; here, use ``@property`` as shown.
-
-The Setter Checks Every Assignment, Even in __init__
-----------------------------------------------------
-
-.. code: lecture6/robotics_competition/robot.py 15-19,30-36
-
-.. code-block:: python
-
-       def __init__(self, name: str, battery: int = 100):
-           self._name = name
-           self.battery = battery  # Runs the battery setter
-           Robot.total_robots += 1
-
-       @battery.setter
-       def battery(self, value: int) -> None:
-           if not isinstance(value, int) or isinstance(value, bool):
-               raise TypeError(f"battery must be an int, got {value!r}")
-           if not 0 <= value <= 100:
-               raise ValueError(f"battery must be 0 to 100, got {value}")
-           self._battery = value
-
-- ``@battery.setter`` adds a setter to the property ``battery``:
-  ``scout.battery = value`` calls it. It stores the value only if both
-  checks pass (rule 1). ``True`` is an ``int`` (Lecture 2), so the first
-  check also refuses a ``bool``.
-- ``__init__`` writes ``self.battery = battery``, not
-  ``self._battery``, so a new robot goes through the same checks.
-- ``name`` has no setter, so it is read-only (rule 5).
-
-Using the Properties
---------------------
-
-.. code: lecture6/property_demo.py all
-
-.. code-block:: python
-   :caption: lecture6/property_demo.py
-
-   """The battery and name properties of the competition's Robot."""
-
-   from robotics_competition.robot import Robot
-
-   scout = Robot("Scout")
-   scout.battery = 80  # Runs the setter
-   print(scout.battery, scout.name)  # Run the getters
-   print(vars(scout))
-
-   for value in [150, "full"]:
-       try:
-           scout.battery = value
-       except (ValueError, TypeError) as err:
-           print(type(err).__name__, err)
-
-   try:
-       scout.name = "Bob"
-   except AttributeError as err:
-       print("AttributeError", err)
-   print(scout)
-
-.. output: property_demo.txt all
-
-.. code-block:: text
-
-   80 Scout
-   {'_name': 'Scout', '_battery': 80}
-   ValueError battery must be 0 to 100, got 150
-   TypeError battery must be an int, got 'full'
-   AttributeError property 'name' of 'Robot' object has no setter
-   Scout [80%, active]
-
-- The caller writes plain attribute code: ``scout.battery = 80`` runs
-  the setter, and ``scout.battery`` runs the getter.
-- ``vars(scout)`` shows the names the object stores, ``_name`` and
-  ``_battery``. The properties are names in the class.
-- ``except (ValueError, TypeError)`` handles either type.
-  ``type(err).__name__`` is the name of the exception's class. After the
-  three refused assignments, the robot still has its name and 80%.
-
-A Property Can Compute Its Value: status
-----------------------------------------
-
-.. code: lecture6/robotics_competition/robot.py 38-51
-
-.. code-block:: python
-
-       @property
-       def status(self) -> str:
-           """'needs_recharge' below LOW_BATTERY_PCT, else 'active'."""
-           if self._battery < Robot.LOW_BATTERY_PCT:
-               return "needs_recharge"
-           return "active"
-
-       def perform_task(self, task: str, minutes: int) -> bool:
-           """Do the task if active and the battery covers it; True if done."""
-           drain = minutes * Robot.DRAIN_PCT_PER_MIN
-           if self.status != "active" or drain > self._battery:
-               return False
-           self.battery = self._battery - drain
-           return True
-
-- ``status`` is computed from ``_battery`` at each read (rule 3, the
-  ``/`` in the UML box), so it can never disagree with the battery.
-- ``LOW_BATTERY_PCT = 10`` and ``DRAIN_PCT_PER_MIN = 2`` are class
-  attributes of ``Robot`` (rules 3 and 4).
-- ``perform_task()`` refuses a task when the status is not
-  ``"active"`` or the task needs more than the battery holds. It writes
-  ``self.battery = ...``, so the setter checks the result too.
-
-The Robot Class Enforces Rules 3 and 4
+Two Checks That a Matrix Is a Rotation
 --------------------------------------
 
-.. code: lecture6/competition_demo.py all
+.. code: lecture6/transforms_demo.py 20-24
 
 .. code-block:: python
-   :caption: lecture6/competition_demo.py
 
-   """Business rules 3 and 4, enforced by the Robot class."""
+   # What makes R a rotation
+   R30 = rot(np.radians(30))
+   print(np.round(R30, 3))
+   print(np.allclose(R30.T @ R30, np.eye(2)))
+   print(np.allclose(rot(0.2) @ rot(0.3), rot(0.5)))
 
-   from robotics_competition.robot import Robot
-
-   hauler = Robot("Hauler", 30)  # 30%: chosen for this example
-   for minutes in [5, 6, 3]:  # Task lengths, chosen for this example
-       done = hauler.perform_task("carry crate", minutes)
-       print(f"{minutes} min: done={done}, {hauler}")
-   hauler.recharge()
-   print(hauler, Robot.total_robots)
-   print(hauler.perform_task("long haul", 60), hauler)  # Needs 120%
-
-.. output: competition_demo.txt all
+.. output: transforms_demo.txt 7-10
 
 .. code-block:: text
 
-   5 min: done=True, Hauler [20%, active]
-   6 min: done=True, Hauler [8%, needs_recharge]
-   3 min: done=False, Hauler [8%, needs_recharge]
-   Hauler [100%, active] 1
-   False Hauler [100%, active]
+   [[ 0.866 -0.5  ]
+    [ 0.5    0.866]]
+   True
+   True
 
-The arithmetic (rule 4: 2% per minute; the hauler starts at 30%,
-chosen for this example):
+- :math:`R(30°)`: cos 30° = 0.866 and sin 30° = 0.5, rounded.
+- :math:`R^T R = I`: the transpose (``.T``) undoes the rotation, so
+  turning back by :math:`\theta` needs no matrix inverse.
+  ``np.allclose()`` compares within a small tolerance, because floats
+  rarely match exactly.
+- :math:`R(0.2)\,R(0.3) = R(0.5)`: two turns, one after the other, add
+  their angles.
 
-1. 5 min uses 10%: 30% becomes 20%, still active.
-2. 6 min uses 12%: 20% becomes 8%, below 10%: ``"needs_recharge"``.
-3. 3 min would use 6%, but the status is ``"needs_recharge"``: refused
-   (rule 3). ``recharge()``: 100%. One robot was made: ``total_robots``
-   is 1.
-4. 60 min would use 120%, more than the battery holds: refused, and the
-   battery stays at 100%.
+The World Frame and the Robot's Frame
+-------------------------------------
 
-The Whole Robot Class
----------------------
+.. figure:: /_static/images/l5/frames.png
+   :alt: A plot in the world frame, x across and y up, in meters, at equal scales, from -0.5 to 4 and from -0.5 to 2.5. Tag 1: the world frame at the origin, two black arrows labeled x, pointing right, and y, pointing up. Tag 2: a gray dashed arrow, t, from the origin to the robot at (2.0, 1.0). Tag 3: the robot's frame at (2.0, 1.0), two blue arrows labeled x and y, turned 30 degrees counterclockwise: x points up and to the right, y up and to the left. Tag 4: an orange dot, the point p, at about (3.3, 1.75), on the line of the robot's x axis.
+   :width: 70%
 
-.. dropdown:: lecture6/robotics_competition/robot.py
-    :class-container: sd-border-secondary
+   1: the world frame, fixed in the room. 2: ``t``, from the world
+   origin to the robot, (2.0, 1.0) m. 3: the robot's frame: x straight
+   ahead, y to its left, turned θ = 30°. 4: point ``p``, 1.5 m straight
+   ahead of the robot. Made by ``lecture6/plot_frames.py``.
 
-    .. code: lecture6/robotics_competition/robot.py all
+- A **frame** is an origin and two axes. The robot's pose
+  ``(2.0, 1.0, 30°)`` (chosen) places its frame in the world frame.
+- `REP 103 <https://www.ros.org/reps/rep-0103.html>`_ for a robot's
+  body: "x forward, y left, z up". Angles are counterclockwise, from x.
 
-    .. code-block:: python
+Step by Step: Point p in the World Frame
+----------------------------------------
 
-       """The Robot class of the robotics competition."""
+1. In the robot's frame, ``p`` = (1.5, 0.0): 1.5 m ahead.
+2. Turn it by θ = 30°: (1.5 × 0.866, 1.5 × 0.5) = (1.299, 0.75).
+3. Add ``t`` = (2.0, 1.0): (1.299 + 2.0, 0.75 + 1.0) = (3.299, 1.75).
+
+.. math::
+
+   p_\text{world} = R(\theta)\, p_\text{robot} + t, \qquad
+   p_\text{robot} = R(\theta)^T (p_\text{world} - t)
+
+Back to the robot's frame: subtract ``t``, then turn by −θ, which is
+:math:`R^T`.
+
+.. code: lecture6/transforms_demo.py 26-32
+
+.. code-block:: python
+
+   # From the robot's frame to the world frame
+   pose = (2.0, 1.0, np.radians(30))  # x (m), y (m), theta: chosen
+   t = np.array(pose[:2])
+   p_robot = np.array([1.5, 0.0])  # 1.5 m straight ahead of the robot
+   p_world = rot(pose[2]) @ p_robot + t
+   print(np.round(p_world, 3))
+   print(np.round(rot(pose[2]).T @ (p_world - t), 3))  # And back
+
+.. output: transforms_demo.txt 11-12
+
+.. code-block:: text
+
+   [3.299 1.75 ]
+   [1.5 0. ]
+
+Many Points at Once: One Row per Point
+--------------------------------------
+
+.. code: lecture6/transforms_demo.py 34-36
+
+.. code-block:: python
+
+   # Many points at once: one row per point
+   pts = np.array([[1.5, 0.0], [0.0, 1.0], [1.0, -1.0]])
+   print(np.round(pts @ rot(pose[2]).T + t, 3))
+
+.. output: transforms_demo.txt 13-15
+
+.. code-block:: text
+
+   [[3.299 1.75 ]
+    [1.5   1.866]
+    [3.366 0.634]]
+
+- ``pts`` has one point per row, shape ``(3, 2)``. ``pts @ R.T`` turns
+  every row: for one row, :math:`p^T R^T = (R\,p)^T`.
+- ``+ t`` broadcasts ``t`` to every row (`Broadcasting Uses One Row for
+  Every Row`_).
+- Row 1: ``(0, 1)`` is 1 m to the robot's left. Turned,
+  (0 − 0.5, 0.866) = (−0.5, 0.866); plus ``t``: (1.5, 1.866).
+- A scan gives hundreds of points; this one line moves all of them.
+
+A Homogeneous Transform Holds R and t in One Matrix
+---------------------------------------------------
+
+.. math::
+
+   T = \begin{bmatrix} R(\theta) & t \\ 0 \;\; 0 & 1 \end{bmatrix},
+   \qquad
+   T \begin{bmatrix} p \\ 1 \end{bmatrix} =
+   \begin{bmatrix} R(\theta)\, p + t \\ 1 \end{bmatrix}
+
+- ``transform()`` in ``geometry.py`` builds :math:`T`: ``T[:2, :2]`` is
+  the top-left 2 by 2 block, set to :math:`R(\theta)`; ``T[:2, 2]`` is
+  the top of the last column, set to ``t``.
+- The point gets a third item, 1. Then one matrix product does the
+  rotation and the translation.
+
+.. code: lecture6/transforms_demo.py 38-41
+
+.. code-block:: python
+
+   # A homogeneous transform: rotation and translation in one matrix
+   T_world_robot = transform(*pose)
+   print(np.round(T_world_robot, 3))
+   print(np.round(T_world_robot @ [1.5, 0.0, 1.0], 3))
+
+.. output: transforms_demo.txt 16-19
+
+.. code-block:: text
+
+   [[ 0.866 -0.5    2.   ]
+    [ 0.5    0.866  1.   ]
+    [ 0.     0.     1.   ]]
+   [3.299 1.75  1.   ]
+
+- ``transform(*pose)`` unpacks the tuple into three arguments
+  (Lecture 4).
+- ``T_world_robot @ [1.5, 0.0, 1.0]`` gives (3.299, 1.75), the result of
+  `Step by Step: Point p in the World Frame`_.
+
+Composing Transforms Is a Matrix Product
+----------------------------------------
+
+.. code: lecture6/transforms_demo.py 43-47
+
+.. code-block:: python
+
+   # Composing: if the lidar were 0.2 m ahead of the robot's center
+   T_robot_lidar = transform(0.2, 0.0, 0.0)
+   T_world_lidar = T_world_robot @ T_robot_lidar
+   print(np.round(T_world_lidar @ [1.3, 0.0, 1.0], 3))
+   print(np.round(np.linalg.inv(T_world_robot) @ [3.299, 1.75, 1.0], 3))
+
+.. output: transforms_demo.txt 20-21
+
+.. code-block:: text
+
+   [3.299 1.75  1.   ]
+   [1.5 0.  1. ]
+
+- A what-if: if the lidar were 0.2 m ahead of the robot's center, a
+  reading 1.3 m ahead of the lidar would be 0.2 + 1.3 = 1.5 m ahead of
+  the center. The product gives the same world point, (3.299, 1.75).
+- ``T_world_robot @ T_robot_lidar``: the names say which frame each
+  matrix goes from and to. The inner names match.
+- ``np.linalg.inv(T)`` goes the other way: world to robot. Lecture 12
+  (TF2) keeps transforms like these for every frame of a robot.
+
+Exercise 2 on the :doc:`exercises page <l6_exercises>` practices this
+section and broadcasting.
 
 
-       class Robot:
-           """A competition robot with a name, a battery level, and a status.
+A Laser Scan as an Array
+====================================================
 
-           The battery level is a whole percent from 0 to 100. Below
-           LOW_BATTERY_PCT, the robot needs a recharge and does no tasks.
-           """
-
-           LOW_BATTERY_PCT = 10  # Rule 3, chosen for this example
-           DRAIN_PCT_PER_MIN = 2  # Rule 4, chosen for this example
-           total_robots = 0
-
-           def __init__(self, name: str, battery: int = 100):
-               self._name = name
-               self.battery = battery  # Runs the battery setter
-               Robot.total_robots += 1
-
-           @property
-           def name(self) -> str:
-               """The robot's name. It cannot change (rule 5)."""
-               return self._name
-
-           @property
-           def battery(self) -> int:
-               """The battery level, in percent."""
-               return self._battery
-
-           @battery.setter
-           def battery(self, value: int) -> None:
-               if not isinstance(value, int) or isinstance(value, bool):
-                   raise TypeError(f"battery must be an int, got {value!r}")
-               if not 0 <= value <= 100:
-                   raise ValueError(f"battery must be 0 to 100, got {value}")
-               self._battery = value
-
-           @property
-           def status(self) -> str:
-               """'needs_recharge' below LOW_BATTERY_PCT, else 'active'."""
-               if self._battery < Robot.LOW_BATTERY_PCT:
-                   return "needs_recharge"
-               return "active"
-
-           def perform_task(self, task: str, minutes: int) -> bool:
-               """Do the task if active and the battery covers it; True if done."""
-               drain = minutes * Robot.DRAIN_PCT_PER_MIN
-               if self.status != "active" or drain > self._battery:
-                   return False
-               self.battery = self._battery - drain
-               return True
-
-           def recharge(self) -> None:
-               """Fill the battery to 100%."""
-               self.battery = 100
-
-           def __repr__(self) -> str:
-               return f"Robot({self._name!r}, battery={self._battery})"
-
-           def __str__(self) -> str:
-               return f"{self._name} [{self._battery}%, {self.status}]"
-
-help() Lists the Public Interface
+The Fields of a LaserScan Message
 ---------------------------------
 
-.. code: lecture6/help_demo.py all
+.. output: laserscan_fields.txt all
+
+.. code-block:: text
+   :caption: The fields of sensor_msgs/msg/LaserScan.msg (ROS 2 Jazzy), comments left out
+
+   std_msgs/Header header
+   float32 angle_min
+   float32 angle_max
+   float32 angle_increment
+   float32 time_increment
+   float32 scan_time
+   float32 range_min
+   float32 range_max
+   float32[] ranges
+   float32[] intensities
+
+- One message is one sweep of a planar lidar.
+- Its comment on angles: "angles are measured around the positive Z
+  axis (counterclockwise, if Z is up) with zero angle being forward
+  along the x axis".
+- ``angle_min``, ``angle_increment``: the angle of the first reading,
+  and the angle between two neighbors, in radians.
+- ``range_min``, ``range_max``: the sensor's limits, in meters.
+- ``ranges``: one distance per reading. Its comment: "values <
+  range_min or > range_max should be discarded".
+
+Reading i Is at angle_min + i × angle_increment
+-----------------------------------------------
+
+.. figure:: /_static/images/l5/scan_layout.svg
+   :alt: Not to scale. Tag 1: the robot at the center, a triangle facing right, with its x axis pointing right and its y axis pointing up. Four dashed rays leave the robot, each labeled with its index: 0 pointing backward (left), 90 pointing down (the robot's right), 180 pointing ahead (right), 270 pointing up (the robot's left). Tag 2: an arc from the x axis, counterclockwise, to one more ray at about 40 degrees, the angle theta_i of reading i. Tag 3: that ray, whose length is the range r_i. Tag 4: a dot at its end, the point the reading hit.
+   :width: 50%
+
+   Not to scale. 1: the robot, facing its x axis. 2: the angle
+   :math:`\theta_i` of reading ``i``, from the x axis. 3: its range
+   :math:`r_i`, along the ray. 4: the point it hit,
+   :math:`(r_i \cos\theta_i,\; r_i \sin\theta_i)`. The number at each
+   dashed ray is its index ``i``.
+
+In this lecture's scan, ``angle_min`` is −180°, ``angle_increment`` is
+1°, and there are 360 readings. So reading 0 points backward, 90 to the
+robot's right (−90°), 180 straight ahead (−180° + 180 × 1° = 0°), and
+270 to its left.
+
+This Lecture's Scan Is Synthetic
+--------------------------------
+
+.. code: lecture6/scan_data.py 23-30
 
 .. code-block:: python
-   :caption: lecture6/help_demo.py
+   :caption: The values in lecture6/scan_data.py, all chosen for this lecture
 
-   """help() on the competition's Robot: its public interface."""
+   ROOM_W_M, ROOM_H_M = 8.0, 6.0  # Walls at x = 0, x = 8, y = 0, y = 6
+   DOOR_X_M = (5.0, 6.0)  # A doorway in the wall y = 6
+   PILLAR_XY_M = np.array([4.5, 2.0])  # A round pillar: center ...
+   PILLAR_R_M = 0.3  # ... and radius
+   POSE = (2.0, 1.0, np.radians(30.0))  # Robot x (m), y (m), heading (rad)
+   NOISE_M = 0.01  # Standard deviation of the noise on each range
+   N_ERRORS = 3  # Number of NaN readings
+   N_RAYS = 360
 
-   from robotics_competition.robot import Robot
+- ``make_scan()`` computes each reading's distance to the walls of an
+  8 m by 6 m room and to a round pillar, adds noise, and returns an
+  object with the field names of a ``LaserScan``
+  (``types.SimpleNamespace``: an object whose attributes are the keyword
+  arguments you give it).
+- The robot stands at the pose of `The World Frame and the Robot's
+  Frame`_: (2.0, 1.0, 30°).
+- Rays that leave through the doorway get no return: ``inf``. Three
+  readings, picked at random with seed 605, are ``nan``. REP 117 uses
+  both values for these cases (`The Valid Mask Drops NaN and inf`_).
+- The rest of ``scan_data.py`` computes the distances with the tools of
+  this lecture: masks, ``np.where()``, broadcasting, and matrix
+  products. Read it after class.
 
-   help(Robot)  # In a terminal, help() opens a pager: press q to quit
+np.asarray() Turns the Ranges into a float32 Array
+--------------------------------------------------
 
-.. output: help_demo.txt 1-56
+.. code: lecture6/scan_demo.py 1-13
+
+.. code-block:: python
+   :caption: From lecture6/scan_demo.py
+
+   """A laser scan as an array: invalid readings, nearest obstacle."""
+
+   import numpy as np
+   from geometry import rot
+   from scan_data import POSE, make_scan
+
+   scan = make_scan()  # Synthetic, with the fields of a LaserScan message
+   ranges = np.asarray(scan.ranges)
+   print(type(scan.ranges).__name__, ranges.dtype, ranges.shape)
+
+   # The angle of each reading, in the robot's frame
+   angles = scan.angle_min + np.arange(ranges.size) * scan.angle_increment
+   print(np.degrees(angles[[0, 1, 180, 359]]))
+
+.. output: scan_demo.txt 1-2
 
 .. code-block:: text
 
-   Help on class Robot in module robotics_competition.robot:
+   array float32 (360,)
+   [-180. -179.    0.  179.]
 
-   class Robot(builtins.object)
-    |  Robot(name: str, battery: int = 100)
-    |
-    |  A competition robot with a name, a battery level, and a status.
-    |
-    |  The battery level is a whole percent from 0 to 100. Below
-    |  LOW_BATTERY_PCT, the robot needs a recharge and does no tasks.
-    |
-    |  Methods defined here:
-    |
-    |  __init__(self, name: str, battery: int = 100)
-    |      Initialize self.  See help(type(self)) for accurate signature.
-    |
-    |  __repr__(self) -> str
-    |      Return repr(self).
-    |
-    |  __str__(self) -> str
-    |      Return str(self).
-    |
-    |  perform_task(self, task: str, minutes: int) -> bool
-    |      Do the task if active and the battery covers it; True if done.
-    |
-    |  recharge(self) -> None
-    |      Fill the battery to 100%.
-    |
-    |  ----------------------------------------------------------------------
-    |  Readonly properties defined here:
-    |
-    |  name
-    |      The robot's name. It cannot change (rule 5).
-    |
-    |  status
-    |      'needs_recharge' below LOW_BATTERY_PCT, else 'active'.
-    |
-    |  ----------------------------------------------------------------------
-    |  Data descriptors defined here:
-    |
-    |  __dict__
-    |      dictionary for instance variables
-    |
-    |  __weakref__
-    |      list of weak references to the object
-    |
-    |  battery
-    |      The battery level, in percent.
-    |
-    |  ----------------------------------------------------------------------
-    |  Data and other attributes defined here:
-    |
-    |  DRAIN_PCT_PER_MIN = 2
-    |
-    |  LOW_BATTERY_PCT = 10
-    |
-    |  total_robots = 0
+- As in rclpy (`In rclpy, msg.ranges Is an array.array`_),
+  ``scan.ranges`` is an ``array.array`` of 4-byte floats.
+  ``np.asarray()`` turns it into a ``float32`` NumPy array of 360 items.
+- One line computes all 360 angles: ``np.arange(360)`` times the
+  increment, plus ``angle_min``. The output checks indexes 0, 1, 180,
+  and 359, in degrees.
 
+One NaN Makes min() Return NaN
+------------------------------
 
-- ``help()`` prints the methods and properties with their docstrings:
-  what a caller needs, without the code (abstraction). In a terminal, it
-  opens a pager, a viewer that shows one screen at a time: press ``q`` to
-  quit.
-- ``name`` and ``status`` are read-only properties; ``battery`` also has
-  a setter, so ``help()`` lists it with the data descriptors.
+.. code: lecture6/scan_demo.py 15-16
 
-A ROS 2 Message Is an Object, and Its Fields Are Properties
------------------------------------------------------------
+.. code-block:: python
 
-This program needs ROS 2 Jazzy (Lecture 8). It makes a message object
-only: no node, nothing sent. It was run with ROS 2 sourced:
+   # min() of an array with a NaN is NaN
+   print(ranges.min(), ranges.argmin())
+
+.. output: scan_demo.txt 3
+
+.. code-block:: text
+
+   nan 50
+
+.. code: lecture6/errors/nan_min.py all
+
+.. code-block:: python
+   :caption: lecture6/errors/nan_min.py
+
+   import numpy as np
+
+   ranges = np.array([2.5, np.nan, 0.9, 3.1])
+   print(ranges.min(), ranges.argmin())
+   print(min([2.5, np.nan, 0.9]), min([np.nan, 2.5, 0.9]))
+
+.. output: err_nan_min.txt all
+
+.. code-block:: text
+
+   nan 1
+   0.9 nan
+
+- One NaN reading, at index 50, makes ``.min()`` return ``nan``, and
+  ``.argmin()`` returns its index.
+- Every ``<``, ``<=``, ``>``, ``>=``, and ``==`` with NaN is ``False``,
+  even ``np.nan == np.nan``; ``!=`` is ``True``. So the built-in
+  ``min()`` keeps or skips a NaN by its place in the list: 0.9 in one
+  order, ``nan`` in the other.
+
+The Valid Mask Drops NaN and inf
+--------------------------------
+
+.. code: lecture6/scan_demo.py 18-21
+
+.. code-block:: python
+
+   # The invalid readings, by kind
+   print(np.isnan(ranges).sum(), np.isposinf(ranges).sum())
+   valid = (ranges >= scan.range_min) & (ranges <= scan.range_max)
+   print(valid.sum(), "valid of", ranges.size)
+
+.. output: scan_demo.txt 4-5
+
+.. code-block:: text
+
+   3 8
+   349 valid of 360
+
+- `REP 117 <https://www.ros.org/reps/rep-0117.html>`_: "Detections that
+  are too close to the sensor to quantify shall be represented by -Inf.
+  Erroneous detections shall be represented by quiet (non-signaling)
+  NaNs. Finally, out of range detections will be represented by +Inf."
+- 3 NaN and 8 inf readings: 360 − 3 − 8 = 349 valid.
+- REP 117 on the check
+  ``if(minimum_range < value && value < maximum_range){}``: "Because
+  NaNs compares will always return false, -Inf will always be less than
+  a valid, numerical minimum range, and +Inf will always be greater than
+  a valid, numerical maximum range, this commonly used check will
+  successfully reject all errors cases."
+- The opposite check, "invalid if ``value < min`` or ``value > max``",
+  lets NaN through: REP 117 warns that "NaNs will slip through this
+  check".
+
+The Nearest Valid Reading: Invalid Ones Become inf
+--------------------------------------------------
+
+.. code: lecture6/scan_demo.py 23-26
+
+.. code-block:: python
+
+   # The nearest valid reading: invalid ones become inf, then argmin
+   i = np.where(valid, ranges, np.inf).argmin()
+   deg = np.degrees(angles[i])
+   print(f"nearest: index {i}, {ranges[i]:.3f} m at {deg:.0f} deg")
+
+.. output: scan_demo.txt 6
+
+.. code-block:: text
+
+   nearest: index 65, 0.980 m at -115 deg
+
+- ``np.where(valid, ranges, np.inf)`` replaces every invalid reading by
+  ``inf``, which is never the smallest. ``.argmin()`` then gives the
+  nearest valid one.
+- Reading 65 is at −180° + 65 × 1° = −115°: behind the robot, to its
+  right.
+- Is 0.980 m right? −115° in the robot's frame is −115° + 30° = −85° in
+  the room, toward the wall y = 0, which is 1.0 m from the robot. Along
+  that ray, the wall is 1.0 / sin 85° = 1.004 m away. The noise made
+  this reading 0.023 m shorter, the shortest of its neighbors.
+
+Only the Readings in Front of the Robot
+---------------------------------------
+
+.. code: lecture6/scan_demo.py 28-32
+
+.. code-block:: python
+
+   # Only the front: within 30 degrees of straight ahead
+   front = valid & (np.abs(angles) <= np.radians(30))
+   j = np.where(front, ranges, np.inf).argmin()
+   deg = np.degrees(angles[j])
+   print(f"front: index {j}, {ranges[j]:.3f} m at {deg:.0f} deg")
+
+.. output: scan_demo.txt 7
+
+.. code-block:: text
+
+   front: index 171, 2.379 m at -9 deg
+
+- ``np.abs(angles) <= np.radians(30)``: 60 readings, from −30° to 29°.
+  A robot that drives ahead cares about these first.
+- Reading 210 should be at 30°, but its computed angle is
+  30.000000000000018°, a little over 30° in floating point, so the test
+  leaves it out. A test at the exact edge of a range of floats can go
+  either way.
+- The nearest one, 2.379 m at −9°, is the pillar. Its center is 2.69 m
+  from the robot at −8.2° (robot frame), so its surface is about
+  2.69 − 0.3 = 2.39 m away.
+- The 8 ``inf`` readings (the doorway, 22° to 29°) are in this sector
+  too; the mask leaves them out.
+
+From Readings to Points, and Then to the World Frame
+----------------------------------------------------
+
+.. code: lecture6/scan_demo.py 34-43
+
+.. code-block:: python
+
+   # Each valid reading as a point (x, y) in the robot's frame
+   x = ranges[valid] * np.cos(angles[valid])
+   y = ranges[valid] * np.sin(angles[valid])
+   points = np.column_stack([x, y])
+   print(points.shape, points.dtype)
+
+   # The nearest point, in the world frame: on the wall y = 0?
+   x0, y0, theta = POSE
+   p = ranges[i] * np.array([np.cos(angles[i]), np.sin(angles[i])])
+   print(np.round(rot(theta) @ p + [x0, y0], 3))
+
+.. output: scan_demo.txt 8-9
+
+.. code-block:: text
+
+   (349, 2) float64
+   [2.085 0.023]
+
+- (r cos θ, r sin θ) for all 349 valid readings at once;
+  ``np.column_stack()`` makes one row per point.
+- ``float64``: a ``float32`` array times a ``float64`` array gives a
+  ``float64`` array. (A ``float32`` array times one ``np.float64``
+  number stays ``float32`` in NumPy 1.26.)
+- The nearest reading, moved to the world frame as in `Step by Step:
+  Point p in the World Frame`_, lands at y = 0.023 m: on the wall y = 0,
+  off by the same 0.023 m of noise.
+
+In rclpy, msg.ranges Is an array.array
+--------------------------------------
+
+This program needs ROS 2 (Lecture 9).
+
+.. code: lecture6/ros_scan_check.py all
+
+.. code-block:: python
+   :caption: lecture6/ros_scan_check.py
+
+   """In rclpy, LaserScan.ranges is an array.array of float32.
+
+   Needs ROS 2 Jazzy: source /opt/ros/jazzy/setup.bash first (Lecture 9).
+   """
+
+   import numpy as np
+   from sensor_msgs.msg import LaserScan
+
+   msg = LaserScan()
+   msg.ranges = [2.5, 0.9, float("inf")]
+   print(type(msg.ranges).__name__, msg.ranges.typecode)
+   ranges = np.asarray(msg.ranges)
+   print(ranges, ranges.dtype)
 
 .. code-block:: bash
 
    source /opt/ros/jazzy/setup.bash
-   uv run lecture6/ros_point_check.py
+   uv run lecture6/ros_scan_check.py
 
-.. code: lecture6/ros_point_check.py all
+.. output: ros_scan_check.txt all
+
+.. code-block:: text
+
+   array f
+   [2.5 0.9 inf] float32
+
+- rclpy stores a ``float32[]`` field as an ``array.array`` with type
+  code ``'f'`` (4-byte floats), even when you assign a list.
+- In a scan callback (Lecture 9), ``np.asarray(msg.ranges)`` gives the
+  ``float32`` array this section used.
+
+Exercise 3 on the :doc:`exercises page <l6_exercises>` processes this
+scan.
+
+
+Plotting with Matplotlib
+====================================================
+
+A Figure Holds Axes, and Axes Hold the Plot
+-------------------------------------------
+
+Matplotlib's `Quick start guide
+<https://matplotlib.org/3.11.2/users/explain/quick_start.html>`_:
+"Matplotlib graphs your data on Figures (e.g., windows, Jupyter
+widgets, etc.), each of which can contain one or more Axes, an area
+where points can be specified in terms of x-y coordinates". Its first
+example:
 
 .. code-block:: python
-   :caption: lecture6/ros_point_check.py
 
-   """A ROS 2 message is an object: repr, ==, and its x property.
+   fig, ax = plt.subplots()             # Create a figure containing a single Axes.
+   ax.plot([1, 2, 3, 4], [1, 4, 2, 3])  # Plot some data on the Axes.
+   plt.show()                           # Show the figure.
 
-   Needs ROS 2 Jazzy sourced (Lecture 8). Makes a message object only:
-   no node, nothing sent.
-   """
+- ``import matplotlib.pyplot as plt``, then ``plt.subplots()`` makes a
+  **Figure** and one **Axes**: the box with the x and y axes.
+- You call methods on ``ax``: ``ax.plot()``, ``ax.set_xlabel()``. The
+  guide calls this the explicit, or object-oriented, interface. The
+  course uses it.
+- Each plot here takes NumPy arrays, made with what the earlier sections
+  taught.
 
-   from geometry_msgs.msg import Point
+A Path Is a Running Sum of Small Steps
+--------------------------------------
 
-   p = Point(x=1.0, y=2.0)
-   print(repr(p))
-   print(p == Point(x=1.0, y=2.0, z=0.0))
-   print(type(vars(Point)["x"]).__name__, Point.__slots__[:3])
-   p.x = "far"  # Checked only when ROS_PYTHON_CHECK_FIELDS=1
-   print(repr(p))
+.. code: lecture6/plot_trajectory.py 1-21
 
-.. output: ros_point_check.txt all
+.. code-block:: python
+   :caption: From lecture6/plot_trajectory.py
+
+   """Plot a robot's path and its GPS fixes, seen from above."""
+
+   import matplotlib.pyplot as plt
+   import numpy as np
+   from plots import BLUE, ORANGE, save, tag
+
+   # The path: add up small steps of constant speed (values chosen)
+   dt = 0.1  # s
+   t = np.arange(0.0, 15.0, dt)  # 150 times
+   v = 0.5  # m/s
+   omega = np.where((t >= 5.0) & (t < 9.0), 0.4, 0.0)  # rad/s
+   theta = np.cumsum(omega * dt)  # Heading after each step
+   x = np.cumsum(v * np.cos(theta) * dt)
+   y = np.cumsum(v * np.sin(theta) * dt)
+   print(f"end: x = {x[-1]:.2f} m, y = {y[-1]:.2f} m")
+
+   # A GPS fix once a second, with noise (synthetic, seeded)
+   rng = np.random.default_rng(605)
+   gps = np.column_stack([x[::10], y[::10]])
+   gps = gps + rng.normal(0.0, 0.15, gps.shape)
+   print(gps.shape)
+
+.. output: plot_trajectory.txt 3-4
 
 .. code-block:: text
 
-   geometry_msgs.msg.Point(x=1.0, y=2.0, z=0.0)
-   True
-   property ['_x', '_y', '_z']
-   geometry_msgs.msg.Point(x='far', y=2.0, z=0.0)
+   end: x = 3.64 m, y = 4.31 m
+   (15, 2)
 
-- The class ``Point`` has a ``__repr__`` that looks like a call, an
-  ``__eq__``, and a property per field, stored in ``_x``, ``_y``,
-  ``_z``.
-- Its setter checks the type only when ``ROS_PYTHON_CHECK_FIELDS=1``.
-  Run that way (``ROS_PYTHON_CHECK_FIELDS=1 uv run
-  lecture6/ros_point_check.py``), the assignment fails:
+- The program's first two lines of output, a warning about Axes3D, are
+  left out here: see `A Leftover from apt: Matplotlib's 3D Tools`_.
+- 150 steps of 0.1 s at 0.5 m/s. From 5 s to 9 s the robot turns left
+  at 0.4 rad/s: 0.4 × 4 = 1.6 rad, about 92°. The turn's radius is
+  0.5 / 0.4 = 1.25 m.
+- ``np.cumsum()`` adds up the heading changes, then the x and y steps.
+  ``x[::10]``: one position per second, to which the noise is added.
 
-.. output: ros_point_check_checked.txt 4-11 short
+Drawing the Path and the GPS Fixes
+----------------------------------
+
+.. code: lecture6/plot_trajectory.py 23-35
+
+.. code-block:: python
+
+   plt.rcParams["font.size"] = 9  # Points, at the size the slide shows
+   fig, ax = plt.subplots(figsize=(3.6, 2.6), layout="constrained")
+   ax.plot(x, y, color=BLUE, linewidth=2)
+   ax.plot(gps[:, 0], gps[:, 1], "o", color=ORANGE, markersize=4)
+   ax.plot(x[0], y[0], "s", color="black", markersize=5)
+   ax.set_xlabel("x (m)")
+   ax.set_ylabel("y (m)")
+   ax.set_aspect("equal")
+   ax.grid(alpha=0.3)
+   tag(ax, x[30], y[30] + 0.45, 1)
+   tag(ax, gps[13, 0] - 0.5, gps[13, 1], 2)
+   tag(ax, x[0], y[0] + 0.45, 3)
+   save(fig, "trajectory")
+
+- ``figsize`` is in inches: 3.6 in is the width of the figure on the
+  slide, so 9-point text stays 9 points.
+- ``"o"`` draws markers with no line; ``"s"`` draws a square.
+  ``set_aspect("equal")``: 1 m is the same length on both axes, so the
+  turn has its true shape.
+- ``tag()`` and ``save()`` come from ``lecture6/plots.py`` (`Saving a
+  Figure, or Showing It in a Window`_).
+
+.. figure:: /_static/images/l5/trajectory.png
+   :alt: A plot with x in meters across and y in meters up, at equal scales. Tag 1: a blue line, the path, runs right along y = 0 from x = 0 to about 2.5 m, curves left through a quarter turn, and runs up near x = 3.7 m to y = 4.3 m. Tag 2: orange dots, one GPS fix per second, scattered within about 0.3 m of the line. Tag 3: a black square at the start, near (0, 0).
+   :width: 60%
+
+   1: the path (blue line). 2: GPS fixes, one per second, with noise
+   (orange dots; synthetic, 0.15 m standard deviation, seed 605). 3: the
+   first position, after one step: (0.05, 0.0) m (black square). A top
+   view: both axes are positions, in meters.
+
+Drawing the Scan from Above
+---------------------------
+
+.. code: lecture6/plot_scan.py 1-31
+
+.. code-block:: python
+   :caption: From lecture6/plot_scan.py
+
+   """Plot the scan of scan_data.py: a top view, and range against angle."""
+
+   import matplotlib.pyplot as plt
+   import numpy as np
+   from plots import BLUE, ORANGE, save, tag
+   from scan_data import make_scan
+
+   scan = make_scan()
+   ranges = np.asarray(scan.ranges)
+   angles = scan.angle_min + np.arange(ranges.size) * scan.angle_increment
+   valid = (ranges >= scan.range_min) & (ranges <= scan.range_max)
+   i = np.where(valid, ranges, np.inf).argmin()  # The nearest reading
+   x = ranges * np.cos(angles)  # Robot frame; NaN and inf stay NaN, inf
+   y = ranges * np.sin(angles)
+
+   plt.rcParams["font.size"] = 9
+
+   # 1. Top view, in the robot's frame: x straight ahead
+   fig, ax = plt.subplots(figsize=(3.6, 2.9), layout="constrained")
+   ax.plot(x[valid], y[valid], ".", color=BLUE, markersize=3)
+   ax.plot(x[i], y[i], "o", color=ORANGE, markersize=6)
+   ax.plot(0, 0, ">", color="black", markersize=7)  # The robot, facing +x
+   ax.set_xlabel("x, robot frame (m)")
+   ax.set_ylabel("y, robot frame (m)")
+   ax.set_aspect("equal")
+   ax.grid(alpha=0.3)
+   tag(ax, x[i] - 0.6, y[i] - 0.6, 1)
+   tag(ax, x[171] + 0.1, y[171] - 0.6, 2)
+   tag(ax, 5.8, 3.2, 3)
+   tag(ax, 0.0, 0.7, 4)
+   save(fig, "scan_top")
+
+- Lines 8 to 14 compute ``ranges``, ``angles``, ``valid``, the nearest
+  index ``i``, and ``x``, ``y``, as ``scan_demo.py`` does.
+- ``"."`` draws small dots: one per valid reading. ``">"`` is a triangle
+  that points along +x: the robot faces that way.
+
+.. figure:: /_static/images/l5/scan_top.png
+   :alt: A plot of the scan from above, in the robot's frame: x straight ahead of the robot and y to its left, in meters, at equal scales. Blue dots trace the walls of a rectangle turned about 30 degrees clockwise, from about x = -2.2 to 7.7 m and y = -3.8 to 5.3 m. Tag 4: the robot, a black triangle at (0, 0) pointing toward +x. Tag 1: an orange dot, the nearest valid reading, at about (-0.4, -0.9), on the wall behind the robot to its right. Tag 2: a short arc of dots near (2.5, -0.4), the pillar. Tag 3: a gap with no dots in the far wall, near (5.5, 2.6), the doorway.
+   :width: 60%
+
+   1: the nearest valid reading (orange). 2: the pillar. 3: the doorway:
+   no points. 4: the robot, at (0, 0), facing +x. The room looks turned
+   by −30° because the robot is turned by +30° in the room.
+
+From the Top View to a Graph of Range against Angle
+---------------------------------------------------
+
+- The top view puts each reading where it hit: x = r cos θ,
+  y = r sin θ, in meters. It is a map of the room.
+- The next graph puts each reading at (θ, r): angle across, range up. It
+  is not a map: a straight wall becomes a curve, and the two axes have
+  different units.
+
+The nearest reading (tag 1) in both pictures:
+
+1. Reading 65: θ = −115°, r = 0.980 m.
+2. Top view: (0.9805 cos(−115°), 0.9805 sin(−115°)) = (−0.414, −0.889) m,
+   behind the robot and to its right (0.980 is 0.9805 rounded).
+3. Graph: the point at −115 across (the angle, in degrees) and 0.980 up
+   (the range, in meters).
+
+In the graph, the pillar is a dip (tag 2), and the doorway a gap with
+no line (tag 3).
+
+The Same Scan as a Graph: Range against Angle
+---------------------------------------------
+
+.. code: lecture6/plot_scan.py 33-45
+
+.. code-block:: python
+
+   # 2. Range against angle: a graph, not a map
+   fig, ax = plt.subplots(figsize=(3.6, 2.4), layout="constrained")
+   deg = np.degrees(angles)
+   ax.plot(deg, ranges, color=BLUE, linewidth=1.5)
+   ax.plot(deg[i], ranges[i], "o", color=ORANGE, markersize=6)
+   ax.set_xlabel("angle (deg)")
+   ax.set_ylabel("range (m)")
+   ax.set_xticks(np.arange(-180, 181, 60))
+   ax.grid(alpha=0.3)
+   tag(ax, deg[i], ranges[i] + 0.7, 1)
+   tag(ax, -9.0, 1.6, 2)
+   tag(ax, 36.0, 7.0, 3)
+   save(fig, "scan_graph")
+
+- ``ranges`` goes in whole, NaN and inf included. Matplotlib draws no
+  line through them: the line breaks there.
+- ``ax.set_xticks()`` puts a tick every 60°, from −180° to 180°.
+
+.. figure:: /_static/images/l5/scan_graph.png
+   :alt: A graph, not a map: range in meters up, from 0.6 to 8, against angle in degrees across, from -180 to 180. A blue line starts near 2 m at -180 degrees, falls to its lowest point, about 1 m, near -120 degrees, rises to about 6 m near -40 degrees, drops in a narrow dip to about 2.4 m between about -15 and -2 degrees (tag 2, the pillar), peaks near 7.8 m at about 10 degrees, breaks off between about 20 and 30 degrees (tag 3, the doorway), falls to about 5 m near 60 degrees, has a corner near 5.4 m at 80 degrees, and falls to about 2 m from 140 to 180 degrees. Tag 1: an orange dot at the lowest point, -115 degrees and 0.98 m.
+   :width: 60%
+
+   A graph, not a map: each wall is a curve. 1: the nearest valid
+   reading, −115° (orange). 2: the pillar, a dip near −9°. 3: the
+   doorway, no line from 22° to 29° (``inf``). The NaN readings leave
+   one-reading gaps at −130°, −67°, and 38°.
+
+Saving a Figure, or Showing It in a Window
+------------------------------------------
+
+.. code: lecture6/plots.py all
+
+.. code-block:: python
+   :caption: lecture6/plots.py
+
+   """Helpers shared by the Lecture 6 plotting programs."""
+
+   from pathlib import Path
+
+   PLOTS = Path(__file__).parent / "plots"  # Where the programs save PNGs
+   BLUE, ORANGE, GRAY = "#2a78d6", "#eb6834", "#777777"  # Marks
+   BLUE_TEXT = "#2f6fb5"  # For text: 5.17:1 on white (BLUE is 4.42:1)
+
+
+   def tag(ax, x, y, n):
+       """Draw a numbered tag (white on a dark circle) at (x, y)."""
+       ax.annotate(
+           str(n),
+           (x, y),
+           ha="center",
+           va="center",
+           color="white",
+           fontsize=8,
+           fontweight="bold",
+           bbox={"boxstyle": "circle,pad=0.2", "fc": "#1b1b1b", "lw": 0},
+       )
+
+
+   def save(fig, name):
+       """Save fig as plots/<name>.png, 300 dots per inch."""
+       PLOTS.mkdir(exist_ok=True)
+       fig.savefig(PLOTS / f"{name}.png", dpi=300)
+       print(f"saved plots/{name}.png")
+
+.. code-block:: bash
+
+   uv run lecture6/plot_scan.py
+
+.. output: plot_scan.txt all short
 
 .. code-block:: text
 
-   Traceback (most recent call last):
-     File ".../ros_point_check.py", line 13, in <module>
-       p.x = "far"  # Checked only when ROS_PYTHON_CHECK_FIELDS=1
-       ^^^
-     File "/opt/ros/jazzy/lib/python3.12/site-packages/geometry_msgs/msg/_point.py", line 152, in x
-       isinstance(value, float), \
-       ^^^^^^^^^^^^^^^^^^^^^^^^
-   AssertionError: The 'x' field must be of type 'float'
+   .../site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+     warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+   saved plots/scan_top.png
+   saved plots/scan_graph.png
 
-The last ``File`` line is in ROS 2's generated ``_point.py``, the
-setter of ``x``. Its check is an ``assert``, so the error is an
-``AssertionError``.
+- ``tag()`` draws a numbered circle with ``ax.annotate()``. The slides
+  use numbered tags with a key instead of words in the figure.
+- ``fig.savefig()`` writes a PNG file. 300 dots per inch × 3.6 in = 1080
+  pixels across, the width of every plot in this lecture.
+- ``plt.show()`` opens a window instead and waits until you close it.
+  The course programs only save, so they also run where no screen is
+  attached.
+- The first two lines, a ``UserWarning`` about Axes3D, appear on a PC
+  with apt's ``python3-matplotlib``: see `A Leftover from apt:
+  Matplotlib's 3D Tools`_.
 
-Exercise 3 on the :doc:`exercises page <l6_exercises>` practices this
-section; Exercise 4 is for after class.
+
+Installing NumPy next to ROS 2
+====================================================
+
+uv Adds Matplotlib to the Course Project
+----------------------------------------
+
+The course repository lists Matplotlib as a dependency. It was added
+with one command, from the root of the repository:
+
+.. code-block:: bash
+
+   uv add matplotlib
+
+.. output: uv_add.txt all
+
+.. code-block:: text
+
+   Resolved 18 packages in 5ms
+   Installed 9 packages in 15ms
+    + contourpy==1.3.3
+    + cycler==0.12.1
+    + fonttools==4.66.1
+    + kiwisolver==1.5.1
+    + matplotlib==3.11.2
+    + pillow==12.3.0
+    + pyparsing==3.3.3
+    + python-dateutil==2.9.0.post0
+    + six==1.17.0
+
+``pyproject.toml`` after it:
+
+.. code-block:: toml
+
+   [project]
+   name = "enpm605-spring-2027"
+   version = "0.1.0"
+   requires-python = "==3.12.*"
+   dependencies = [
+       "matplotlib>=3.11.2",
+       "numpy<2",
+   ]
+
+- uv's guide (`Managing dependencies
+  <https://docs.astral.sh/uv/concepts/projects/dependencies/>`_): "An
+  entry will be added in the ``project.dependencies`` field", with a
+  lower bound, here ``>=3.11.2``, for the newest version that fits.
+- ``uv.lock`` records the exact version of each package, and ``.venv``
+  gets them: Matplotlib 3.11.2 and 8 packages it needs, directly or
+  through another package.
+- After you pull the course repository, ``uv sync`` installs what
+  ``uv.lock`` lists.
+
+.. warning::
+
+   ``numpy<2`` stays. ROS 2 Jazzy is built against Ubuntu's NumPy
+   1.26.4 (:doc:`ROS 2 setup </setup/ros_setup>`), and NumPy's page for
+   package authors (`For downstream package authors
+   <https://numpy.org/doc/stable/dev/depending_on_numpy.html>`_) says:
+   "When you build wheels for your package using a NumPy 1.xx version at
+   build time, those will not work with NumPy 2.0."
+
+Both Packages Come from the Course Environment
+----------------------------------------------
+
+.. code: lecture6/where_from.py all
+
+.. code-block:: python
+   :caption: lecture6/where_from.py
+
+   """Print the version of NumPy and Matplotlib, and the folder of each."""
+
+   from pathlib import Path
+
+   import matplotlib
+   import numpy
+
+   for module in (numpy, matplotlib):
+       folder = str(Path(module.__file__).parent)
+       folder = folder.replace(str(Path.cwd()), ".")  # Shorter paths
+       folder = folder.replace(str(Path.home()), "~")
+       print(module.__name__, module.__version__, folder)
+
+.. code-block:: bash
+
+   uv run lecture6/where_from.py
+
+.. output: where_from.txt all
+
+.. code-block:: text
+
+   numpy 1.26.4 ./.venv/lib/python3.12/site-packages/numpy
+   matplotlib 3.11.2 ./.venv/lib/python3.12/site-packages/matplotlib
+
+- ``__file__`` is the file a module was loaded from. Both come from
+  ``.venv``, installed by uv.
+- NumPy 1.26.4 is the version Jazzy was built against, so ROS 2's
+  packages work with it when they run in ``.venv`` (Lecture 9).
+
+Python Takes a Package from the First Folder That Has It
+--------------------------------------------------------
+
+.. code: lecture6/package_folders.py all
+
+.. code-block:: python
+   :caption: lecture6/package_folders.py
+
+   """Print the folders Python searches for installed packages, in order."""
+
+   import sys
+   from pathlib import Path
+
+   for folder in sys.path:
+       if folder.endswith("packages"):
+           folder = folder.replace(str(Path.cwd()), ".")  # Shorter paths
+           print(folder.replace(str(Path.home()), "~"))
+
+.. output: package_folders.txt all
+
+.. code-block:: text
+
+   ./.venv/lib/python3.12/site-packages
+   ~/.local/lib/python3.12/site-packages
+   /usr/local/lib/python3.12/dist-packages
+   /usr/lib/python3/dist-packages
+   /usr/lib/python3.12/dist-packages
+
+- ``sys.path`` (Lecture 2) in ``.venv``: its own folder first, then
+  ``~/.local`` (where ``pip install --user`` puts packages, Lecture 1,
+  step 5), then Ubuntu's folders.
+- The instructor's PC also has two other copies of Matplotlib:
+
+.. output: other_matplotlib.txt all
+
+.. code-block:: text
+
+   ~/.local: 3.10.7
+   apt: 3.6.3-1ubuntu5
+
+- Python takes Matplotlib 3.11.2 from ``.venv``, the first folder that
+  has it.
+- A package that ``.venv`` does not have, such as Ubuntu's OpenCV
+  (:doc:`Lecture 1 </lectures/lecture1/l1_lecture>`), still comes from a
+  later folder, so a copy in ``~/.local`` can still hide Ubuntu's.
+
+A Leftover from apt: Matplotlib's 3D Tools
+------------------------------------------
+
+.. code: lecture6/mpl_toolkits_check.py all
+
+.. code-block:: python
+   :caption: lecture6/mpl_toolkits_check.py
+
+   """Print the folder Python loads mpl_toolkits from (Matplotlib's add-ons)."""
+
+   from pathlib import Path
+
+   import matplotlib.pyplot  # noqa: F401
+   import mpl_toolkits
+
+   for folder in mpl_toolkits.__path__:
+       folder = folder.replace(str(Path.cwd()), ".")  # Shorter paths
+       print(folder.replace(str(Path.home()), "~"))
+
+On the instructor's PC:
+
+.. output: mpl_toolkits_check.txt all short
+
+.. code-block:: text
+
+   .../site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+     warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+   /usr/lib/python3/dist-packages/mpl_toolkits
+
+.. output: mpl_toolkits_owner.txt all
+
+.. code-block:: text
+   :caption: dpkg -S /usr/lib/python3/dist-packages/mpl_toolkits/__init__.py
+
+   python3-matplotlib: /usr/lib/python3/dist-packages/mpl_toolkits/__init__.py
+
+- Importing ``matplotlib.pyplot`` prints a ``UserWarning``: "Unable to
+  import Axes3D". 3D plots are then unavailable. 2D plots, all this
+  course uses, work.
+- ``mpl_toolkits`` is a folder of Matplotlib's add-ons, 3D plots
+  among them. apt's ``python3-matplotlib`` 3.6.3 has
+  ``mpl_toolkits/__init__.py``; the copy that comes with Matplotlib
+  3.11.2 has none.
+- `PEP 420 <https://peps.python.org/pep-0420/>`_: "If
+  ``<directory>/foo/__init__.py`` is found, a regular package is
+  imported and returned." A folder without ``__init__.py`` is only
+  recorded while the search goes on, so apt's copy, in a later folder,
+  wins.
+- In a ``.venv`` made without ``--system-site-packages``, with the same
+  NumPy and Matplotlib, Python loads the 3.11.2 copy and prints no
+  warning:
+
+.. output: mpl_toolkits_nosys.txt all
+
+.. code-block:: text
+
+   <scratch>/.venv/lib/python3.12/site-packages/mpl_toolkits
+
+- Why apt's copy is there: ``ros-jazzy-desktop`` needs it, through
+  ``rqt_plot`` (the matching line of ``apt-cache depends`` for each of
+  three packages):
+
+.. output: apt_chain.txt all
+
+.. code-block:: text
+
+   $ apt-cache depends ros-jazzy-desktop | grep rqt-common-plugins
+     Depends: ros-jazzy-rqt-common-plugins
+   $ apt-cache depends ros-jazzy-rqt-common-plugins | grep rqt-plot
+     Depends: ros-jazzy-rqt-plot
+   $ apt-cache depends ros-jazzy-rqt-plot | grep python3-matplotlib
+     Depends: python3-matplotlib
+
+Do not remove ``python3-matplotlib``: ROS 2's tools need it, and the
+course environment needs ``--system-site-packages`` for ROS 2 from
+Lecture 9.
+
+
+Putting It All Together
+====================================================
+
+Exercise 4 on the :doc:`exercises page <l6_exercises>` is for after
+class. It moves the scan into the world frame and plots it over the
+walls of the room: arrays, masks, a rotation, broadcasting, and
+Matplotlib in one program.
 
 
 Next Class
 ====================================================
 
-:doc:`L7: Object-Oriented Programming, Part II </lectures/lecture7/l7_index>`
-(Tuesday, March 23). There is no class on March 16 (Spring Break).
+:doc:`L7: Object-Oriented Programming, Part I </lectures/lecture7/l7_index>`
+(Tuesday, March 23). There is no class on March 16 (Spring Break). **Quiz 2** takes the first 20 minutes of class:
+closed notes, no slides, and no software to test code.
 
-- Decorators
-- Class methods and static methods
-- Object relationships
-- Inheritance
-- Polymorphism
-- Abstract base classes
-- Data classes
-- ``__slots__``
-- Protocols
+- Introduction to object-oriented programming
+- The design phase
+- The implementation phase
+- Classes and objects
+- Dunder methods
+- Abstraction and encapsulation

@@ -101,7 +101,7 @@ References
             :link: https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html
             :class-card: sd-border-secondary
 
-            Needed from Lecture 8.
+            Needed from Lecture 9.
 
         .. grid-item-card:: Depending on NumPy
             :link: https://numpy.org/doc/stable/dev/depending_on_numpy.html

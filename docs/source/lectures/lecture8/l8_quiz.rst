@@ -23,252 +23,332 @@ Multiple Choice
 .. admonition:: Question 1
    :class: hint
 
-   A talker runs in a terminal with ``ROS_DOMAIN_ID=77``. In a second
-   terminal, with ``ROS_DOMAIN_ID=78``, you run ``ros2 node list``. What
-   does it print?
+   What does this program print?
 
-   A. ``/talker``
-   B. Nothing
-   C. An error: the domain is wrong
-   D. ``/talker`` with a warning about the domain
+   .. code-block:: python
+
+      class Robot:
+          def __init__(self, name):
+              self.name = name
+
+          @classmethod
+          def make(cls, name):
+              return cls(name)
+
+
+      class Scout(Robot):
+          pass
+
+
+      print(type(Scout.make("x")).__name__)
+
+   A. ``Robot``
+   B. ``Scout``
+   C. ``type``
+   D. Nothing: ``TypeError``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, nothing
+   **B**, ``Scout``
 
-   *Explanation:* Nodes on different domains do not discover each other. Domain 78 has no nodes, so the list is empty; it is not an error.
+   *Explanation:* A class method called on a subclass receives the subclass as ``cls``, so ``cls(name)`` makes a ``Scout``.
 
 
 .. admonition:: Question 2
    :class: hint
 
-   Which file of a Python package says that ``ros2 run my_pkg talker``
-   runs the function ``main()`` of ``my_pkg/talker.py``?
+   ``Robot`` has a method ``bar(level)`` decorated with
+   ``@staticmethod``, and ``scout = Robot()``. Which calls work?
 
-   A. ``package.xml``
-   B. ``setup.cfg``
-   C. ``setup.py``
-   D. ``resource/my_pkg``
+   A. ``Robot.bar(50)`` only
+   B. ``scout.bar(50)`` only
+   C. Both ``Robot.bar(50)`` and ``scout.bar(50)``
+   D. Neither: a static method needs ``self``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**, ``setup.py``
+   **C**, both
 
-   *Explanation:* Its ``entry_points``, under ``console_scripts``, hold lines of the form ``talker = my_pkg.talker:main``. ``setup.cfg`` only says where the executables are installed.
+   *Explanation:* A static method receives no implicit first argument, from the class or from an object, so both calls pass only ``50``.
 
 
 .. admonition:: Question 3
    :class: hint
 
-   A node with no namespace calls
-   ``self.create_publisher(BatteryState, 'battery', 10)``. What is the
-   full name of the topic?
+   What does this program print?
 
-   A. ``battery``
-   B. ``/battery``
-   C. ``/battery_publisher/battery``
-   D. ``/sensor_msgs/battery``
+   .. code-block:: python
+
+      from dataclasses import dataclass
+
+
+      @dataclass
+      class Pose:
+          x: float
+          y: float = 0.0
+          label = "origin"
+
+
+      print(Pose(1.0))
+
+   A. ``Pose(x=1.0, y=0.0)``
+   B. ``Pose(x=1.0, y=0.0, label='origin')``
+   C. Nothing: ``TypeError``, ``label`` has no value
+   D. ``<__main__.Pose object at 0x...>``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``/battery``
+   **A**, ``Pose(x=1.0, y=0.0)``
 
-   *Explanation:* A name without a leading ``/`` is completed with ``/``; ``ros2 topic list`` shows ``/battery`` while ``battery_publisher`` runs.
+   *Explanation:* ``label`` has no type annotation, so it is a class attribute, not a field: the generated ``__repr__`` and ``__init__`` leave it out.
 
 
 .. admonition:: Question 4
    :class: hint
 
-   In a node's ``main()``, which call must come before the node is made?
+   Objects of which data class can go in a set? Each class has one
+   field, ``x: int``.
 
-   A. ``rclpy.spin(node)``
-   B. ``rclpy.init(args=args)``
-   C. ``node.destroy_node()``
-   D. ``rclpy.try_shutdown()``
+   A. ``@dataclass``
+   B. ``@dataclass(frozen=True)``
+   C. ``@dataclass(eq=True)``
+   D. None of them
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``rclpy.init(args=args)``
+   **B**, ``@dataclass(frozen=True)``
 
-   *Explanation:* ``rclpy.init()`` starts ROS 2 in the process; a node is made after it, then spun, then destroyed, then ROS 2 is shut down.
+   *Explanation:* With ``eq`` true (the default) and ``frozen`` true, ``@dataclass`` writes a ``__hash__``. In A and C, ``frozen`` is false, so ``__hash__`` is ``None``: ``TypeError: unhashable type``.
 
 
 .. admonition:: Question 5
    :class: hint
 
-   The battery publisher sends a battery of 10% as
-   ``msg.percentage = 10 / 100``. The field is a ``float32``, so the
-   monitor receives 0.10000000149011612. What does the monitor of the
-   lecture log? (Rule 3: below 10%, the status is ``needs_recharge``.)
+   A ``Team`` receives ``Robot`` objects that the caller made, keeps them
+   in a list, and the robots stay when the team is deleted. Which
+   relationship is this?
 
-   A. ``[WARN] [battery_monitor]: 10%: needs_recharge``
-   B. ``[INFO] [battery_monitor]: 10%: active``
-   C. ``[INFO] [battery_monitor]: 9%: active``
-   D. ``[WARN] [battery_monitor]: 9%: needs_recharge``
+   A. Association
+   B. Aggregation
+   C. Composition
+   D. Inheritance
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``10%: active``
+   **B**, aggregation
 
-   *Explanation:* 0.10000000149011612 × 100 rounds to 10, and 10 is not below 10. The fourth line of the monitor's output in the lecture is this case.
+   *Explanation:* The robots are the team's parts, made elsewhere, and they outlive the team. In composition the whole makes its parts; in an association the other object is known but is not a part.
 
 
 .. admonition:: Question 6
    :class: hint
 
-   Which command prints the fields of the message type
-   ``sensor_msgs/msg/Range``?
+   What does this program print?
 
-   A. ``ros2 topic info sensor_msgs/msg/Range``
-   B. ``ros2 topic echo sensor_msgs/msg/Range``
-   C. ``ros2 interface show sensor_msgs/msg/Range``
-   D. ``ros2 node info sensor_msgs/msg/Range``
+   .. code-block:: python
+
+      class Robot:
+          DRAIN = 2
+
+          def drain(self, minutes):
+              return minutes * self.DRAIN
+
+
+      class Hauler(Robot):
+          DRAIN = 3
+
+
+      print(Robot().drain(10), Hauler().drain(10))
+
+   A. ``20 20``
+   B. ``20 30``
+   C. ``30 30``
+   D. Nothing: ``AttributeError``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**, ``ros2 interface show``
+   **B**, ``20 30``
 
-   *Explanation:* ``topic`` and ``node`` commands take a topic or a node name. ``interface show`` prints the ``.msg`` definition of a type.
+   *Explanation:* ``drain()`` is found in ``Robot`` for both, but ``self.DRAIN`` is looked up from the object's own class first: ``Hauler`` has 3.
 
 
 .. admonition:: Question 7
    :class: hint
 
-   A workspace was built with ``colcon build --symlink-install``. You
-   change a log message in a node's ``.py`` file. What must you do
-   before ``ros2 run`` uses the new message?
+   What happens when this program runs?
 
-   A. Nothing: run it again
-   B. ``colcon build`` again
-   C. ``source install/setup.bash`` again
-   D. Delete ``build``, ``install``, and ``log``, then build
+   .. code-block:: python
+
+      from abc import ABC, abstractmethod
+
+
+      class Reader(ABC):
+          @abstractmethod
+          def read(self): ...
+
+
+      class Lidar(Reader):
+          pass
+
+
+      print("defined")
+      x = Lidar()
+
+   A. It prints ``defined``, then ``Lidar()`` raises ``TypeError``
+   B. ``class Lidar(Reader):`` raises ``TypeError``; nothing is printed
+   C. It prints ``defined``, and ``x.read()`` would return ``None``
+   D. It prints ``defined`` and ends without an error
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **A**, nothing
+   **A**
 
-   *Explanation:* With ``--symlink-install``, the installed module is a link to the file in ``src``. Exercise 2's solution changed ``hello_node.py`` and ran it again without a build. A new entry point would need a build.
+   *Explanation:* A subclass that does not define every abstract method can be defined, but not instantiated: the error comes when the object is made.
 
 
 .. admonition:: Question 8
    :class: hint
 
-   A node runs ``rclpy.spin(node)`` and you press Ctrl+C. What does
-   ``spin()`` raise in ROS 2 Jazzy?
+   The file ``test_robot.py`` defines three functions. Which ones does
+   ``pytest test_robot.py`` run?
 
-   A. ``ExternalShutdownException``
-   B. ``KeyboardInterrupt``
-   C. ``RCLError``
-   D. Nothing: it returns normally
+   .. code-block:: python
+
+      def test_battery():
+          assert True
+
+
+      def check_status():
+          assert True
+
+
+      def battery_test():
+          assert True
+
+   A. All three
+   B. ``test_battery`` only
+   C. ``test_battery`` and ``battery_test``
+   D. None: a test must be in a class
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``KeyboardInterrupt``
+   **B**, ``test_battery`` only
 
-   *Explanation:* ``spin_probe.py`` printed ``spin raised KeyboardInterrupt`` for Ctrl+C, and ``ExternalShutdownException`` for ``SIGTERM``. ``RCLError`` came from a second ``rclpy.shutdown()``.
+   *Explanation:* pytest collects the functions whose names start with ``test``. ``check_status`` and ``battery_test`` are plain functions that nothing calls.
 
 
 .. admonition:: Question 9
    :class: hint
 
-   In ``__init__`` of a node class,
-   ``self._timer = self.create_timer(0.5, self._tick)``. What happens?
+   What does pytest report for this test?
 
-   A. ``self._tick()`` runs once now, then every 0.5 s
-   B. ``self._tick()`` runs every 0.5 s while the node spins
-   C. ``self._tick()`` runs every 0.5 s, even if the node never spins
-   D. ``self._tick()`` runs once, 0.5 s from now
+   .. code-block:: python
+
+      def test_sum():
+          assert 0.1 + 0.2 == 0.3
+
+   A. It passes
+   B. It fails
+   C. An error: floats cannot be compared with ``==``
+   D. It is not collected
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**
+   **B**, it fails
 
-   *Explanation:* The timer's callback is called by ``spin()``; without spinning, it never runs. ``self._tick`` is passed, not called, so nothing runs at once.
+   *Explanation:* ``0.1 + 0.2`` is ``0.30000000000000004`` (Lecture 2), and ``==`` compares floats exactly. ``assert 0.1 + 0.2 == pytest.approx(0.3)`` passes.
 
 
 .. admonition:: Question 10
    :class: hint
 
-   Which domain ID does a ROS 2 node use when ``ROS_DOMAIN_ID`` is not
-   set?
+   ``Robot("Scout", 50)`` makes a robot and raises nothing. What does
+   pytest report for this test?
 
-   A. 0
-   B. 1
-   C. 77
-   D. 101
+   .. code-block:: python
+
+      def test_bad_battery():
+          with pytest.raises(ValueError):
+              Robot("Scout", 50)
+
+   A. It passes, because no error happened
+   B. It fails: the block did not raise ``ValueError``
+   C. It is skipped
+   D. A ``ValueError`` traceback
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **A**, 0
+   **B**, it fails: the block did not raise ``ValueError``
 
-   *Explanation:* The ROS 2 docs: "All ROS 2 nodes use domain ID 0 by default." 77 is the value chosen for the lecture's recordings; 101 is the top of the docs' safe range.
+   *Explanation:* ``pytest.raises(ValueError)`` passes only if the code inside raises a ``ValueError``. Here nothing is raised, so pytest reports ``Failed: DID NOT RAISE ValueError``.
 
 
-True or False
-=============
+
+True/False
+==========
 
 .. admonition:: Question 11
    :class: hint
 
-   **True or False:** A publisher waits until a subscriber exists before
-   it sends its first message.
+   **True or False:** When a subclass defines its own ``__init__``,
+   Python also runs the base class's ``__init__``, before it.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* "There may be zero or more publishers and zero or more subscribers on any particular topic." A publisher sends even when no one listens. The lecture starts each subscriber first so that it gets the first message.
+   *Explanation:* Python calls only the subclass's ``__init__``. It must call ``super().__init__(...)`` itself, or the base class sets none of its attributes.
 
 
 .. admonition:: Question 12
    :class: hint
 
-   **True or False:** With the default settings, ``msg.percentage =
-   "full"`` on a ``BatteryState`` raises an error at that line.
+   **True or False:** When one test of a file fails, pytest stops and
+   does not run the tests after it.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* ``message_demo.py`` printed ``full``: the assignment is not checked. The error comes at ``publish()``, which stops the process, or at the assignment if ``ROS_PYTHON_CHECK_FIELDS=1`` is set.
+   *Explanation:* A failed ``assert`` ends only its own test. pytest marks that test ``FAILED`` and goes on to the next one.
 
 
 .. admonition:: Question 13
    :class: hint
 
-   **True or False:** After you source ROS 2 and then your workspace,
-   ``AMENT_PREFIX_PATH`` lists your workspace's package before
-   ``/opt/ros/jazzy``.
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **True**
-
-   *Explanation:* The overlay is searched first: ``.../ros_ws/install/competition_nodes:/opt/ros/jazzy``.
-
-
-.. admonition:: Question 14
-   :class: hint
-
-   **True or False:** ``ros2 run`` runs a node with the Python of the
-   course's uv environment, ``.venv``.
+   **True or False:** mypy accepts an object for a parameter hinted with
+   a protocol only if the object's class inherits from that protocol.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* The executable that ``colcon`` writes starts with ``#!/usr/bin/python3``: Ubuntu's Python. A package added with ``uv add`` is not seen by a node.
+   *Explanation:* A protocol is structural: mypy accepts any class with the names and types the protocol lists. In ``protocol_demo.py``, ``SimRobot`` fits ``Performer`` without inheriting from it.
+
+
+.. admonition:: Question 14
+   :class: hint
+
+   **True or False:** ``isinstance(obj, P)``, for a protocol ``P``
+   marked ``@runtime_checkable``, checks the types of the parameters of
+   ``obj``'s methods.
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **False**
+
+   *Explanation:* It checks only that the names exist. A class whose ``read_m`` takes three extra parameters and returns a string still passes against a protocol with ``read_m(self) -> float``.

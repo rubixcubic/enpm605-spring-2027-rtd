@@ -9,16 +9,16 @@ References
     .. card::
         :class-card: sd-border-secondary
 
-        **ENPM605 L8: ROS 2 Foundations**
+        **ENPM605 L8: Object-Oriented Programming, Part II**
 
-        Covers what ROS is and the Jazzy distribution; processes, and a
-        monolithic design against a distributed one; nodes, topics,
-        services, actions, and messages; the layers from ``rclpy`` down
-        to DDS; discovery and the domain ID; the publish/subscribe model;
-        the ``ros2`` introspection commands; workspaces, packages, and
-        ``colcon``; and nodes written with ``rclpy``: a node class, a
-        timer, spinning, a publisher, and a subscriber for the robotics
-        competition's battery.
+        Covers decorators, from ``@property`` to decorators that take an
+        argument, with ``functools.wraps``; class methods and static
+        methods; data classes, ``__post_init__`` checks, and frozen data
+        classes; ``__slots__`` and the memory it saves; composition,
+        aggregation, and association in the robotics competition;
+        inheritance with ``super()``, overriding, and the method
+        resolution order; polymorphism and duck typing; abstract base
+        classes; and protocols checked with mypy.
 
 
 .. dropdown:: Course
@@ -27,166 +27,163 @@ References
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: ROS repository
-            :link: https://github.com/rubixcubic/enpm605-spring-2027-ros
-            :class-card: sd-border-secondary
-
-            The package ``competition_nodes`` is in ``lecture8/``. Clone
-            the repository into ``~/ros_ws/src``.
-
         .. grid-item-card:: Course code repository
             :link: https://github.com/rubixcubic/enpm605-spring-2027-python
             :class-card: sd-border-secondary
 
-            ``process_demo.py``, ``message_demo.py``, ``spin_probe.py``,
-            and ``errors/bad_publish.py`` are in ``lecture8/``.
+            The Lecture 8 programs are in the ``lecture8/`` folder, and
+            the competition's classes in
+            ``lecture8/robotics_competition/``.
 
         .. grid-item-card:: Memory reading
             :link: /reading_material/memory/mem_index
             :link-type: doc
             :class-card: sd-border-secondary
 
-            "Objects Live on the Heap": each process has its own heap, so
-            two nodes in two processes share no objects.
-
-        .. grid-item-card:: ROS 2 setup
-            :link: /setup/ros_setup
-            :link-type: doc
-            :class-card: sd-border-secondary
-
-            Installing ROS 2 Jazzy and Gazebo Harmonic on Ubuntu 24.04.
+            "Names and Objects" and "Names Live in Namespaces": a
+            decorator rebinds a name to a new function object, and a
+            class's namespace is searched along the method resolution
+            order.
 
 
-.. dropdown:: ROS 2 and Its Distributions
+.. dropdown:: Decorators and Methods
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: ROS 2 Jazzy documentation
-            :link: https://docs.ros.org/en/jazzy/index.html
+        .. grid-item-card:: Python Glossary: decorator
+            :link: https://docs.python.org/3.12/glossary.html#term-decorator
             :class-card: sd-border-secondary
 
-            The home page: what ROS is, with the tutorials, how-to
-            guides, and concepts.
+            A function that returns another function, applied with the
+            ``@`` syntax.
 
-        .. grid-item-card:: ROS 2 documentation: Distributions
-            :link: https://docs.ros.org/en/jazzy/Releases.html
+        .. grid-item-card:: Python Library: functools.wraps
+            :link: https://docs.python.org/3.12/library/functools.html#functools.wraps
             :class-card: sd-border-secondary
 
-            Every ROS 2 distribution, with its release and end-of-life
-            dates.
+            Copies the name, the docstring, and other attributes of the
+            wrapped function to the wrapper.
 
-        .. grid-item-card:: REP 2000: ROS 2 Releases and Target Platforms
-            :link: https://www.ros.org/reps/rep-2000.html
+        .. grid-item-card:: PEP 318: Decorators for Functions and Methods
+            :link: https://peps.python.org/pep-0318/
             :class-card: sd-border-secondary
 
-            The platforms and middleware each distribution targets.
+            The proposal that added the ``@`` syntax.
 
-        .. grid-item-card:: ROS 2 tutorial: Configuring environment
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html
+        .. grid-item-card:: Python Library: classmethod and staticmethod
+            :link: https://docs.python.org/3.12/library/functions.html#classmethod
             :class-card: sd-border-secondary
 
-            Sourcing, ``ROS_DOMAIN_ID``, and
-            ``ROS_AUTOMATIC_DISCOVERY_RANGE``.
+            What each kind of method receives as its first argument.
 
 
-.. dropdown:: Concepts
+.. dropdown:: Data Classes and Slots
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: Nodes
-            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html
+        .. grid-item-card:: Python Library: dataclasses
+            :link: https://docs.python.org/3.12/library/dataclasses.html
             :class-card: sd-border-secondary
 
-            What a node is, and how nodes talk to each other.
+            Fields, ``field()``, ``__post_init__``, ``frozen``, and
+            ``slots``.
 
-        .. grid-item-card:: Topics
-            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Topics.html
+        .. grid-item-card:: PEP 557: Data Classes
+            :link: https://peps.python.org/pep-0557/
             :class-card: sd-border-secondary
 
-            Publish/subscribe, anonymous and strongly typed.
+            Why data classes were added, and what they write.
 
-        .. grid-item-card:: Interfaces
-            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Interfaces.html
+        .. grid-item-card:: Python Reference: __slots__
+            :link: https://docs.python.org/3.12/reference/datamodel.html#slots
             :class-card: sd-border-secondary
 
-            ``.msg``, ``.srv``, and ``.action`` files, and field types.
+            What ``__slots__`` changes, with notes on inheritance.
 
-        .. grid-item-card:: Discovery
-            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Discovery.html
+        .. grid-item-card:: Python Library: tracemalloc
+            :link: https://docs.python.org/3.12/library/tracemalloc.html
             :class-card: sd-border-secondary
 
-            How nodes find each other on a domain.
+            Measures the memory Python allocates, as in
+            ``slots_memory.py``.
 
-        .. grid-item-card:: The ROS_DOMAIN_ID
-            :link: https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Domain-ID.html
+        .. grid-item-card:: Ruff: RUF008 (mutable-dataclass-default)
+            :link: https://docs.astral.sh/ruff/rules/mutable-dataclass-default/
             :class-card: sd-border-secondary
 
-            Why domains exist, and which IDs are safe to use.
-
-        .. grid-item-card:: Client libraries
-            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Client-Libraries.html
-            :class-card: sd-border-secondary
-
-            ``rclpy``, ``rclcpp``, and the ``rcl`` C library under both.
-
-        .. grid-item-card:: Different ROS 2 middleware vendors
-            :link: https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Different-Middleware-Vendors.html
-            :class-card: sd-border-secondary
-
-            DDS, the rmw layer, and Fast DDS as the default.
-
-        .. grid-item-card:: Logging and logger configuration
-            :link: https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Logging.html
-            :class-card: sd-border-secondary
-
-            Severities, ``/rosout``, and
-            ``RCUTILS_CONSOLE_OUTPUT_FORMAT``.
+            Reports a list or dictionary used as a data class default.
 
 
-.. dropdown:: Tutorials
+.. dropdown:: Inheritance, ABCs, and Protocols
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: Understanding nodes
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes/Understanding-ROS2-Nodes.html
+        .. grid-item-card:: Python Tutorial: Inheritance
+            :link: https://docs.python.org/3.12/tutorial/classes.html#inheritance
             :class-card: sd-border-secondary
 
-            ``ros2 run``, ``ros2 node list``, and ``ros2 node info``.
+            Subclasses, overriding, ``isinstance()``, and
+            ``issubclass()``.
 
-        .. grid-item-card:: Understanding topics
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html
+        .. grid-item-card:: Python Library: super
+            :link: https://docs.python.org/3.12/library/functions.html#super
             :class-card: sd-border-secondary
 
-            ``rqt_graph``, ``ros2 topic echo``, ``info``, and ``hz``.
+            How ``super()`` follows the method resolution order.
 
-        .. grid-item-card:: Using colcon to build packages
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html
+        .. grid-item-card:: Python Library: abc
+            :link: https://docs.python.org/3.12/library/abc.html
             :class-card: sd-border-secondary
 
-            Workspaces, underlays and overlays, and
-            ``--symlink-install``.
+            ``ABC`` and ``@abstractmethod``.
 
-        .. grid-item-card:: Creating a package
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html
+        .. grid-item-card:: Python Library: typing.Protocol
+            :link: https://docs.python.org/3.12/library/typing.html#typing.Protocol
             :class-card: sd-border-secondary
 
-            ``ros2 pkg create`` and the files it makes.
+            Protocols and ``@runtime_checkable``.
 
-        .. grid-item-card:: Writing a simple publisher and subscriber (Python)
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html
+        .. grid-item-card:: PEP 544: Protocols
+            :link: https://peps.python.org/pep-0544/
             :class-card: sd-border-secondary
 
-            The tutorial's publisher and subscriber, with the queue size.
+            Structural subtyping: a class fits by its names, not by its
+            base classes.
 
-        .. grid-item-card:: rclpy API documentation
-            :link: https://docs.ros.org/en/jazzy/p/rclpy/
+        .. grid-item-card:: mypy: Protocols and structural subtyping
+            :link: https://mypy.readthedocs.io/en/stable/protocols.html
             :class-card: sd-border-secondary
 
-            ``Node``, ``create_publisher()``, ``create_subscription()``,
-            ``create_timer()``, and ``spin()``.
+            How mypy checks a class against a protocol.
+
+        .. grid-item-card:: Python Glossary: duck-typing
+            :link: https://docs.python.org/3.12/glossary.html#term-duck-typing
+            :class-card: sd-border-secondary
+
+            Using an object by its methods, not by its type.
+
+
+.. dropdown:: Design
+    :class-container: sd-border-secondary
+
+    .. grid:: 1 1 2 2
+        :gutter: 2
+
+        .. grid-item-card:: OMG: the UML specification
+            :link: https://www.omg.org/spec/UML/
+            :class-card: sd-border-secondary
+
+            The standard behind the class diagrams: diamonds,
+            triangles, and multiplicities.
+
+        .. grid-item-card:: Mermaid: class diagrams
+            :link: https://mermaid.js.org/syntax/classDiagram.html
+            :class-card: sd-border-secondary
+
+            Class diagrams, with their relationships, written as text.

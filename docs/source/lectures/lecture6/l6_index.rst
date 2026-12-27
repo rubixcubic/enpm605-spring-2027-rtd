@@ -1,23 +1,23 @@
 ====================================================
-L6: Object-Oriented Programming, Part I
+L6: NumPy and Matplotlib for Robotics
 ====================================================
 
 Overview
 --------
 
-This lecture introduces object-oriented programming, with a robotics
-competition as the running example. It starts with what a class does
-that a dictionary and functions cannot, then takes the competition
-through the design phase: requirements, business rules, nouns and verbs,
-a UML class box, and one module per class. The implementation phase
-writes the ``Robot`` class: the ``class`` statement, ``__init__`` and
-``self``, methods, and instance and class attributes, with where Python
-looks for an attribute. Dunder methods give objects their text, ``==``
-and ``<``, arithmetic, and ``len()``, ``in``, and ``for``. The lecture
-ends with abstraction and encapsulation: raising and handling
-exceptions, non-public names, and properties that check every change,
-as in the fields of a ROS 2 message. **Quiz 2** takes the first 20
-minutes of this class.
+This lecture covers NumPy arrays and Matplotlib plots, with robot data
+as the running example. It starts with what an array does differently
+from a list, measured for memory and speed, then covers shape, data
+type, indexing, views and copies, and Boolean masks. It adds vectorized
+operations and broadcasting, then vectors, rotation matrices, and 2D
+transforms between a robot's frame and the world frame. A synthetic
+laser scan with the fields of a ROS 2 ``LaserScan`` message brings these
+together: its invalid readings (NaN and inf), the nearest obstacle, and
+its points in the world frame. The lecture plots a trajectory and the
+scan with Matplotlib, and ends with files: a ROSbot's recorded patrol,
+read from a text log, a JSON file and a CSV file. How NumPy and
+Matplotlib come into the course environment, next to ROS 2 Jazzy, is on
+the :ref:`Python setup page <setup-numpy-ros>`.
 
 
 .. admonition:: Learning Objectives
@@ -25,20 +25,20 @@ minutes of this class.
 
    By the end of this lecture, you will be able to:
 
-   - Explain what object-oriented programming is, and when a class helps
-     more than a dictionary and functions.
-   - Go from a problem description to a design: requirements, business
-     rules, nouns and verbs, and a UML class box.
-   - Write a class with ``__init__`` and methods; make objects; explain
-     what ``self`` refers to.
-   - Tell instance attributes from class attributes, and say where
-     Python looks for an attribute.
-   - Write dunder methods for printing, comparing, arithmetic, and
-     ``len()``, ``in``, and ``for``.
-   - Raise an exception for a bad value, and handle one with ``try`` and
-     ``except``.
-   - Use abstraction and encapsulation: non-public names, and properties
-     that check every change.
+   - Explain why robot code stores numbers in NumPy arrays instead of
+     lists, and measure the difference.
+   - Read an array's shape and data type; index, slice, and reshape it;
+     tell a view from a copy.
+   - Select readings with Boolean masks.
+   - Compute with vectorized operations, reductions along an axis, and
+     broadcasting.
+   - Rotate 2D vectors, and transform points between a robot's frame and
+     the world frame.
+   - Process a laser scan: angles, invalid readings, the nearest
+     obstacle, and points.
+   - Plot a trajectory and a scan with Matplotlib, and save the figure.
+   - Read and write text, JSON and CSV files, and load a CSV file into
+     an array.
 
 
 .. toctree::
@@ -56,8 +56,10 @@ Next Steps
 
 - There is no class on **Mar 16** (Spring Break).
 - In the next lecture (**Mar 23**), we will cover
-  :doc:`L7: Object-Oriented Programming, Part II </lectures/lecture7/l7_index>`.
-- **Assignment 2** is due on **Mar 23**
+  :doc:`L7: Object-Oriented Programming, Part I </lectures/lecture7/l7_index>`.
+- **Quiz 2** takes the first 20 minutes of the next class (**Mar 23**):
+  closed notes, no slides, and no software to test code.
+- **Assignment 2** is posted on **Mar 9** and due on **Mar 30**
   (:doc:`Assignments </assignments/index>`). AI tools are not permitted
   for it.
 - **Pre-work:**
@@ -66,7 +68,10 @@ Next Steps
     each output before you run it.
   - Complete the Lecture 6 :doc:`Python exercises <l6_exercises>`,
     Exercise 4 included, and the :doc:`self-check quiz <l6_quiz>`.
-  - If you skipped them, read the
-    :doc:`Memory reading </reading_material/memory/mem_index>`'s "Names
-    and Objects", "Names Live in Namespaces", and "Call Frames", which
-    this lecture used.
+  - In the course repository, run ``uv sync`` (it installs Matplotlib),
+    then check: ``uv run lecture6/where_from.py`` must print NumPy 1.26.4
+    and Matplotlib 3.11.2, both from ``.venv``
+    (:ref:`NumPy and Matplotlib next to ROS 2 <setup-numpy-ros>`).
+  - If you skipped it, read the
+    :doc:`Memory reading </reading_material/memory/mem_index>`,
+    "Measuring Memory", which this lecture used.

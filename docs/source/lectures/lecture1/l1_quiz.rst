@@ -73,7 +73,7 @@ Multiple Choice
 
    **B**, It lets ``.venv`` see the packages installed for Ubuntu's Python
 
-   *Explanation:* The flag gives the environment access to the system's packages without copying them. ROS 2 needs this from Lecture 8.
+   *Explanation:* The flag gives the environment access to the system's packages without copying them. ROS 2 needs this from Lecture 9.
 
 
 .. admonition:: Question 4

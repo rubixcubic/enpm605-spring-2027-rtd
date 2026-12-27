@@ -9,23 +9,23 @@ functions, object-oriented programming, and NumPy for the math robots
 need. The second half uses Python to program mobile robots with ROS 2,
 in simulation with Gazebo.
 
-The course ends with navigation, behavior trees, and a look at how
-learned models (vision models and large language models) fit into a
-ROS 2 system.
+The course ends with navigation and behavior trees, which the Final
+Project uses.
 
 Key topics covered include:
 
 - Python development in VS Code, with uv and Ruff
 - Python fundamentals: types, operators, control flow, and collections
-- Functions: arguments, scopes, type hints, closures, and callbacks
-- NumPy and Matplotlib for robotics math and plots
-- Object-oriented programming: classes, inheritance, data classes, and protocols
+- Functions: arguments, scopes, type hints, closures, decorators, and
+  callbacks
+- NumPy and Matplotlib for robotics math and plots, and data files
+- Object-oriented programming: classes, exceptions, inheritance, data
+  classes, protocols, and tests
 - ROS 2 Jazzy: nodes, topics, launch files, executors, parameters,
   services, and actions
 - Coordinate frames, TF2, and mobile robot control in Gazebo Harmonic
 - Mapping and navigation with SLAM Toolbox and Nav2
-- Behavior trees, lifecycle nodes, and ROS 2 bags
-- Learned models in a robot system: perception and language commands
+- Lifecycle nodes, and behavior trees for the Final Project
 
 Prerequisites
 -------------
@@ -66,8 +66,8 @@ After successfully completing this course, you will be able to:
 - Control a mobile robot in simulation, and use TF2 to reason about
   coordinate frames.
 - Map an environment and navigate it with Nav2 and behavior trees.
-- Explain where learned models fit in a robot system, and check their
-  outputs before the robot acts on them.
+- Raise and handle exceptions, read and write data files, and test a
+  class with pytest.
 
 .. toctree::
    :hidden:

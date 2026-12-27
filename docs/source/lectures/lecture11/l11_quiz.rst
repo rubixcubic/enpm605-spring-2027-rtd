@@ -23,191 +23,200 @@ Multiple Choice
 .. admonition:: Question 1
    :class: hint
 
-   In which order does a ROS 2 ``geometry_msgs/msg/Quaternion`` hold its
-   four numbers?
+   A node never calls ``declare_parameter('top_speed', ...)``. You start
+   it with ``--ros-args -p top_speed:=1.0``. What happens?
 
-   A. (w, x, y, z)
-   B. (x, y, z, w)
-   C. (roll, pitch, yaw, w)
-   D. It depends on the node that publishes it
+   A. The node stops with an exception
+   B. The node runs, and ``top_speed`` is ignored, with no warning
+   C. The node runs, and ``top_speed`` is declared with the value 1.0
+   D. The node runs, and a warning says ``top_speed`` is not declared
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **B**
 
-   *Explanation:* The tutorial "Quaternion fundamentals": "In ROS 2, w is last, but in some libraries like Eigen, w can be placed at the first position." ("A Quaternion for a Turn About z").
+   *Explanation:* A node accepts only the parameters it declares. The scout ran with ``-p top_speed:=1.0`` and logged its usual speed; nothing was printed about ``top_speed`` ("Declaring and Reading a Parameter").
 
 
 .. admonition:: Question 2
    :class: hint
 
-   Which quaternion (x, y, z, w) is a yaw of 90 degrees?
+   The scout declares ``max_speed_mps`` with the default ``2.0``. You
+   start it with ``--ros-args -p max_speed_mps:=2``. What happens?
 
-   A. (0, 0, 1, 0)
-   B. (0, 0, 0.707, 0.707)
-   C. (0.707, 0, 0, 0.707)
-   D. (0, 0, 0.5, 0.5)
+   A. The node runs at 2.0 m/s: 2 is turned into 2.0
+   B. The node runs at 2.0 m/s, after a warning
+   C. ``declare_parameter()`` raises an exception, and the node stops
+   D. The node runs with the default, and ignores the 2
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**
+   **C**
 
-   *Explanation:* A yaw ψ is (0, 0, sin(ψ/2), cos(ψ/2)); half of 90 is 45, and sin 45° = cos 45° = 0.707. ``pose_demo.py`` printed this line ("Five Yaws, Measured"). (0, 0, 1, 0) is 180 degrees, and (0, 0, 0.5, 0.5) does not have length 1.
+   *Explanation:* The default ``2.0`` makes the parameter a double, and ``2`` is an integer. rclpy raised ``InvalidParameterTypeException`` and the process exited with failure 1 ("A Wrong Value Stops the Node at Start"). Write ``2.0``.
 
 
 .. admonition:: Question 3
    :class: hint
 
-   ``ros2 topic pub -r 10 -s /cmd_vel ...`` sends 0.2 m/s to the ROSbot
-   in the arena. You stop ``ros2 topic pub`` and send nothing else. What
-   does the robot do?
+   ``ScoutNode`` copies ``max_speed_mps`` into ``self._speed`` in
+   ``__init__`` and logs ``self._speed`` once per second. While it runs,
+   ``ros2 param set /scout max_speed_mps 1.0`` prints ``Set parameter
+   successful``. What do ``ros2 param get`` and the log show next?
 
-   A. It stops at the moment of the last command
-   B. It stops within 1 s of the last command
-   C. It keeps driving at 0.2 m/s
-   D. It drives backward until it stops
+   A. ``get``: 1.0; the log: 1.0
+   B. ``get``: 1.0; the log: still 2.0
+   C. ``get``: 2.0; the log: 2.0
+   D. ``get``: 2.0; the log: 1.0
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **B**
 
-   *Explanation:* The ROSbot's controller stops the wheels 0.5 s after the last command (``cmd_vel_timeout: 0.5``). In 10 runs of 50 commands, the robot moved 1.04 to 1.07 m and stopped 0.65 to 0.73 s after the last command ("Driving with ros2 topic pub"). It did not stop at the moment of the last command, and it did not keep driving.
+   *Explanation:* The parameter changed, and nothing told the node, which keeps the copy it made at start ("Setting a Parameter While the Node Runs"). A post set callback, as in ``LiveScoutNode``, updates the copy.
 
 
 .. admonition:: Question 4
    :class: hint
 
-   The ROSbot (L = 0.186 × 1.36 = 0.253 m, r = 0.0425 m) gets
-   v = 0.2 m/s and ω = 0.5 rad/s. How fast do the right wheels turn?
+   Which parameter callback do the ROS 2 docs give for reacting to a
+   change that was accepted, such as copying the new value into an
+   attribute?
 
-   A. 3.2179 rad/s
-   B. 4.7059 rad/s
-   C. 6.1939 rad/s
-   D. 0.263 rad/s
+   A. The pre set callback, ``add_pre_set_parameters_callback()``
+   B. The set callback, ``add_on_set_parameters_callback()``
+   C. The post set callback, ``add_post_set_parameters_callback()``
+   D. A timer that calls ``ros2 param get``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **C**
 
-   *Explanation:* v + ωL/2 = 0.2 + 0.06324 = 0.26324 m/s, and 0.26324 / 0.0425 = 6.1939 rad/s; ``/joint_states`` reported 6.1938... for both right wheels ("Measured: The Wheels Turn as the Model Says"). 3.2179 is the left side, 4.7059 is every wheel when the robot drives straight (0.2 / 0.0425), and 0.263 is the right side's speed in m/s, not its turn rate.
+   *Explanation:* The docs: the post set callback is there "to react to changes from parameters that have successfully been accepted." The set callback is for refusing a value, and "It is important that “set parameter” callbacks have no side-effects." ("A Callback After Each Set").
 
 
 .. admonition:: Question 5
    :class: hint
 
-   The same command, v = 0.2 m/s and ω = 0.5 rad/s, is held. What radius
-   of circle does the model give for the middle of the robot?
+   You want to define ``RobotStatus.msg`` for nodes written in Python.
+   Where does the file go?
 
-   A. 0.1 m
-   B. 0.253 m
-   C. 0.4 m
-   D. 2.5 m
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **C**
-
-   *Explanation:* R = v / ω = 0.2 / 0.5 = 0.4 m. The third logged point, (1.40, 0.25), was 0.37 m from that center: the robot turned at 0.55 rad/s, so its circle had a radius of about 0.2 / 0.55 = 0.36 m ("A Circle of Radius v / ω"). 0.253 m is the L the controller uses: its ``wheel_separation``, 0.186 m, times its multiplier, 1.36.
-
-
-.. admonition:: Question 6
-   :class: hint
-
-   Which sentence about the ``odom`` frame does REP 105 support?
-
-   A. The pose in it never drifts
-   B. The pose in it can jump when a sensor corrects it
-   C. The pose in it can drift without bounds, and changes smoothly, without jumps
-   D. It is attached to the robot
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **C**
-
-   *Explanation:* REP 105: the pose in ``odom`` "can drift over time, without any bounds" and "is guaranteed to be continuous". Jumps belong to ``map``; the frame on the robot is ``base_link`` ("REP 105: map, odom, and base_link Form a Tree").
-
-
-.. admonition:: Question 7
-   :class: hint
-
-   ``go_to_goal`` runs with ``k_rho`` 0.5. The goal is 0.4 m straight
-   ahead (heading error 0). Which ``v`` does it send?
-
-   A. 0.2 m/s
-   B. 0.3 m/s
-   C. 0.4 m/s
-   D. 0.8 m/s
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **A**
-
-   *Explanation:* v = 0.5 × 0.4 = 0.2 m/s, under the 0.3 m/s clamp, so it is sent as it is. The run logged ``rho=0.30 ... v=0.15`` the same way ("Run: From (0, 0) to the Goal (2.0, 1.0)").
-
-
-.. admonition:: Question 8
-   :class: hint
-
-   The robot's yaw is 170 degrees, and the direction to the goal is −170
-   degrees. Which heading error does ``errors()`` return, in degrees?
-
-   A. −340
-   B. −20
-   C. +20
-   D. +340
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **C**
-
-   *Explanation:* −170 − 170 = −340, and ``wrap_angle()`` brings it to −340 + 360 = +20: a small turn to the left ("Two Errors: Distance and Heading"). The test ``test_wrap_angle`` checks −340 to 20.
-
-
-.. admonition:: Question 9
-   :class: hint
-
-   A node calls ``self._buffer.lookup_transform('base_link',
-   'goal', Time())``. What does it get?
-
-   A. The pose of ``goal`` in ``base_link``, the latest available
-   B. The pose of ``base_link`` in ``goal``
-   C. The transform at the time 0 s of the simulation
-   D. The transform the node itself last broadcast
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **A**
-
-   *Explanation:* The first argument is the target, the second the source: it returns the source's pose in the target. The tutorial: "Providing rclpy.time.Time() will just get us the latest available transform." ``frame_listener`` printed ``goal in base_link: x=2.00 y=1.00`` ("Where Is the Goal, Seen from the Robot?").
-
-
-.. admonition:: Question 10
-   :class: hint
-
-   ``goal_broadcaster`` sent its transform once, at start. A
-   ``frame_listener`` started several seconds later found ``goal`` at
-   its first lookup. Why?
-
-   A. The broadcaster sends the transform again every second
-   B. ``/tf_static`` is transient local, so a late subscriber gets the last message
-   C. The listener's buffer keeps 10 s of the past
-   D. ``tf2_echo`` keeps the transform for other nodes
+   A. In the ``msg/`` folder of an ament_python package, next to the nodes
+   B. In the ``msg/`` folder of an ament_cmake package, listed in
+      ``rosidl_generate_interfaces`` of its ``CMakeLists.txt``
+   C. Anywhere in the workspace: colcon finds every ``.msg`` file
+   D. In the Python module that uses it, as a class
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **B**
 
-   *Explanation:* ``ros2 topic info -v /tf_static`` showed both publishers RELIABLE and TRANSIENT_LOCAL (Lecture 10's durability). The listener's buffer only holds what it received after it started ("Run It, Then Ask tf2_echo").
+   *Explanation:* The tutorial: "it is, and can only be, an ament_cmake package, but this doesn’t restrict in which type of packages you can use your messages and services." The file is listed in ``rosidl_generate_interfaces`` ("An Interface Package", "CMakeLists.txt and package.xml").
+
+
+.. admonition:: Question 6
+   :class: hint
+
+   ``battery_pct`` is a ``uint8``. Without ``ROS_PYTHON_CHECK_FIELDS``, a
+   node sets ``msg.battery_pct = 300`` and publishes the message. What
+   does a subscriber receive?
+
+   A. 300
+   B. 255
+   C. 44
+   D. Nothing: ``publish()`` raises an exception
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **C**
+
+   *Explanation:* Without the check, the value is not tested; 300 does not fit in 8 bits and arrives as 300 − 256 = 44. ``ros2 topic echo`` printed 44 ("A Field Is Checked Only If You Ask"). With ``ROS_PYTHON_CHECK_FIELDS=1``, the assignment itself raises an ``AssertionError``.
+
+
+.. admonition:: Question 7
+   :class: hint
+
+   ``task_server`` starts at 30%. It gets a task of 10 minutes, then a
+   task of 1 minute. What are the two replies?
+
+   A. Accepted, 10%; then refused, 10% (below the limit)
+   B. Accepted, 10%; then accepted, 8%
+   C. Refused, 30%; then accepted, 28%
+   D. Accepted, 10%; then refused, 8%
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **B**
+
+   *Explanation:* 10 minutes use 2 × 10 = 20%: 30 − 20 = 10%. At 10% the robot is not below 10%, so rule 3 does not refuse, and 1 minute uses 2%: 10 − 2 = 8%. Checked by running the server (``code/quiz_checks.sh`` of the slides): ``accepted=True, battery_pct=10`` then ``accepted=True, battery_pct=8``.
+
+
+.. admonition:: Question 8
+   :class: hint
+
+   A node calls ``self._client.call(request)`` in its timer callback.
+   The timer and the client are both in the node's default group, and the
+   node spins a ``SingleThreadedExecutor``. The server is running. What
+   happens?
+
+   A. ``call()`` returns the reply after the server answers
+   B. ``call()`` raises an exception after a timeout
+   C. ``call()`` never returns, and nothing reports it
+   D. The executor starts a second thread for the reply
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **C**
+
+   *Explanation:* The one thread waits in ``call()``, and the reply can only be taken in on that thread. ``sync_requester`` logged ``Sending pick widget`` and nothing more, though the server logged ``done`` ("call() Inside a Callback Never Returns"). The how-to: "When deadlock occurs, you will not receive any indication that the service is blocked."
+
+
+.. admonition:: Question 9
+   :class: hint
+
+   An action server is made with an execute callback only: no
+   ``cancel_callback``. A client asks to cancel a running goal. What
+   happens?
+
+   A. The goal is canceled at the next check of ``is_cancel_requested``
+   B. The cancel is refused, and the goal runs to the end
+   C. The goal stops at once, in the middle of a step
+   D. The server stops with an exception
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **B**
+
+   *Explanation:* rclpy's default cancel callback returns ``CancelResponse.REJECT`` (``rclpy/action/server.py``). Checked with the lecture's ``drive_server`` made without a cancel callback (``code/quiz_checks.sh``): the client logged ``Canceling the goal``, then ``Result: SUCCEEDED, driven 5.0 m``.
+
+
+.. admonition:: Question 10
+   :class: hint
+
+   A publisher offers best effort. A subscription on the same topic asks
+   for reliable. Both are volatile. What happens?
+
+   A. They connect, and every message arrives
+   B. They connect, and some messages may be lost
+   C. They do not connect, and both nodes log a warning that names
+      ``RELIABILITY``
+   D. They do not connect, and nothing is logged
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **C**
+
+   *Explanation:* The subscription asks for more than the publisher offers. Measured: 0 of 5 messages, and both warned, "Last incompatible policy: RELIABILITY" ("A Best-Effort Publisher, a Reliable Monitor", "Seven Pairs, Measured").
 
 
 True/False
@@ -216,57 +225,54 @@ True/False
 .. admonition:: Statement 1
    :class: hint
 
-   A robot that only turns about z can store its orientation in a
-   ``geometry_msgs/msg/Pose`` as one number, its yaw.
+   An interface package can be an ament_python package if all the nodes
+   that use it are written in Python.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* ``Pose`` has one way to store an orientation, a ``Quaternion`` of four numbers ("A Pose Is a Position and an Orientation"). For a pure yaw, x and y are 0, but z and w are both needed.
+   *Explanation:* The tutorial: "it is, and can only be, an ament_cmake package". The nodes that use it can be in any package ("An Interface Package").
 
 
 .. admonition:: Statement 2
    :class: hint
 
-   ``ros2 run tf2_ros tf2_echo base_link laser`` printed the pose of
-   ``laser`` in ``base_link``: 0.020 m ahead of it, 0.131 m above it, and
-   turned 180 degrees about z.
+   ``ros2 param set`` changes a node's parameter by calling a service of
+   that node.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **True**
 
-   *Explanation:* The recording printed ``Translation: [0.020, 0.000, 0.131]`` and a rotation of 180 degrees about z, quaternion ``[0.000, 0.000, 1.000, 0.000]`` ("A Transform Is the Child's Pose in the Parent").
+   *Explanation:* Every node has the parameter services, such as ``/scout/set_parameters``, and the docs: "ros2 param uses the parameter service API as described above to perform the various operations." ("ros2 param Calls the Node's Services").
 
 
 .. admonition:: Statement 3
    :class: hint
 
-   With the robot at the origin of ``odom``, and ``task_site`` at (3.0,
-   1.0) turned 90 degrees, the robot seen from ``task_site`` is at (−3,
-   −1).
+   ``ros2 topic info -v`` shows the history depth of each publisher and
+   subscription.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* The inverse turns the translation too: ``tf2_echo task_site base_link`` printed ``[-1.000, 3.000, 0.000]`` (Exercise 2).
+   *Explanation:* It printed ``History (Depth): UNKNOWN`` for every endpoint measured in the lecture ("The Default Profile, and One for Sensors"). It does show reliability and durability.
 
 
 .. admonition:: Statement 4
    :class: hint
 
-   In the simulation, a node that broadcasts a moving frame on ``/tf``
-   can stamp its transforms with the computer's clock, as long as it
-   runs on the same computer as the listener.
+   A reliable publisher and a best-effort subscription on the same topic
+   connect.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **False**
+   **True**
 
-   *Explanation:* The carrot of Exercise 4, a moving frame on ``/tf`` stamped with the computer's clock, could not be looked up with the robot's transforms, stamped with the simulation's clock: "Lookup would require extrapolation into the past". With ``use_sim_time:=true``, it worked. A static transform on ``/tf_static`` is different: it holds for every time, so ``goal_broadcaster``'s goal, stamped with the computer's clock, was found ("Where Is the Goal, Seen from the Robot?").
+   *Explanation:* The subscription asks for less than the publisher offers. Measured: 5 of 5 messages arrived ("Seven Pairs, Measured").

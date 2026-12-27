@@ -9,16 +9,16 @@ References
     .. card::
         :class-card: sd-border-secondary
 
-        **ENPM605 L11: Coordinate Frames, TF2, and Mobile Robot Control**
+        **ENPM605 L11: Parameters, Custom Interfaces, Services, and Actions**
 
-        Covers a robot's pose, a position and a quaternion; REP 103's
-        axes; a Husarion ROSbot in Gazebo Harmonic, its controller and its EKF,
-        and RViz2's displays; the differential drive model, checked
-        against the wheel speeds; odometry and its drift, measured against
-        Gazebo; a proportional controller that drives to a goal; REP 105's
-        frames and the robot's frame tree; and TF2: a static broadcaster,
-        ``static_transform_publisher``, a listener, and a controller that
-        reads the goal from TF2.
+        Covers declaring a node's parameters with a type, a range, and a
+        description; setting them at start, from a file, from a launch
+        file, and while the node runs; an interface package with a
+        message, a service, and an action; a service server, a client
+        that calls once, and a client inside a node; an action server
+        with feedback and cancel, and an action client; and Quality of
+        Service: reliability, durability, history depth, and when a
+        publisher's and a subscriber's settings are compatible.
 
 
 .. dropdown:: Course
@@ -31,144 +31,154 @@ References
             :link: https://github.com/rubixcubic/enpm605-spring-2027-ros
             :class-card: sd-border-secondary
 
-            The packages ``competition_motion`` and
-            ``competition_frames``, and the script
-            ``scripts/pose_demo.py``, are in ``lecture11/``.
+            The packages ``competition_interfaces``,
+            ``competition_params``, ``competition_services``,
+            ``competition_actions``, and ``competition_qos``, and the
+            script ``errors/field_checks.py``, are in ``lecture11/``.
 
         .. grid-item-card:: Lecture 10
             :link: /lectures/lecture10/l10_index
             :link-type: doc
             :class-card: sd-border-secondary
 
-            Parameters, which set the controller's goal and gains, and
-            QoS: why ``/tf_static`` and ``/robot_description`` reach a
-            node that starts late.
+            Parameters set at start with ``-p``, launch files,
+            ``FindPackageShare``, executors, and callback groups, which
+            this lecture uses for service clients and action servers.
 
-        .. grid-item-card:: Lecture 5
-            :link: /lectures/lecture5/l5_index
+        .. grid-item-card:: Lecture 9
+            :link: /lectures/lecture9/l9_index
             :link-type: doc
             :class-card: sd-border-secondary
 
-            Rotation matrices, homogeneous transforms such as
-            ``T_world_robot``, composing transforms, and a path as a
-            running sum of steps.
+            Topics, messages, the battery nodes, and the parameter
+            services and ``/parameter_events`` that this lecture
+            explains.
 
         .. grid-item-card:: Memory reading
-            :link: /reading_material/memory/mem_lecture
+            :link: /reading_material/memory/mem_index
             :link-type: doc
             :class-card: sd-border-secondary
 
-            "Reference Counting": the controller replaces its pose tuple
-            about 20 times a second, and each old tuple is freed when its
-            reference count drops to 0.
+            "Objects Live on the Heap": a node's attributes, such as the
+            server's battery, belong to one node object, which every
+            callback of the node sees; each accepted task changes it.
 
 
-.. dropdown:: Pose and Conventions
+.. dropdown:: Parameters
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: REP 103: Standard Units of Measure and Coordinate Conventions
-            :link: https://www.ros.org/reps/rep-0103.html
+        .. grid-item-card:: ROS 2 documentation: Parameters
+            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Parameters.html
             :class-card: sd-border-secondary
 
-            Right-handed frames, x forward, y left, z up, radians, and
-            the preferred ways to write a rotation.
+            Declaring parameters, types, descriptors, the three parameter
+            callbacks, and the parameter services.
 
-        .. grid-item-card:: ROS 2 tutorial: Quaternion fundamentals
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Quaternion-Fundamentals.html
+        .. grid-item-card:: ROS 2 tutorial: Using parameters in a class (Python)
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Using-Parameters-In-A-Class-Python.html
             :class-card: sd-border-secondary
 
-            The order (x, y, z, w), unit length, and quaternion
-            operations in ROS 2.
+            A Python node that declares and reads a parameter.
+
+        .. grid-item-card:: ROS 2 tutorial: Understanding parameters
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Parameters/Understanding-ROS2-Parameters.html
+            :class-card: sd-border-secondary
+
+            ``ros2 param list``, ``get``, ``set``, ``dump``, and ``load``.
+
+        .. grid-item-card:: ROS 2 tutorial: Monitoring for parameter changes (Python)
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Monitoring-For-Parameter-Changes-Python.html
+            :class-card: sd-border-secondary
+
+            Watching another node's parameters through
+            ``/parameter_events``.
 
 
-.. dropdown:: Simulation
+.. dropdown:: Custom Interfaces
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: Gazebo: Installing Gazebo with ROS
-            :link: https://gazebosim.org/docs/harmonic/ros_installation/
+        .. grid-item-card:: ROS 2 documentation: Interfaces
+            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Interfaces.html
             :class-card: sd-border-secondary
 
-            Which Gazebo goes with which ROS 2, and the
-            ``ros-${ROS_DISTRO}-ros-gz`` package.
+            Field types, field names and defaults, constants, and the
+            ``.srv`` and ``.action`` formats.
 
-        .. grid-item-card:: Gazebo: Use ROS 2 to interact with Gazebo
-            :link: https://gazebosim.org/docs/harmonic/ros2_integration/
+        .. grid-item-card:: ROS 2 tutorial: Creating custom msg and srv files
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Custom-ROS2-Interfaces.html
             :class-card: sd-border-secondary
 
-            ``ros_gz_bridge``: the syntax of a bridged topic, and a bridge
-            set up from a YAML file.
+            An interface package, its ``CMakeLists.txt`` and
+            ``package.xml``, and nodes that use its types.
 
-        .. grid-item-card:: Husarion rosbot_ros
-            :link: https://github.com/husarion/rosbot_ros
+        .. grid-item-card:: ROS 2 tutorial: Creating an action
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Creating-an-Action.html
             :class-card: sd-border-secondary
 
-            The ROSbot's packages (version 0.18.8): description, controller,
-            Gazebo launch files and EKF settings. The course copy is the
-            folder ``rosbot_sim`` of the ROS repository.
-
-        .. grid-item-card:: Gazebo Transport: environment variables
-            :link: https://gazebosim.org/api/transport/13/envvars.html
-            :class-card: sd-border-secondary
-
-            ``GZ_PARTITION`` and the other variables that decide which
-            Gazebo processes see each other.
-
-        .. grid-item-card:: ROS 2 tutorial: RViz User Guide
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/RViz/RViz-User-Guide/RViz-User-Guide.html
-            :class-card: sd-border-secondary
-
-            Displays, and the fixed frame.
+            The three parts of an ``.action`` file, and how to build it.
 
 
-.. dropdown:: Frames and TF2
+.. dropdown:: Services and Actions
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: REP 105: Coordinate Frames for Mobile Platforms
-            :link: https://www.ros.org/reps/rep-0105.html
+        .. grid-item-card:: ROS 2 documentation: Services
+            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Services.html
             :class-card: sd-border-secondary
 
-            ``base_link``, ``odom``, ``map``, and ``earth``, and why they
-            form a tree.
+            The service server and the service client.
 
-        .. grid-item-card:: ROS 2 documentation: Tf2
-            :link: https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html
+        .. grid-item-card:: ROS 2 tutorial: Writing a simple service and client (Python)
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html
             :class-card: sd-border-secondary
 
-            What tf2 keeps, broadcasting and listening, and static
-            transforms.
+            ``create_service()``, ``create_client()``, and
+            ``call_async()``.
 
-        .. grid-item-card:: ROS 2 tutorial: Introducing tf2
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Introduction-To-Tf2.html
+        .. grid-item-card:: ROS 2 how-to: Synchronous vs. asynchronous service clients
+            :link: https://docs.ros.org/en/jazzy/How-To-Guides/Sync-Vs-Async.html
             :class-card: sd-border-secondary
 
-            The turtlesim demo, ``view_frames``, and ``tf2_echo``.
+            Why ``call()`` deadlocks in a callback, and why the docs
+            recommend ``call_async()``.
 
-        .. grid-item-card:: ROS 2 tutorial: Writing a static broadcaster (Python)
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Static-Broadcaster-Py.html
+        .. grid-item-card:: ROS 2 how-to: Using Callback Groups
+            :link: https://docs.ros.org/en/jazzy/How-To-Guides/Using-callback-groups.html
             :class-card: sd-border-secondary
 
-            ``StaticTransformBroadcaster``, and
-            ``static_transform_publisher`` on the command line and in
-            launch files.
+            "Avoiding deadlocks": the groups that let a synchronous call
+            in a callback return.
 
-        .. grid-item-card:: ROS 2 tutorial: Writing a broadcaster (Python)
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Broadcaster-Py.html
+        .. grid-item-card:: ROS 2 documentation: Actions
+            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Actions.html
             :class-card: sd-border-secondary
 
-            ``TransformBroadcaster``, a transform that changes over time
-            (Exercise 4).
+            Goals, feedback, results, and cancel.
 
-        .. grid-item-card:: ROS 2 tutorial: Writing a listener (Python)
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Listener-Py.html
+        .. grid-item-card:: ROS 2 tutorial: Writing an action server and client (Python)
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Writing-an-Action-Server-Client/Py.html
             :class-card: sd-border-secondary
 
-            ``Buffer``, ``TransformListener``, and ``lookup_transform()``.
+            ``ActionServer``, ``ActionClient``, feedback, and the result.
+
+
+.. dropdown:: Quality of Service
+    :class-container: sd-border-secondary
+
+    .. grid:: 1 1 2 2
+        :gutter: 2
+
+        .. grid-item-card:: ROS 2 documentation: Quality of Service settings
+            :link: https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html
+            :class-card: sd-border-secondary
+
+            The policies, the predefined profiles, the compatibility
+            tables, and the QoS events.

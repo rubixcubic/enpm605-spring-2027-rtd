@@ -2,1766 +2,2000 @@
 Lecture
 ====================================================
 
-This lecture uses two repositories:
+Every program on this page is in the ``lecture8/`` folder of the
+`course repository <https://github.com/rubixcubic/enpm605-spring-2027-python>`_.
+Run each one from the root of the repository, for example:
 
-- The ROS repository,
-  `enpm605-spring-2027-ros <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_,
-  holds the ROS 2 package of this lecture, ``lecture8/competition_nodes``.
-  Clone it into the ``src`` folder of a workspace (see
-  `A Workspace Is a Folder with Your Packages in src`_).
-- The course repository,
-  `enpm605-spring-2027-python <https://github.com/rubixcubic/enpm605-spring-2027-python>`_,
-  holds four plain Python programs in ``lecture8/``. Run them from its
-  root folder, for example ``uv run lecture8/message_demo.py``.
-  ``process_demo.py`` needs nothing else; ``message_demo.py``,
-  ``spin_probe.py``, and ``errors/bad_publish.py`` need ROS 2 sourced
-  first.
+.. code-block:: bash
 
-Every output on this page was printed by running the code with ROS 2
-Jazzy on Ubuntu 24.04, with ``ROS_DOMAIN_ID=77`` and
-``ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST``. Log lines were
-recorded without their time stamp (see `Reading a Log Line`_), and a
-node that runs until Ctrl+C shows its first lines only. In paths,
-``...`` marks a path shortened to fit. The values in the examples
-(battery levels, ranges, the domain ID 77) are chosen for the examples.
+   uv run lecture8/decorator_demo.py
+
+Every output on this page was printed by running the program in the
+course environment (``.venv``, what ``uv run`` uses): Python 3.12.3 on
+Ubuntu 24.04. In paths, ``...`` marks a path shortened to fit. The
+values in the examples (battery levels, task lengths, sensor ranges,
+speeds) are chosen for the examples.
+
+This lecture continues Lecture 7's robotics competition. Its classes are
+in the package ``lecture8/robotics_competition/``: ``robot.py`` (Lecture
+6's ``Robot``, with four changes), ``sensor.py``, ``task.py``,
+``team.py``, ``scout.py``, and ``hauler.py``. The whole files are at the
+end of this page.
 
 
-What Is ROS?
+Decorators
 ====================================================
 
-ROS Is a Set of Libraries and Tools for Robot Software
-------------------------------------------------------
+@property, Written Without the @ Line
+-------------------------------------
 
-The ROS 2 Jazzy documentation's home page: "The Robot Operating System
-(ROS) is a set of software libraries and tools for building robot
-applications. From drivers and state-of-the-art algorithms to powerful
-developer tools, ROS has the open source tools you need for your next
-robotics project."
+.. code: lecture8/property_by_hand.py all
 
-- **Libraries** you import in your code. This course uses ``rclpy``, the
-  library for Python.
-- **Tools** you run in a terminal: the ``ros2`` command and the
-  ``colcon`` build tool, both in this lecture.
-- **Packages** that other people wrote: sensor drivers, navigation,
-  simulation (Lectures 11 and 12).
+.. code-block:: python
+   :caption: lecture8/property_by_hand.py
 
-The same page: "Since ROS was started in 2007, a lot has changed in the
-robotics and ROS community. The goal of the ROS 2 project is to adapt to
-these changes". This course uses ROS 2 only.
+   """What @property does, written without the @ line."""
 
-A Distribution Is a Versioned Set of Packages
----------------------------------------------
 
-The ROS 2 documentation: "A ROS distribution is a versioned set of ROS
-packages." Each one has a name, a release date, and an end-of-life (EOL)
-date, after which it gets no more fixes. From the
-`Distributions <https://docs.ros.org/en/jazzy/Releases.html>`_ page,
-read on October 14, 2026:
+   class Robot:
+       def __init__(self, name: str):
+           self._name = name
+
+       def name(self) -> str:
+           """The robot's name. It cannot change."""
+           return self._name
+
+       name = property(name)  # What @property above def name would do
+
+
+   scout = Robot("Scout")
+   print(scout.name, type(vars(Robot)["name"]).__name__)
+   print(Robot.name.__doc__)
+
+.. output: property_by_hand.txt all
+
+.. code-block:: text
+
+   Scout property
+   The robot's name. It cannot change.
+
+- ``property(name)`` takes the function ``name`` and returns a
+  ``property`` object; the assignment binds ``name`` in the class to it.
+  ``scout.name`` then runs the function.
+- Lecture 7's ``@property`` line above ``def name`` does the same
+  assignment. A function used this way is a **decorator**.
+
+A Decorator Takes a Function and Returns a New One
+--------------------------------------------------
+
+.. code: lecture8/decorator_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/decorator_demo.py
+
+   """A decorator: a function that takes a function and returns one."""
+
+
+   def log_calls(func):
+       print(f"Decorating {func.__name__}")  # Runs once, when applied
+
+       def wrapper(distance_m, speed_mps):
+           print(f"Calling {func.__name__}{(distance_m, speed_mps)}")
+           result = func(distance_m, speed_mps)
+           print(f"{func.__name__} returned {result}")
+           return result
+
+       return wrapper
+
+
+   def drive_time(distance_m, speed_mps):
+       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
+       return distance_m / speed_mps
+
+
+   drive_time = log_calls(drive_time)  # The name now refers to wrapper
+   print(drive_time(12.0, 1.5))  # Values chosen for this example
+
+.. output: decorator_demo.txt all
+
+.. code-block:: text
+
+   Decorating drive_time
+   Calling drive_time(12.0, 1.5)
+   drive_time returned 8.0
+   8.0
+
+- The glossary: a decorator is "A function returning another function,
+  usually applied as a function transformation using the ``@wrapper``
+  syntax".
+- ``log_calls()`` defines a new function, ``wrapper``, and returns it.
+  ``wrapper`` prints, calls the original function ``func``, prints its
+  result, and returns it. ``wrapper`` uses ``func``, a name of the
+  enclosing call: it is a closure (Lecture 4), so it keeps ``func`` after
+  ``log_calls()`` returns.
+
+What the last two lines do:
+
+1. ``log_calls(drive_time)`` runs once: it prints ``Decorating
+   drive_time`` and returns ``wrapper``.
+2. The assignment binds the name ``drive_time`` to ``wrapper``.
+3. ``drive_time(12.0, 1.5)`` calls ``wrapper``, which calls the original
+   function: 12.0 m at 1.5 m/s is 8.0 s.
+
+.. figure:: /_static/images/l7/decorator_rebind.svg
+   :alt: Tag 1: a gray box, the module's namespace, holds the name drive_time. It has an arrow to a red box, a function object named wrapper. Tag 2: the wrapper's __closure__ has an arrow down to a cell object for the name func. The cell has an arrow to tag 3: a function object named drive_time, the function that def drive_time made.
+   :width: 70%
+
+   The names after ``drive_time = log_calls(drive_time)``. 1: the
+   module's name ``drive_time``. 2: the ``wrapper`` function, and its
+   closure cell for ``func``. 3: the function that ``def drive_time``
+   made.
+
+Before the assignment, ``drive_time`` referred to 3. Now it refers to 2,
+and only the cell of 2 still refers to 3. A caller writes
+``drive_time(...)`` as before and gets the logging, with no change to the
+code of 3.
+
+The @ Line Decorates the Function When def Runs
+-----------------------------------------------
+
+.. code: lecture8/at_syntax_demo.py 16-24
+
+.. code-block:: python
+   :caption: From lecture8/at_syntax_demo.py (log_calls as in decorator_demo.py)
+
+   @log_calls  # The same as drive_time = log_calls(drive_time)
+   def drive_time(distance_m, speed_mps):
+       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
+       return distance_m / speed_mps
+
+
+   print("Before the first call")
+   print(drive_time(9.0, 1.5))  # Values chosen for this example
+   print(drive_time.__name__, drive_time.__doc__)
+
+.. output: at_syntax_demo.txt all
+
+.. code-block:: text
+
+   Decorating drive_time
+   Before the first call
+   Calling drive_time(9.0, 1.5)
+   drive_time returned 6.0
+   6.0
+   wrapper None
+
+- The glossary: "The decorator syntax is merely syntactic sugar". The
+  ``@`` line runs ``drive_time = log_calls(drive_time)`` right after the
+  ``def``: once, before any call. ``Decorating drive_time`` prints before
+  ``Before the first call``.
+- ``wrapper None``: the name refers to ``wrapper``, which has no
+  docstring.
+
+A Wrapper with Fixed Parameters Fits One Kind of Function
+---------------------------------------------------------
+
+.. code: lecture8/errors/wrapper_two_args.py all
+
+.. code-block:: python
+   :caption: lecture8/errors/wrapper_two_args.py
+
+   def log_calls(func):
+       def wrapper(distance_m, speed_mps):  # Fits drive_time() only
+           print(f"Calling {func.__name__}")
+           return func(distance_m, speed_mps)
+
+       return wrapper
+
+
+   @log_calls
+   def recharge_time(battery):
+       """Minutes to fill the battery at 5% per minute."""
+       return (100 - battery) / 5
+
+
+   print(recharge_time(40))
+
+.. output: err_wrapper_two_args.txt all short
+
+.. code-block:: text
+
+   Traceback (most recent call last):
+     File ".../wrapper_two_args.py", line 15, in <module>
+       print(recharge_time(40))
+             ^^^^^^^^^^^^^^^^^
+   TypeError: log_calls.<locals>.wrapper() missing 1 required positional argument: 'speed_mps'
+
+``recharge_time(40)`` calls ``wrapper(40)``, and ``wrapper`` needs two
+arguments. The error names ``wrapper``, not ``recharge_time``: after
+decorating, the name refers to the wrapper.
+
+\*args, \*\*kwargs, and functools.wraps
+---------------------------------------
+
+.. code: lecture8/wraps_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/wraps_demo.py
+
+   """A wrapper with *args and **kwargs, and functools.wraps."""
+
+   import functools
+
+
+   def log_calls(func):
+       @functools.wraps(func)  # Copies __name__, __doc__, ... from func
+       def wrapper(*args, **kwargs):
+           print(f"Calling {func.__name__} with {args} {kwargs}")
+           return func(*args, **kwargs)
+
+       return wrapper
+
+
+   @log_calls
+   def drive_time(distance_m, speed_mps):
+       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
+       return distance_m / speed_mps
+
+
+   @log_calls
+   def recharge_time(battery, pct_per_min=5):
+       """Minutes to fill the battery; 5% per minute is an example rate."""
+       return (100 - battery) / pct_per_min
+
+
+   print(drive_time(12.0, speed_mps=1.5))
+   print(recharge_time(40))
+   print(drive_time.__name__, "|", drive_time.__doc__)
+
+.. output: wraps_demo.txt all
+
+.. code-block:: text
+
+   Calling drive_time with (12.0,) {'speed_mps': 1.5}
+   8.0
+   Calling recharge_time with (40,) {}
+   12.0
+   drive_time | Seconds to drive distance_m at speed_mps (Lecture 4).
+
+- ``*args`` collects the positional arguments in a tuple and
+  ``**kwargs`` the keyword arguments in a dictionary (Lecture 4).
+  ``func(*args, **kwargs)`` passes them all on, so one wrapper fits any
+  function: two arguments for ``drive_time()``, one for
+  ``recharge_time()``. (100 − 40) / 5 = 12.0 minutes, at the example rate
+  of 5% per minute.
+- ``@functools.wraps(func)`` is itself a decorator. It copies the name,
+  the docstring, and other attributes of ``func`` to ``wrapper``: the
+  last line shows the original name and docstring.
+- The library, for ``update_wrapper()``, which ``wraps`` calls: "If the
+  wrapper function is not updated, the metadata of the returned function
+  will reflect the wrapper definition rather than the original function
+  definition".
+
+A Decorator That Takes an Argument: retry(times)
+------------------------------------------------
+
+.. code: lecture8/retry_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/retry_demo.py
+
+   """A decorator with an argument: retry(times) makes the decorator."""
+
+   import functools
+
+
+   def retry(times):
+       """Make a decorator that tries the function up to times times."""
+
+       def decorator(func):
+           @functools.wraps(func)
+           def wrapper(*args, **kwargs):
+               for attempt in range(1, times + 1):
+                   try:
+                       return func(*args, **kwargs)
+                   except TimeoutError as err:
+                       print(f"Attempt {attempt} failed: {err}")
+               raise TimeoutError(f"{func.__name__} failed {times} times")
+
+           return wrapper
+
+       return decorator
+
+
+   replies = iter([None, None, 2.5])  # Two timeouts, then 2.5 m (chosen)
+
+
+   @retry(times=3)
+   def read_lidar() -> float:
+       """Read one range from the lidar, in meters."""
+       reply = next(replies)
+       if reply is None:
+           raise TimeoutError("no reply from the lidar")
+       return reply
+
+
+   print(read_lidar())
+
+.. output: retry_demo.txt all
+
+.. code-block:: text
+
+   Attempt 1 failed: no reply from the lidar
+   Attempt 2 failed: no reply from the lidar
+   2.5
+
+- ``retry(times)`` is not a decorator: it makes one. ``decorator`` and
+  ``wrapper`` are closures that keep ``times``.
+- ``wrapper`` calls the function up to ``times`` times, and returns the
+  first result that comes back without a ``TimeoutError``.
+
+What ``@retry(times=3)`` does:
+
+1. ``retry(times=3)`` runs first and returns ``decorator``.
+2. ``decorator(read_lidar)`` returns ``wrapper``, and the name
+   ``read_lidar`` is bound to it.
+3. ``read_lidar()`` calls ``wrapper``: two timeouts, then 2.5 m on the
+   third attempt.
+
+Decorators in This Course
+-------------------------
 
 .. list-table::
    :header-rows: 1
-   :widths: 40 30 30
+   :widths: 34 44 22
    :class: compact-table
 
-   * - Distribution
-     - Released
-     - End of life
-   * - Humble Hawksbill
-     - May 23, 2022
-     - May 2027
-   * - Jazzy Jalisco
-     - May 23, 2024
-     - May 2029
-   * - Kilted Kaiju
-     - May 23, 2025
-     - December 2026
-   * - Lyrical Luth
-     - May 22, 2026
-     - May 2031
+   * - Decorator
+     - What it makes
+     - Taught in
+   * - ``@property``, ``@name.setter``
+     - A property: a method run on reading or assigning
+     - Lecture 7
+   * - ``@functools.wraps(func)``
+     - A wrapper with the name and docstring of ``func``
+     - This section
+   * - ``@classmethod``, ``@staticmethod``
+     - A method that receives the class, or nothing
+     - `Class Methods and Static Methods`_
+   * - ``@dataclass``
+     - A class with ``__init__``, ``__repr__``, and ``__eq__`` written
+       for it
+     - `Data Classes`_
+   * - ``@abstractmethod``
+     - A method that every subclass you make objects of must define
+     - `Abstract Base Classes`_
+   * - ``@runtime_checkable``
+     - A protocol that ``isinstance()`` can check
+     - `Protocols`_
 
-This course uses **Jazzy Jalisco**, on Ubuntu Noble (24.04).
-`REP 2000 <https://www.ros.org/reps/rep-2000.html>`_ lists Ubuntu Noble
-as a Tier 1 platform for Jazzy: "Tier 1 platforms are subjected to our
-unit test suite and other testing tools on a frequent basis". Jazzy's
-fixes run past the end of the semester (May 2027).
+Two ``@`` lines: the one closest to ``def`` applies first. ``@a`` above
+``@b`` above ``def f`` is ``f = a(b(f))``.
 
-Sourcing Sets Up a Terminal for ROS 2
+Exercise 1 on the :doc:`exercises page <l8_exercises>` practices this
+section.
+
+
+Class Methods and Static Methods
+====================================================
+
+@classmethod Passes the Class as cls
+------------------------------------
+
+.. code: lecture8/robotics_competition/robot.py 29-38
+
+.. code-block:: python
+   :caption: From lecture8/robotics_competition/robot.py, in class Robot
+
+       @classmethod
+       def from_dict(cls, config: dict) -> "Robot":
+           """Make a robot from a dictionary, such as one read from a file."""
+           return cls(config["name"], config.get("battery", 100))
+
+       @staticmethod
+       def battery_bar(level: int) -> str:
+           """Draw a battery level as ten characters: [######----]."""
+           bars = level // 10
+           return "[" + "#" * bars + "-" * (10 - bars) + "]"
+
+.. code: lecture8/class_methods_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/class_methods_demo.py
+
+   """A class method makes a robot; a static method draws a battery."""
+
+   from robotics_competition.robot import Robot
+
+   config = {"name": "Scout", "battery": 80}  # As read from a file
+   scout = Robot.from_dict(config)  # cls is Robot
+   print(repr(scout), Robot.total_robots)
+   print(Robot.battery_bar(scout.battery), scout.battery_bar(35))
+
+.. output: class_methods_demo.txt all
+
+.. code-block:: text
+
+   Robot('Scout', battery=80) 1
+   [########--] [###-------]
+
+- The library: "A class method receives the class as an implicit first
+  argument, just like an instance method receives the instance."
+  ``Robot.from_dict(config)`` runs with ``cls`` bound to ``Robot``, so
+  ``cls(...)`` is ``Robot(...)``. A class method that makes objects is a
+  second way to construct one.
+- The library: "A static method does not receive an implicit first
+  argument." ``battery_bar()`` is a plain function kept in the class,
+  because it belongs with robots. It can be called on the class or on an
+  object: ``scout.battery_bar(35)`` passes only 35. 80 // 10 = 8 and
+  35 // 10 = 3 marks.
+
+Three Kinds of Methods
+----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 18 22 42
+   :class: compact-table
+
+   * - Kind
+     - Decorator
+     - First parameter
+     - Use it for
+   * - Instance method
+     - none
+     - ``self``, the object
+     - Work on one object's data: ``perform_task()``
+   * - Class method
+     - ``@classmethod``
+     - ``cls``, the class
+     - Making objects, or class data: ``from_dict()``
+   * - Static method
+     - ``@staticmethod``
+     - none
+     - A helper that needs neither: ``battery_bar()``
+
+- The library: "If a class method is called for a derived class, the
+  derived class object is passed as the implied first argument." The
+  `Inheritance`_ section uses this.
+- ROS 2 uses class methods to make objects: ``Time.from_msg(msg)`` in
+  ``rclpy.time`` is one (checked in ROS 2 Jazzy).
+
+
+Data Classes
+====================================================
+
+@dataclass Writes __init__, __repr__, and __eq__
+------------------------------------------------
+
+.. code: lecture8/dataclass_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/dataclass_demo.py
+
+   """@dataclass writes __init__, __repr__, and __eq__ from the fields."""
+
+   import inspect
+   from dataclasses import dataclass
+
+
+   @dataclass
+   class Task:
+       """A competition task; rule 2 is not checked yet."""
+
+       name: str
+       priority: str
+       minutes: int
+
+
+   pick = Task("pick widget", "high", 5)  # Values chosen for this example
+   print(pick)
+   print(pick == Task("pick widget", "high", 5), pick.minutes)
+   print(inspect.signature(Task))
+   pick.minutes = 7  # Fields are plain attributes
+   print(pick, Task.__hash__)
+
+.. output: dataclass_demo.txt all
+
+.. code-block:: text
+
+   Task(name='pick widget', priority='high', minutes=5)
+   True 5
+   (name: str, priority: str, minutes: int) -> None
+   Task(name='pick widget', priority='high', minutes=7) None
+
+- The library: "A field is defined as a class variable that has a type
+  annotation." From them, ``@dataclass`` writes ``__init__`` with one
+  parameter per field (output line 3), ``__repr__``, and an ``__eq__``
+  that compares the fields. Lecture 7's Exercise 4 wrote these three
+  methods for ``Task`` by hand.
+- Fields are ordinary instance attributes: nothing stops
+  ``pick.minutes = 7``, and nothing checks rule 2 yet.
+- The library: "If ``eq`` is true and ``frozen`` is false, ``__hash__()``
+  will be set to ``None``, marking it unhashable (which it is, since it
+  is mutable)." Lecture 7's ``Sensor`` with ``__eq__`` was unhashable the
+  same way.
+
+A Field Needs an Annotation, and a List Default Is Refused
+----------------------------------------------------------
+
+.. code: lecture8/errors/mutable_default.py all
+
+.. code-block:: python
+   :caption: lecture8/errors/mutable_default.py
+
+   from dataclasses import dataclass
+
+
+   @dataclass
+   class Route:
+       name: str
+       waypoints: list[str] = []  # One list for every route: refused
+
+The class is never made. The traceback's last line:
+
+.. output: err_mutable_default.txt 16
+
+.. code-block:: text
+
+   ValueError: mutable default <class 'list'> for field waypoints is not allowed: use default_factory
+
+- One list would be shared by every route, the trap of Lecture 4's
+  mutable default and Lecture 7's class attribute list. Ruff reports it
+  before the program runs:
+
+.. output: ruff_mutable_default.txt 1
+
+.. code-block:: text
+
+   RUF008 Do not use mutable default values for dataclass attributes
+
+- A name without an annotation, such as ``points = 0``, is a class
+  attribute, not a field: ``__init__`` has no parameter for it.
+
+field(default_factory=list) Makes a New List for Each Object
+------------------------------------------------------------
+
+.. code: lecture8/field_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/field_demo.py
+
+   """field(default_factory=list) makes a new list for each object."""
+
+   from dataclasses import dataclass, field
+
+
+   @dataclass
+   class Route:
+       name: str
+       waypoints: list[str] = field(default_factory=list)
+
+
+   patrol = Route("patrol")
+   dock = Route("dock")
+   patrol.waypoints.append("A")
+   print(patrol, dock)
+
+.. output: field_demo.txt all
+
+.. code-block:: text
+
+   Route(name='patrol', waypoints=['A']) Route(name='dock', waypoints=[])
+
+``default_factory`` is a function with no parameters. The generated
+``__init__`` calls it for each new object that gets no ``waypoints``:
+``list()`` makes an empty list. ``patrol`` got ``'A'``; ``dock`` still
+has its own empty list.
+
+The Competition's Task: __post_init__ Checks Rule 2
+---------------------------------------------------
+
+Rule 8, chosen for this example and used by ``Team`` in `Object
+Relationships`_: a team scores points for each task one of its robots
+does: 1 for ``"low"``, 2 for ``"medium"``, 3 for ``"high"``, 5 for
+``"critical"``.
+
+.. code: lecture8/robotics_competition/task.py all
+
+.. code-block:: python
+   :caption: lecture8/robotics_competition/task.py
+
+   """The Task class of the robotics competition, as a data class."""
+
+   from dataclasses import dataclass
+
+   POINTS = {"low": 1, "medium": 2, "high": 3, "critical": 5}  # Rules 2, 8
+
+
+   @dataclass(frozen=True)
+   class Task:
+       """A task: a name, a priority (rule 2), and a length in minutes."""
+
+       name: str
+       priority: str
+       minutes: int
+
+       def __post_init__(self) -> None:
+           if self.priority not in POINTS:
+               raise ValueError(f"priority must be one of {list(POINTS)}")
+           m = self.minutes
+           if not isinstance(m, int) or isinstance(m, bool):
+               raise TypeError(f"minutes must be an int, got {m!r}")
+           if m <= 0:
+               raise ValueError(f"minutes must be positive, got {m}")
+
+       @property
+       def points(self) -> int:
+           """The points a team scores when one of its robots does it."""
+           return POINTS[self.priority]
+
+- The library: ``__post_init__`` "will be called by the generated
+  ``__init__()``", after the fields are set. Raising there refuses the
+  object.
+- ``POINTS`` holds the four priorities of rule 2 as its keys, and the
+  points of rule 8 as its values. ``points`` is a property, as in Lecture
+  6: a task's points are read from ``POINTS`` at each use.
+- ``frozen=True`` makes every assignment to a field raise an error.
+
+.. code: lecture8/task_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/task_demo.py
+
+   """The competition's Task: checked by __post_init__, and frozen."""
+
+   from robotics_competition.task import Task
+
+   pick = Task("pick widget", "high", 5)  # Values chosen for this example
+   print(pick, pick.points)
+   for args in [("dance", "urgent", 1), ("lift", "low", 2.5)]:
+       try:
+           Task(*args)
+       except (ValueError, TypeError) as err:
+           print(type(err).__name__, err)
+   try:
+       pick.minutes = 7
+   except AttributeError as err:
+       print(type(err).__name__, err)
+   done = {pick, Task("pick widget", "high", 5)}  # A set needs __hash__
+   print(len(done), hash(pick) == hash(Task("pick widget", "high", 5)))
+
+.. output: task_demo.txt all
+
+.. code-block:: text
+
+   Task(name='pick widget', priority='high', minutes=5) 3
+   ValueError priority must be one of ['low', 'medium', 'high', 'critical']
+   TypeError minutes must be an int, got 2.5
+   FrozenInstanceError cannot assign to field 'minutes'
+   1 True
+
+- ``pick.points`` is 3: ``"high"`` is worth 3 points (rule 8). ``Task(*args)``
+  unpacks each tuple into the three fields (Lecture 4). ``"urgent"`` is
+  not a priority; 2.5 is not an ``int``.
+- ``FrozenInstanceError`` is a kind of ``AttributeError``, so ``except
+  AttributeError`` handles it.
+- The library: "If ``eq`` and ``frozen`` are both true, by default
+  ``@dataclass`` will generate a ``__hash__()`` method for you." Two
+  equal tasks make a set of 1.
+
+
+__slots__
+====================================================
+
+__slots__ Lists the Only Attribute Names an Object Can Have
+-----------------------------------------------------------
+
+.. code: lecture8/slots_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/slots_demo.py
+
+   """__slots__ lists the only attribute names an object can have."""
+
+
+   class Pose:
+       __slots__ = ("theta", "x", "y")
+
+       def __init__(self, x: float, y: float, theta: float = 0.0):
+           self.x = x  # Meters
+           self.y = y
+           self.theta = theta  # Radians
+
+
+   p = Pose(1.0, 2.0)  # Values chosen for this example
+   p.x = 1.5  # A listed name: allowed
+   try:
+       p.thetta = 0.5  # Misspelled
+   except AttributeError as err:
+       print("AttributeError", err)
+   print(p.x, p.theta, hasattr(p, "__dict__"))
+
+.. output: slots_demo.txt all
+
+.. code-block:: text
+
+   AttributeError 'Pose' object has no attribute 'thetta'
+   1.5 0.0 False
+
+- The reference: "Attempts to assign to an unlisted variable name raises
+  ``AttributeError``." Lecture 7's misspelled ``batery`` made a new
+  attribute; here ``thetta`` is refused.
+- The object has no ``__dict__``, so ``vars(p)`` raises ``TypeError``.
+
+The Memory of 100,000 Poses, Measured
 -------------------------------------
 
-In every new terminal:
+.. code: lecture8/slots_memory.py all
+
+.. code-block:: python
+   :caption: lecture8/slots_memory.py
+
+   """Memory used by 100,000 poses, with and without __slots__."""
+
+   import tracemalloc
+   from dataclasses import dataclass
+
+
+   class Pose:
+       def __init__(self, x: float, y: float, theta: float):
+           self.x, self.y, self.theta = x, y, theta
+
+
+   class SlotPose:
+       __slots__ = ("theta", "x", "y")
+
+       def __init__(self, x: float, y: float, theta: float):
+           self.x, self.y, self.theta = x, y, theta
+
+
+   @dataclass(slots=True)
+   class DataPose:
+       x: float
+       y: float
+       theta: float
+
+
+   def bytes_per_pose(cls, ask_dict=False, n=100_000):
+       """Bytes allocated per object (list included) to make n of them."""
+       tracemalloc.start()
+       poses = [cls(1.0, 2.0, 0.5) for _ in range(n)]
+       if ask_dict:
+           for pose in poses:
+               vars(pose)  # Asks each object for its __dict__
+       used, _ = tracemalloc.get_traced_memory()
+       tracemalloc.stop()
+       del poses
+       return used / n
+
+
+   runs = [(Pose, False), (Pose, True), (SlotPose, False)]
+   runs.append((DataPose, False))
+   for cls, ask_dict in runs:
+       # The smallest of 5 runs
+       best = min(bytes_per_pose(cls, ask_dict) for _ in range(5))
+       label = cls.__name__ + (" + vars()" if ask_dict else "")
+       print(f"{label:16} {best:6.1f} bytes per pose")
+   print(DataPose.__slots__)
+
+.. output: slots_memory.txt all
+
+.. code-block:: text
+
+   Pose               96.0 bytes per pose
+   Pose + vars()     160.0 bytes per pose
+   SlotPose           64.0 bytes per pose
+   DataPose           64.0 bytes per pose
+   ('x', 'y', 'theta')
+
+The program was run three times, with the same numbers each time.
+
+- ``tracemalloc`` counts the bytes Python allocates between ``start()``
+  and ``get_traced_memory()``. The count includes the list's 8-byte
+  reference to each pose.
+- With slots, a pose takes 64 bytes instead of 96: 32 fewer, a third
+  less. ``@dataclass(slots=True)`` writes ``__slots__`` for you: also 64.
+- A plain pose grows to 160 bytes once ``vars()`` asks for its
+  ``__dict__``. `What's New in Python 3.11
+  <https://docs.python.org/3.12/whatsnew/3.11.html#whatsnew311-faster-cpython-misc>`_:
+  "Objects now require less memory due to lazily created object
+  namespaces."
+
+When to use slots:
+
+- Many small objects of one class: poses, waypoints, readings. ROS 2
+  message classes define ``__slots__`` (Lecture 7:
+  ``Point.__slots__``).
+- A subclass without its own ``__slots__`` gets a ``__dict__`` back, and
+  with it new attribute names.
+
+Exercise 2 on the :doc:`exercises page <l8_exercises>` practices the
+last two sections.
+
+
+Object Relationships
+====================================================
+
+Rules 7 and 8, and the Classes That Hold Them
+---------------------------------------------
+
+Business rules for teams and scores, chosen for this example, after
+Lecture 7's rules 1 to 6:
+
+7. A team has at most three robots, and a robot is added to a team
+   once.
+8. As in `The Competition's Task: __post_init__ Checks Rule 2`_: a team
+   scores 1, 2, 3, or 5 points for each ``"low"``, ``"medium"``,
+   ``"high"``, or ``"critical"`` task one of its robots does.
+
+.. list-table:: The package lecture8/robotics_competition/
+   :header-rows: 1
+   :widths: 30 44 26
+   :class: compact-table
+
+   * - Module
+     - Holds
+     - Written in
+   * - ``robot.py``
+     - ``Robot``, now with sensors
+     - Lecture 7, then here
+   * - ``sensor.py``, ``task.py``
+     - ``Sensor``, ``Task``: frozen data classes
+     - This lecture
+   * - ``team.py``
+     - ``Team``: rules 7 and 8
+     - This lecture
+   * - ``scout.py``, ``hauler.py``
+     - Two kinds of robot
+     - `Inheritance`_
+   * - ``arena.py``
+     - ``Arena``
+     - Exercise 4, by you
+
+Three Relationships in robotics_competition
+-------------------------------------------
+
+.. figure:: /_static/images/l7/relationships_uml.svg
+   :alt: A UML class diagram with four class boxes: Team, Robot and Sensor in a row, and Task below Team. Tag 1: a line from Team to Robot with a hollow diamond at Team and 0..3 at Robot. Tag 2: a line from Robot to Sensor with a filled diamond at Robot and 0..* at Sensor. Tag 3: a line from Team down to Task with an open arrowhead at Task and 0..* at Task.
+   :width: 85%
+
+   1: aggregation, a hollow diamond at the whole. 2: composition, a
+   filled diamond at the whole. 3: association, an open arrow to the
+   class that is known. A number at a line's end says how many objects:
+   ``0..3`` is 0 to 3, ``0..*`` is any number.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 32 22 30
+   :class: compact-table
+
+   * - Relationship
+     - Who makes the other object
+     - Without the first
+     - In the competition
+   * - Composition
+     - The whole, in its own methods; by design, no one else keeps the
+       part
+     - The part goes with it, if no other name refers to it
+     - A robot and its sensors
+   * - Aggregation
+     - Someone else; the whole receives it as a part
+     - The part stays
+     - A team and its robots
+   * - Association
+     - Someone else; the object is known, not a part
+     - The object stays
+     - A team and its tasks done
+
+All three keep a reference in an attribute. The difference is who made
+the object and what it is to the class: its part, or something it knows.
+Python keeps an object while any name refers to it: after
+``kept = scout.sensors[0]`` and ``del scout``, the sensor is still
+there.
+In Lecture 9, a ROS 2 node makes its own publishers and timers
+(composition).
+
+Composition: A Robot Makes Its Sensors
+--------------------------------------
+
+.. code: lecture8/robotics_competition/robot.py 65-72
+
+.. code-block:: python
+   :caption: From lecture8/robotics_competition/robot.py, in class Robot
+
+       @property
+       def sensors(self) -> tuple[Sensor, ...]:
+           """The robot's sensors, as a tuple: a caller cannot add one."""
+           return tuple(self._sensors)
+
+       def add_sensor(self, kind: str, range_m: float) -> None:
+           """Make a sensor and mount it on this robot (composition)."""
+           self._sensors.append(Sensor(kind, range_m))
+
+.. code: lecture8/robotics_competition/sensor.py all
+
+.. code-block:: python
+   :caption: lecture8/robotics_competition/sensor.py
+
+   """The Sensor class of the robotics competition, as a data class."""
+
+   from dataclasses import dataclass
+
+
+   @dataclass(frozen=True)
+   class Sensor:
+       """A range sensor: its kind and its range in meters (rule 6)."""
+
+       kind: str
+       range_m: float
+
+       def __post_init__(self) -> None:
+           r = self.range_m
+           if not isinstance(r, (int, float)) or isinstance(r, bool):
+               raise TypeError(f"range_m must be a number, got {r!r}")
+           if r <= 0:
+               raise ValueError(f"range_m must be positive, got {r}")
+
+.. code: lecture8/composition_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/composition_demo.py
+
+   """Composition: a robot makes its own sensors and keeps them."""
+
+   from robotics_competition.robot import Robot
+
+   scout = Robot("Scout")
+   scout.add_sensor("lidar", 12.0)  # Ranges in meters, chosen
+   scout.add_sensor("sonar", 4.0)
+   print(scout.sensors)
+   print(max(sensor.range_m for sensor in scout.sensors))
+   try:
+       scout.add_sensor("camera", -1.0)
+   except ValueError as err:
+       print("ValueError", err)
+   print(len(scout.sensors))
+
+.. output: composition_demo.txt all
+
+.. code-block:: text
+
+   (Sensor(kind='lidar', range_m=12.0), Sensor(kind='sonar', range_m=4.0))
+   12.0
+   ValueError range_m must be positive, got -1.0
+   2
+
+- The caller passes a kind and a range; ``add_sensor()`` makes the
+  ``Sensor``, and ``__init__`` starts the list,
+  ``self._sensors = []``.
+- ``sensors`` returns a tuple: a caller can read the sensors, but cannot
+  add one to the robot's list. The ``Sensor`` checks rule 6 in its
+  ``__post_init__``: a sensor's range is a positive number of meters.
+
+Aggregation: A Team Holds Robots Made Elsewhere
+-----------------------------------------------
+
+.. code: lecture8/robotics_competition/team.py 7-32
+
+.. code-block:: python
+   :caption: From lecture8/robotics_competition/team.py
+
+   class Team:
+       """A team of robots made elsewhere, and the tasks they did."""
+
+       MAX_ROBOTS = 3  # Rule 7, chosen for this example
+
+       def __init__(self, name: str):
+           self._name = name
+           self._robots: list[Robot] = []  # Aggregation: robots are added
+           self._done: list[Task] = []  # Association: tasks done
+
+       @property
+       def name(self) -> str:
+           return self._name
+
+       @property
+       def score(self) -> int:
+           """The points of the tasks done (rule 8), added at each read."""
+           return sum(task.points for task in self._done)
+
+       def add_robot(self, robot: Robot) -> None:
+           """Add a robot made elsewhere, once; at most MAX_ROBOTS."""
+           if robot in self._robots:
+               raise ValueError(f"{robot.name} is already in {self._name}")
+           if len(self._robots) == Team.MAX_ROBOTS:  # Rule 7
+               raise ValueError(f"{self._name} is full")
+           self._robots.append(robot)
+
+``add_robot()`` receives a robot that the caller made. Rule 7:
+``robot in self._robots`` uses ``==``, and ``Robot`` has no ``__eq__``,
+so it asks whether this very object is already there (Lecture 7).
+
+.. code: lecture8/team_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/team_demo.py
+
+   """Aggregation: a team holds robots that were made outside it."""
+
+   from robotics_competition.robot import Robot
+   from robotics_competition.team import Team
+
+   scout = Robot("Scout")
+   hauler = Robot("Hauler", 60)  # 60%: chosen for this example
+   alpha = Team("Alpha")
+   alpha.add_robot(scout)
+   alpha.add_robot(hauler)
+   print(alpha, len(alpha))
+   for robot in [scout, Robot("Carrier"), Robot("Lifter")]:
+       try:
+           alpha.add_robot(robot)
+       except ValueError as err:
+           print("ValueError", err)
+   del alpha  # The team is gone; the robots are not
+   print(scout, hauler)
+
+.. output: team_demo.txt all
+
+.. code-block:: text
+
+   Team('Alpha', ['Scout', 'Hauler'], score=0) 2
+   ValueError Scout is already in Alpha
+   ValueError Alpha is full
+   Scout [100%, active] Hauler [60%, active]
+
+- ``Carrier`` joins as the third robot without a message; ``Lifter``
+  would be the fourth (rule 7).
+- ``del alpha`` removes the name ``alpha``. The robots still have their
+  own names, ``scout`` and ``hauler``, so they stay.
+
+Association: A Team Keeps the Tasks It Did
+------------------------------------------
+
+.. code: lecture8/robotics_competition/team.py 21-24,34-40
+
+.. code-block:: python
+   :caption: From lecture8/robotics_competition/team.py, in class Team
+
+       @property
+       def score(self) -> int:
+           """The points of the tasks done (rule 8), added at each read."""
+           return sum(task.points for task in self._done)
+       def assign(self, task: Task) -> bool:
+           """Give the task to the first robot that does it; True if done."""
+           for robot in self._robots:
+               if robot.perform_task(task.name, task.minutes):
+                   self._done.append(task)
+                   return True
+           return False
+
+- ``assign()`` offers the task to each robot in order. The first that
+  does it ends the loop, and the team keeps the task in
+  ``self._done``.
+- The tasks are made outside the team and are not parts of it.
+  ``score`` adds their points at each read (rule 8), like Lecture 7's
+  ``status``.
+
+.. code: lecture8/assign_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/assign_demo.py
+
+   """Association: a team uses each Task it is given, and scores it."""
+
+   from robotics_competition.robot import Robot
+   from robotics_competition.task import Task
+   from robotics_competition.team import Team
+
+   alpha = Team("Alpha")
+   alpha.add_robot(Robot("Scout", 30))  # 30%: chosen for this example
+   alpha.add_robot(Robot("Hauler"))
+   deliver = Task("deliver part", "critical", 12)  # Chosen tasks
+   scan = Task("scan shelf", "medium", 3)
+   for task in [deliver, scan]:
+       print(task.name, alpha.assign(task), alpha.score)
+   for robot in alpha:
+       print(robot)
+
+.. output: assign_demo.txt all
+
+.. code-block:: text
+
+   deliver part True 5
+   scan shelf True 7
+   Scout [6%, needs_recharge]
+   Hauler [94%, active]
+
+Rule 4, 2% per minute:
+
+1. Deliver part: 12 min uses 24%. Scout has 30%: done, 6% left. Score: 5
+   (critical).
+2. Scan shelf: Scout is below 10% (rule 3) and refuses. Hauler uses 6%:
+   94% left. Score: 5 + 2 = 7.
+
+
+Inheritance
+====================================================
+
+A Subclass Is a Kind of Its Base Class
+--------------------------------------
+
+.. note::
+
+   **Inheritance** makes a new class, the **subclass**, from an existing
+   one, the **base class**. The subclass has every attribute and method
+   of the base class, and adds or replaces some.
+
+- Write the base class in parentheses: ``class Scout(Robot):``. A scout
+  *is a* robot, so everything a robot does, a scout does.
+- The tutorial: "if a requested attribute is not found in the class, the
+  search proceeds to look in the base class."
+- Use inheritance for *is a*. For *has a*, use composition: a robot has
+  sensors; it is not a sensor.
+- In Lecture 9, every ROS 2 node you write is a subclass of ``rclpy``'s
+  ``Node``.
+
+.. figure:: /_static/images/l7/inheritance_uml.svg
+   :alt: A UML class diagram. Tag 1, at the top: the class Robot with plus battery: int; plus DRAIN_PCT_PER_MIN = 2, underlined; plus perform_task(task, minutes): bool; plus from_dict(config): Robot, underlined. Below it, two classes, each with a line up to a hollow triangle at Robot's bottom edge. Tag 2: Scout with plus DRAIN_PCT_PER_MIN = 1, underlined; plus max_speed_mps: float; plus drive_time(distance_m): float. Tag 3: Hauler with plus DRAIN_PCT_PER_MIN = 3, underlined; plus payload_kg: float; plus __str__(): str.
+   :width: 85%
+
+   1: the base class (some of its members). 2 and 3: each subclass lists
+   only what it adds or replaces. The hollow triangle means "inherits
+   from". Underlined: a class attribute or a class method.
+
+super().__init__() Lets Robot Set Up Its Part
+---------------------------------------------
+
+.. code: lecture8/robotics_competition/scout.py all
+
+.. code-block:: python
+   :caption: lecture8/robotics_competition/scout.py
+
+   """The Scout class: a light robot, a kind of Robot."""
+
+   from robotics_competition.robot import Robot
+
+
+   class Scout(Robot):
+       """A light, fast robot: 1% of the battery per minute."""
+
+       DRAIN_PCT_PER_MIN = 1  # Replaces Robot's 2; chosen for this example
+
+       def __init__(
+           self, name: str, battery: int = 100, max_speed_mps: float = 2.0
+       ) -> None:
+           super().__init__(name, battery)  # Robot sets name and battery
+           self.max_speed_mps = max_speed_mps
+
+       def drive_time(self, distance_m: float) -> float:
+           """Seconds to drive distance_m at the scout's top speed."""
+           return distance_m / self.max_speed_mps
+
+- ``super()`` returns an object that sends a method call to the base
+  class. ``super().__init__(name, battery)`` runs ``Robot``'s
+  ``__init__`` on this scout: the name, the battery check, the sensor
+  list, and the count.
+- Then ``Scout`` adds its own attribute and method. Its default top
+  speed, 2.0 m/s, is chosen for this example.
+
+Without super().__init__(), the Base Class Sets Nothing
+-------------------------------------------------------
+
+.. code: lecture8/errors/missing_super_init.py all
+
+.. code-block:: python
+   :caption: lecture8/errors/missing_super_init.py
+
+   class Robot:
+       def __init__(self, name: str):
+           self.name = name
+
+
+   class Scout(Robot):
+       def __init__(self, name: str, max_speed_mps: float = 2.0):
+           self.max_speed_mps = max_speed_mps  # No super().__init__
+
+
+   scout = Scout("Scout")
+   print(scout.max_speed_mps)
+   print(scout.name)
+
+.. output: err_missing_super_init.txt all short
+
+.. code-block:: text
+
+   2.0
+   Traceback (most recent call last):
+     File ".../missing_super_init.py", line 13, in <module>
+       print(scout.name)
+             ^^^^^^^^^^
+   AttributeError: 'Scout' object has no attribute 'name'
+
+``Scout`` has its own ``__init__``, so Python calls it and never
+``Robot``'s: ``name`` is never set. A subclass with no ``__init__`` of
+its own uses the base class's, found by the same search.
+
+Overriding: Hauler Replaces __str__ and Calls Robot's
+-----------------------------------------------------
+
+.. code: lecture8/robotics_competition/hauler.py all
+
+.. code-block:: python
+   :caption: lecture8/robotics_competition/hauler.py
+
+   """The Hauler class: a robot that carries loads, a kind of Robot."""
+
+   from robotics_competition.robot import Robot
+
+
+   class Hauler(Robot):
+       """A robot that carries loads: 3% of the battery per minute."""
+
+       DRAIN_PCT_PER_MIN = 3  # Replaces Robot's 2; chosen for this example
+
+       def __init__(
+           self, name: str, battery: int = 100, payload_kg: float = 120.0
+       ) -> None:
+           super().__init__(name, battery)
+           self.payload_kg = payload_kg
+
+       def __str__(self) -> str:
+           return f"{super().__str__()} carrying {self.payload_kg} kg"
+
+- A method with the name of a base class method **overrides** it:
+  ``print(hauler)`` runs ``Hauler``'s ``__str__``.
+- ``super().__str__()`` runs ``Robot``'s version, and the override adds
+  to its text instead of writing it again.
+- The default payload, 120.0 kg, is chosen for this example.
+
+Making a Scout and a Hauler
+---------------------------
+
+.. code: lecture8/inheritance_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/inheritance_demo.py
+
+   """Scout and Hauler inherit from Robot."""
+
+   from robotics_competition.hauler import Hauler
+   from robotics_competition.robot import Robot
+   from robotics_competition.scout import Scout
+
+   scout = Scout("Scout", max_speed_mps=2.5)  # Values chosen
+   hauler = Hauler("Hauler", 80)
+   print(repr(scout), scout.max_speed_mps, scout.drive_time(10.0))
+   print(hauler.name, hauler.battery, hauler.payload_kg)
+   print(hauler)
+
+   print(isinstance(scout, Robot), isinstance(scout, Hauler))
+   print(issubclass(Scout, Robot), issubclass(Robot, Scout))
+   print([cls.__name__ for cls in Scout.__mro__])
+
+   print(Scout.DRAIN_PCT_PER_MIN, Robot.DRAIN_PCT_PER_MIN)
+   print("perform_task" in vars(Scout), "perform_task" in vars(Robot))
+   print(Robot.total_robots, Scout.total_robots)
+   print(repr(Scout.from_dict({"name": "S2", "battery": 70})))
+
+.. output: inheritance_demo.txt all
+
+.. code-block:: text
+
+   Scout('Scout', battery=100) 2.5 4.0
+   Hauler 80 120.0
+   Hauler [80%, active] carrying 120.0 kg
+   True False
+   True False
+   ['Scout', 'Robot', 'object']
+   1 2
+   False True
+   2 2
+   Scout('S2', battery=70)
+
+- Lines 1 to 3: ``name``, ``battery`` and ``__repr__`` come from
+  ``Robot``. The repr says ``Scout``: Lecture 8's ``__repr__`` writes
+  ``type(self).__name__``, the object's own class. 10.0 m at 2.5 m/s
+  takes 4.0 s.
+- Lines 4 to 6: the tutorial says ``isinstance(obj, int)`` "will be
+  ``True`` only if ``obj.__class__`` is ``int`` or some class derived from
+  ``int``." A scout is a ``Robot``, not a ``Hauler``. ``__mro__``, the
+  **method resolution order**, lists the classes Python searches for an
+  attribute, after the object itself: ``Scout``, ``Robot``, and
+  ``object``, the base of every class.
+
+Robot's Methods Read the Subclass's Class Attribute
+---------------------------------------------------
+
+.. code: lecture8/robotics_competition/robot.py 74-80
+
+.. code-block:: python
+   :caption: From lecture8/robotics_competition/robot.py, in class Robot
+
+       def perform_task(self, task: str, minutes: int) -> bool:
+           """Do the task if active and the battery covers it; True if done."""
+           drain = minutes * self.DRAIN_PCT_PER_MIN
+           if self.status != "active" or drain > self._battery:
+               return False
+           self.battery = self._battery - drain
+           return True
+
+What the last four lines of ``inheritance_demo.py`` show (output lines 7
+to 10):
+
+1. ``Scout`` replaces ``DRAIN_PCT_PER_MIN`` with 1; ``Robot`` keeps 2.
+2. ``perform_task`` is defined only in ``Robot``. On a scout, Python
+   finds it there by the method resolution order, and
+   ``self.DRAIN_PCT_PER_MIN`` then finds the scout's 1 first.
+3. Lecture 7's ``robot.py`` read ``Robot.DRAIN_PCT_PER_MIN``, which
+   always gives 2. Lecture 8's reads it through ``self``, so a subclass
+   can change it.
+4. ``Robot.total_robots += 1`` counts every robot, scouts and haulers
+   too: 2.
+5. ``Scout.from_dict(...)`` passes ``Scout`` as ``cls``, so it makes a
+   scout.
+
+Two Underscores Keep a Base Class's Name Apart
+----------------------------------------------
+
+.. code: lecture8/mangling_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/mangling_demo.py
+
+   """Two leading underscores: a base class and a subclass keep apart."""
+
+
+   class Robot:
+       def __init__(self):
+           self.__serial = "R-100"  # Stored as _Robot__serial
+           self._code = "R"
+
+
+   class Scout(Robot):
+       def __init__(self):
+           super().__init__()
+           self.__serial = "S-200"  # Stored as _Scout__serial: no clash
+           self._code = "S"  # One underscore: replaces Robot's _code
+
+
+   print(vars(Scout()))
+
+.. output: mangling_demo.txt all
+
+.. code-block:: text
+
+   {'_Robot__serial': 'R-100', '_code': 'S', '_Scout__serial': 'S-200'}
+
+- Lecture 7's name mangling: in class ``Scout``, ``__serial`` becomes
+  ``_Scout__serial``, so it cannot overwrite ``Robot``'s
+  ``_Robot__serial``.
+- With one underscore, the subclass's ``self._code = "S"`` replaced
+  ``Robot``'s ``"R"``.
+
+A ROS 2 Node Is an Object of a Subclass of Node
+-----------------------------------------------
+
+This program needs ROS 2 Jazzy (Lecture 9). It makes one node and shuts
+it down: nothing is published. It was run with ROS 2 sourced:
 
 .. code-block:: bash
 
    source /opt/ros/jazzy/setup.bash
-   printenv ROS_DISTRO ROS_VERSION ROS_PYTHON_VERSION
+   uv run lecture8/ros_node_check.py
 
-.. output: printenv.txt all
-
-.. code-block:: text
-
-   jazzy
-   2
-   3
-
-- ``source`` runs the file in the current shell, so the variables it
-  sets stay set. The ROS 2 docs: "Without sourcing the setup files, you
-  won't be able to access ROS 2 commands, or find or use ROS 2
-  packages."
-- To source it in every new terminal, add the line to ``~/.bashrc``
-  once: ``echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc``. A zsh
-  user sources ``setup.zsh`` instead.
-
-
-ROS 2 Architecture
-====================================================
-
-A Process Is a Running Program with Its Own Memory
---------------------------------------------------
-
-.. code: lecture8/process_demo.py all
+.. code: lecture8/ros_node_check.py all
 
 .. code-block:: python
-   :caption: lecture8/process_demo.py
+   :caption: lecture8/ros_node_check.py
 
-   """Two processes do not share memory: a change in one stays in it."""
+   """A ROS 2 node is an object of a class that inherits from Node.
 
-   import multiprocessing
-   import os
-
-   readings = [3.2]  # Range readings in meters, chosen for this example
-
-
-   def child():
-       readings.append(2.8)  # Changes the child's copy of the list
-       print(f"child sees  {readings}")
-
-
-   if __name__ == "__main__":
-       process = multiprocessing.Process(target=child)
-       process.start()  # A new process, with its own copy of memory
-       process.join()  # Wait for it to finish
-       print(f"parent sees {readings}")
-       print("different process IDs:", process.pid != os.getpid())
-
-.. output: process_demo.txt all
-
-.. code-block:: text
-
-   child sees  [3.2, 2.8]
-   parent sees [3.2]
-   different process IDs: True
-
-- A program on disk is a file. When the operating system runs it, it
-  becomes a **process**: it gets its own memory and its own process ID
-  (PID).
-- The child's ``append()`` changed only the child's list. Two processes
-  share data only by sending it to each other. The output is the same
-  with or without ROS 2 sourced (checked when it was recorded).
-
-A Monolithic Design: One Program Does Everything
-------------------------------------------------
-
-.. figure:: /_static/images/l8/monolithic.svg
-   :alt: Tag 1: a large gray box, one process, labeled robot_program.py: one program, one process. Inside it, four white boxes in a row, tag 2 next to the first: lidar driver, battery check, task planner and motor control, with an arrow from each box to the next.
-   :width: 90%
-
-   1: one process, the whole robot program, started and stopped as one.
-   2: one part of it, a function or a class. The gray arrows are calls
-   from one part to the next.
-
-- An exception that no part handles stops the whole process (Lecture 6),
-  so a bug in the battery check also stops motor control.
-- A change to one part means stopping and restarting all four.
-
-A Distributed Design: One Node per Job
---------------------------------------
-
-.. figure:: /_static/images/l8/distributed.svg
-   :alt: A graph of four nodes, drawn as ellipses, and three topics, drawn as gray rectangles. Tag 1 marks the node lidar, tag 2 the topic /scan. Arrows: lidar to /scan, /scan to planner, planner to /cmd_vel, /cmd_vel to motors, battery to /battery, and /battery to planner.
-   :width: 90%
-
-   1: a **node**, a program that does one job; here each node runs in
-   its own process. 2: a **topic**, a named channel. An arrow into a
-   topic means "sends messages on it"; an arrow out means "receives
-   them".
-
-The ROS 2 docs: "each node should do one logical thing." This graph is
-a sketch; its four nodes are not course code.
-
-What Splitting into Nodes Gives, and What It Costs
---------------------------------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 34 40
-   :class: compact-table
-
-   * -
-     - Monolithic
-     - Distributed (nodes)
-   * - An unhandled error
-     - Stops the whole program
-     - Stops one node's process
-   * - A change to one part
-     - Restart everything
-     - Restart one node
-   * - Languages
-     - One
-     - Each node its own (Python or C++)
-   * - Computers
-     - One
-     - Nodes can run on several
-   * - Data between parts
-     - A function call
-     - A message, copied between processes
-   * - Starting the system
-     - One command
-     - One command per node (Lecture 9: one launch file)
-
-The ROS 2 docs: "Nodes can communicate with other nodes within the same
-process, in a different process, or on a different machine." This
-lecture runs one node per process.
-
-
-Core Components and DDS
-====================================================
-
-Nodes Talk Through Topics, Services, and Actions
-------------------------------------------------
-
-The ROS 2 docs: "Nodes can publish to named topics to deliver data to
-other nodes, or subscribe to named topics to get data from other nodes."
-A node that sends is a **publisher**; a node that receives is a
-**subscriber**.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 14 44 24 18
-   :class: compact-table
-
-   * - Kind
-     - What it is for (ROS 2 docs, Topics and Nodes)
-     - Competition example
-     - Taught
-   * - Topic
-     - "continuous data streams, like sensor data, robot state"
-     - Battery level
-     - Now
-   * - Service
-     - "to have another node perform a computation on their behalf"
-     - Assign a task
-     - Lecture 10
-   * - Action
-     - "For long-running computations"
-     - Drive to a goal
-     - Lecture 10
-
-The data on a topic travels as **messages**. The docs on interfaces:
-"ROS applications typically communicate through interfaces of one of
-three types: topics, services, or actions."
-
-A Message Type Lists Typed Fields
----------------------------------
-
-.. code-block:: bash
-
-   ros2 interface show sensor_msgs/msg/BatteryState
-
-The fields of the output (lines 36 to 58 of 58; lines 1 to 34 define
-constants):
-
-.. output: interface_battery.txt 36-58
-
-.. code-block:: text
-
-   std_msgs/Header  header
-   	builtin_interfaces/Time stamp
-   		int32 sec
-   		uint32 nanosec
-   	string frame_id
-   float32 voltage          # Voltage in Volts (Mandatory)
-   float32 temperature      # Temperature in Degrees Celsius (If unmeasured NaN)
-   float32 current          # Negative when discharging (A)  (If unmeasured NaN)
-   float32 charge           # Current charge in Ah  (If unmeasured NaN)
-   float32 capacity         # Capacity in Ah (last full capacity)  (If unmeasured NaN)
-   float32 design_capacity  # Capacity in Ah (design capacity)  (If unmeasured NaN)
-   float32 percentage       # Charge percentage on 0 to 1 range  (If unmeasured NaN)
-   uint8   power_supply_status     # The charging status as reported. Values defined above
-   uint8   power_supply_health     # The battery health metric. Values defined above
-   uint8   power_supply_technology # The battery chemistry. Values defined above
-   bool    present          # True if the battery is present
-
-   float32[] cell_voltage   # An array of individual cell voltages for each cell in the pack
-                            # If individual voltages unknown but number of cells known set each to NaN
-   float32[] cell_temperature # An array of individual cell temperatures for each cell in the pack
-                              # If individual temperatures unknown but number of cells known set each to NaN
-   string location          # The location into which the battery is inserted. (slot number or plug)
-   string serial_number     # The best approximation of the battery serial number
-
-- A message type is written in a ``.msg`` file: one field per line, its
-  type and then its name; ``#`` starts a comment. The docs: ".msg files
-  are simple text files that describe the fields of a ROS message."
-- ``sensor_msgs/msg/BatteryState``: the package, then ``msg``, then the
-  type. A field can be another message: ``header`` is a
-  ``std_msgs/Header``, shown indented.
-- The field this lecture uses is ``float32 percentage``, "Charge
-  percentage on 0 to 1 range".
-
-The Layers Under a Python Node
-------------------------------
-
-.. figure:: /_static/images/l8/layers.svg
-   :alt: Five boxes stacked from top to bottom, joined by arrows going down. Tag 1: battery_publisher.py, your node. Tag 2: rclpy, Python client library. Tag 3: rcl, C library: rclpy and rclcpp. Tag 4: rmw_fastrtps_cpp, ROS middleware interface. Tag 5: Fast DDS, sends the messages on the network.
-   :width: 55%
-
-   1: your code, which imports ``rclpy``. 2: ``rclpy``, "the Python
-   counterpart to the C++ client library", ``rclcpp``. 3: ``rcl``: the
-   docs say ``rclpy`` "builds on top of the rcl C API". 4: the ROS
-   middleware interface (rmw), which hides which DDS is used. 5: the DDS
-   that sends the messages on the network.
-
-A Python node and a C++ node can talk to each other. The docs: "all
-client libraries implement code generators that provide users with the
-capability to interact with ROS 2 interface files in the respective
-language": both send the messages that the same ``.msg`` files describe.
-
-DDS Finds Nodes and Carries Their Messages
-------------------------------------------
-
-- The Data Distribution Service (DDS) is a standard for publish/subscribe
-  communication. The ROS 2 docs: "DDS is an industry standard which is
-  implemented by a range of vendors".
-- What it gives ROS 2: "distributed discovery (not centralized like in
-  ROS 1) and control over different 'Quality of Service' options for the
-  transportation." Quality of Service (QoS): settings for how messages
-  are delivered, such as how many wait in a queue.
-- Jazzy's default: "The default is Fast DDS, which works without any
-  additional installation steps". ``ros2 doctor`` names the rmw on this
-  PC:
-
-.. code-block:: bash
-
-   ros2 doctor --report | grep -A1 "RMW MIDDLEWARE"
-
-.. output: doctor_rmw.txt all
-
-.. code-block:: text
-
-      RMW MIDDLEWARE
-   middleware name    : rmw_fastrtps_cpp
-
-The docs' table of middleware lists ``rmw_fastrtps_cpp`` as the rmw of
-eProsima Fast DDS, "Default RMW." Quality of Service comes back in
-`Step 1 of a Publisher: create_publisher() and a Timer`_.
-
-Discovery: Nodes on the Same Domain Find Each Other
----------------------------------------------------
-
-- The docs on discovery: "When a node is started, it advertises its
-  presence to other nodes on the network with the same ROS domain (set
-  with the ROS_DOMAIN_ID environment variable)."
-- The docs on domains: "ROS 2 nodes on the same domain can freely
-  discover and send messages to each other, while ROS 2 nodes on
-  different domains cannot. All ROS 2 nodes use domain ID 0 by default."
-- So in a classroom on one network, every node of every student on
-  domain 0 sees every other one.
-
-The course's two lines in ``~/.bashrc`` (77 is the domain of this
-lecture's examples):
-
-.. code-block:: bash
-
-   export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-   export ROS_DOMAIN_ID=77
-   printenv ROS_AUTOMATIC_DISCOVERY_RANGE ROS_DOMAIN_ID
-
-.. output: printenv_domain.txt all
-
-.. code-block:: text
-
-   LOCALHOST
-   77
-
-- The docs: "LOCALHOST means a node will only try to discover other
-  nodes on the same machine." Your nodes no longer see your classmates'
-  computers. The ROS 2 setup file sets this variable to ``SUBNET`` only
-  when it is not set yet, so the ``export`` line may come before or after
-  the ``source`` line (checked).
-- The domain keeps you apart from other ROS 2 programs on the same
-  computer. The instructor gives each student a domain number from 1 to
-  101 (the docs: "simply choose a domain ID between 0 and 101,
-  inclusive").
-
-
-The Publish/Subscribe Model
-====================================================
-
-Publishers and Subscribers Meet at a Topic Name
------------------------------------------------
-
-The ROS 2 docs, Topics: "A publish/subscribe system is one in which
-there are producers of data (publishers) and consumers of data
-(subscribers). The publishers and subscribers know how to contact each
-other through the concept of a 'topic', which is a common name so that
-the entities can find each other."
-
-- A publisher does not call a subscriber, and does not know it exists.
-  Both use the same topic name, and discovery connects them.
-- The docs call this "anonymous": "when a subscriber gets a piece of
-  data, it doesn't generally know or care which publisher originally
-  sent it".
-- So you can replace a node with another one that publishes on the same
-  topic, and the subscribers do not change.
-
-Four Rules of a Topic
----------------------
-
-1. **Same name.** "Any publishers and subscribers that are on the same
-   topic name can directly communicate with each other."
-2. **Same message type.** A subscriber receives only from publishers of
-   its own message type (measured in
-   `Rule 2, Measured: Two Types on One Topic`_).
-3. **Zero or more of each.** "There may be zero or more publishers and
-   zero or more subscribers on any particular topic." A publisher sends
-   even when no one listens; a subscriber waits when no one sends.
-4. **Every subscriber gets each message.** "When data is published to
-   the topic by any of the publishers, all subscribers in the system will
-   receive the data."
-
-The quotes are from the Topics page. The discovery page adds a
-condition to rule 4: "Nodes will only establish connections with other
-nodes if they have compatible Quality of Service settings." Every node in
-this lecture uses the default settings.
-
-Rule 2, Measured: Two Types on One Topic
-----------------------------------------
-
-Terminal 1, started first: an ``Int32`` subscriber. It printed nothing.
-
-.. code-block:: bash
-
-   ros2 topic echo /mix std_msgs/msg/Int32
-
-Terminal 2: a ``String`` publisher, 2 messages per second:
-
-.. code-block:: bash
-
-   ros2 topic pub -r 2 /mix std_msgs/msg/String '{data: hello}'
-
-.. output: mix_pub.txt all
-
-.. code-block:: text
-
-   publisher: beginning loop
-   publishing #1: std_msgs.msg.String(data='hello')
-
-Terminal 3, while both run:
-
-.. code-block:: bash
-
-   ros2 topic info /mix
-
-.. output: mix_topic_info.txt all
-
-.. code-block:: text
-
-   Type: ['std_msgs/msg/Int32', 'std_msgs/msg/String']
-   Publisher count: 1
-   Subscription count: 1
-
-- ``ros2 topic pub`` publishes from the command line. The topic has two
-  types, one publisher and one subscriber, and no message reached the
-  subscriber in 6 s of publishing.
-- "Strongly-typed", in the Topics page, is about fields: "The types of
-  each field in a ROS message are typed, and that type is enforced at
-  various levels."
-
-
-One Topic, Many Subscribers or Many Publishers
-----------------------------------------------
-
-.. figure:: /_static/images/l8/patterns.svg
-   :alt: Two graphs, nodes drawn as ellipses and topics as gray rectangles. Tag 1: the node battery_publisher has an arrow to the topic /battery, which has arrows to two nodes, battery_monitor and low_battery_alarm. Tag 2: three nodes, talker, listener and battery_monitor, each have an arrow to the topic /rosout.
-   :width: 85%
-
-   1: one publisher, two subscribers: both receive every battery message
-   (rule 4). These nodes are written later in this lecture and in
-   Exercise 3. 2: many publishers, one topic: by default, every node
-   sends its log messages to ``/rosout``.
-
-The ROS 2 docs on logging: "By default, log messages in ROS 2 nodes will
-go out to the console (on stderr), to log files on disk, and to the
-/rosout topic on the ROS 2 network."
-
-A First Run: the Talker and the Listener
-----------------------------------------
-
-Terminal 1, started first:
-
-.. code-block:: bash
-
-   ros2 run demo_nodes_py listener
-
-.. output: listener.txt all
-
-.. code-block:: text
-
-   [INFO] [listener]: I heard: [Hello World: 0]
-   [INFO] [listener]: I heard: [Hello World: 1]
-   [INFO] [listener]: I heard: [Hello World: 2]
-
-Terminal 2:
-
-.. code-block:: bash
-
-   ros2 run demo_nodes_py talker
-
-.. output: talker.txt all
-
-.. code-block:: text
-
-   [INFO] [talker]: Publishing: "Hello World: 0"
-   [INFO] [talker]: Publishing: "Hello World: 1"
-   [INFO] [talker]: Publishing: "Hello World: 2"
-
-- ``ros2 run <package> <executable>`` starts one node. ``demo_nodes_py``
-  comes with ROS 2: ``talker`` publishes a ``std_msgs/msg/String`` on
-  ``/chatter`` every 1.0 s; ``listener`` subscribes to it.
-- Both terminals sourced ROS 2 and use the same domain. Each node runs
-  until Ctrl+C; the first three lines of each are shown.
-
-Reading a Log Line
-------------------
-
-The talker's first line, as ROS 2 prints it by default (one run):
-
-.. output: talker_default_format.txt all
-
-.. code-block:: text
-
-   [INFO] [1791963070.982392390] [talker]: Publishing: "Hello World: 0"
-
-- ``[INFO]``: the severity. The ones in this lecture are ``INFO`` and
-  ``WARN``.
-- The number: "The time in seconds since the epoch" (January 1, 1970).
-  It changes on every run; this one is from one run on the instructor's
-  PC.
-- ``[talker]``: the name of the node's logger, which is the node's name.
-  Then the message.
-
-The docs: "If no format is given, a default of
-``[{severity}] [{time}] [{name}]: {message}`` is used." The outputs on
-this page were recorded with a format that leaves out the time, so they
-are the same on every run:
-
-.. code-block:: bash
-
-   export RCUTILS_CONSOLE_OUTPUT_FORMAT="[{severity}] [{name}]: {message}"
-
-Two Domains Do Not See Each Other
----------------------------------
-
-.. code-block:: bash
-
-   # Terminal 1
-   export ROS_DOMAIN_ID=77
-   ros2 run demo_nodes_py talker
-
-.. code-block:: bash
-
-   # Terminal 2: no output in 4 s
-   export ROS_DOMAIN_ID=78
-   ros2 run demo_nodes_py listener
-
-- The listener on domain 78 printed nothing in 4 s, then was stopped
-  with Ctrl+C. The talker was publishing on domain 77 the whole time. On
-  domain 77, the same listener prints the lines of
-  `A First Run: the Talker and the Listener`_.
-- Both terminals had ``ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST``, so
-  only the domain kept them apart. The ROS 2 docs on that variable: it
-  "is helpful in certain settings, such as classrooms, where multiple
-  robots may publish to the same topic causing strange behaviors."
-
-
-Introspection Tools
-====================================================
-
-The ros2 Command Inspects a Running System
-------------------------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 45 55
-   :class: compact-table
-
-   * - Command
-     - What it prints
-   * - ``ros2 node list``
-     - The names of the running nodes
-   * - ``ros2 node info <node>``
-     - A node's publishers, subscribers, and services
-   * - ``ros2 topic list -t``
-     - The topics, each with its message type
-   * - ``ros2 topic info <topic>``
-     - A topic's type, and how many publishers and subscribers it has
-   * - ``ros2 topic echo <topic>``
-     - Each message on the topic, as it arrives
-   * - ``ros2 topic hz <topic>``
-     - How many messages per second arrive
-   * - ``ros2 interface show <type>``
-     - The fields of a message type
-   * - ``ros2 run rqt_graph rqt_graph``
-     - A window with the graph of nodes and topics
-
-Each command sees only the nodes of its own domain. The commands below
-ran while the talker and the listener ran, all on domain 77.
-
-ros2 node list and ros2 topic list
-----------------------------------
-
-.. code-block:: bash
-
-   ros2 node list
-
-.. output: node_list.txt all
-
-.. code-block:: text
-
-   /listener
-   /talker
-
-.. code-block:: bash
-
-   ros2 topic list -t
-
-.. output: topic_list_t.txt all
-
-.. code-block:: text
-
-   /chatter [std_msgs/msg/String]
-   /parameter_events [rcl_interfaces/msg/ParameterEvent]
-   /rosout [rcl_interfaces/msg/Log]
-
-- A name that starts with ``/`` is a full name. ``-t`` adds each topic's
-  message type.
-- ``/chatter`` is the talker's topic. ``/rosout`` carries log messages;
-  ``/parameter_events`` belongs to parameters, in Lecture 10.
-
-ros2 node info and ros2 topic info
-----------------------------------
-
-.. code-block:: bash
-
-   ros2 node info /talker
-
-.. output: node_info_talker.txt 1-20
-
-.. code-block:: text
-
-   /talker
-     Subscribers:
-
-     Publishers:
-       /chatter: std_msgs/msg/String
-       /parameter_events: rcl_interfaces/msg/ParameterEvent
-       /rosout: rcl_interfaces/msg/Log
-     Service Servers:
-       /talker/describe_parameters: rcl_interfaces/srv/DescribeParameters
-       /talker/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
-       /talker/get_parameters: rcl_interfaces/srv/GetParameters
-       /talker/get_type_description: type_description_interfaces/srv/GetTypeDescription
-       /talker/list_parameters: rcl_interfaces/srv/ListParameters
-       /talker/set_parameters: rcl_interfaces/srv/SetParameters
-       /talker/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
-     Service Clients:
-
-     Action Servers:
-
-     Action Clients:
-
-
-
-.. code-block:: bash
-
-   ros2 topic info /chatter
-
-.. output: topic_info.txt all
-
-.. code-block:: text
-
-   Type: std_msgs/msg/String
-   Publisher count: 1
-   Subscription count: 1
-
-- The talker publishes ``/chatter``, its log on ``/rosout``, and
-  ``/parameter_events``. Its 7 service servers are for parameters
-  (Lecture 10) and for ``get_type_description``.
-- ``/chatter`` has one publisher, the talker, and one subscriber, the
-  listener: same name, same type (rules 1 and 2 of
-  `Four Rules of a Topic`_).
-
-ros2 topic echo and ros2 topic hz
----------------------------------
-
-Started before the talker, with the type, so that it gets the first
-message:
-
-.. code-block:: bash
-
-   ros2 topic echo --once /chatter std_msgs/msg/String
-
-.. output: topic_echo.txt all
-
-.. code-block:: text
-
-   data: 'Hello World: 0'
-   ---
-
-While the talker runs (one run; stopped with Ctrl+C):
-
-.. code-block:: bash
-
-   ros2 topic hz /chatter
-
-.. output: topic_hz.txt all
-
-.. code-block:: text
-
-   average rate: 1.000
-   	min: 1.000s max: 1.000s std dev: 0.00018s window: 2
-
-- ``echo`` prints each field as ``name: value``, and ``---`` after each
-  message; ``--once`` stops after one. ``echo`` is itself a subscriber.
-- 1.000 messages per second: the talker's timer period is 1.0 s. Every
-  number on the second line (min, max, std dev, window) changes from run
-  to run.
-
-The Talker's Message Type Is Deprecated
----------------------------------------
-
-.. code-block:: bash
-
-   ros2 interface show std_msgs/msg/String
-
-.. output: interface_string.txt all
-
-.. code-block:: text
-
-   # This was originally provided as an example message.
-   # It is deprecated as of Foxy
-   # It is recommended to create your own semantically meaningful message.
-   # However if you would like to continue using this please use the equivalent in example_msgs.
-
-   string data
-
-- Foxy is the ROS 2 distribution of 2020, before Jazzy. A ``String``
-  says nothing about what the text means; a semantically meaningful
-  message names its fields and units.
-- This lecture's battery nodes use ``sensor_msgs/msg/BatteryState``
-  (`A Message Type Lists Typed Fields`_), whose ``percentage`` field
-  says "0 to 1 range".
-
-
-Workspaces and Packages
-====================================================
-
-A Workspace Is a Folder with Your Packages in src
--------------------------------------------------
-
-The ROS 2 docs: "'Workspace' is a ROS term for the location on your
-system where you're developing with ROS 2." A **package** is a folder of
-code that is built and installed as one unit. The course's packages are
-in a Git repository. Clone it into the ``src`` folder of a new
-workspace, ``~/ros_ws``:
-
-.. code-block:: bash
-
-   mkdir -p ~/ros_ws/src
-   cd ~/ros_ws/src
-   git clone https://github.com/rubixcubic/enpm605-spring-2027-ros.git
-
-Clone it once. Later, ``git pull`` in ``enpm605-spring-2027-ros`` gets
-each new lecture's packages.
-
-ros2 pkg create Makes a Python Package
---------------------------------------
-
-How the course's package was made. Do not run this command: see
-`One Name per Package in a Workspace`_.
-
-.. code-block:: bash
-
-   ros2 pkg create competition_nodes --build-type ament_python \
-       --dependencies rclpy sensor_msgs --license Apache-2.0 \
-       --description "Lecture 8 nodes: robotics competition" \
-       --maintainer-name "Zeid Kootbally" --maintainer-email zeidk@umd.edu
-
-.. output: pkg_create.txt all
-
-.. code-block:: text
-
-   going to create a new package
-   package name: competition_nodes
-   destination directory: .../src
-   package format: 3
-   version: 0.0.0
-   description: Lecture 8 nodes: robotics competition
-   maintainer: ['Zeid Kootbally <zeidk@umd.edu>']
-   licenses: ['Apache-2.0']
-   build type: ament_python
-   dependencies: ['rclpy', 'sensor_msgs']
-   creating folder ./competition_nodes
-   creating ./competition_nodes/package.xml
-   creating source folder
-   creating folder ./competition_nodes/competition_nodes
-   creating ./competition_nodes/setup.py
-   creating ./competition_nodes/setup.cfg
-   creating folder ./competition_nodes/resource
-   creating ./competition_nodes/resource/competition_nodes
-   creating ./competition_nodes/competition_nodes/__init__.py
-   creating folder ./competition_nodes/test
-   creating ./competition_nodes/test/test_copyright.py
-   creating ./competition_nodes/test/test_flake8.py
-   creating ./competition_nodes/test/test_pep257.py
-
-``ament_python``: a package of Python code. ``--dependencies``: the
-packages it imports. Path shortened.
-
-One Name per Package in a Workspace
------------------------------------
-
-A new ``competition_nodes`` next to the clone of the course repository:
-
-.. code-block:: bash
-
-   cd ~/ros_ws/src
-   ros2 pkg create competition_nodes --build-type ament_python
-   cd ~/ros_ws
-   colcon build --symlink-install
-
-.. output: dup_package.txt all
-
-.. code-block:: text
-
-   ERROR:colcon:colcon build: Duplicate package names not supported:
-   - competition_nodes:
-     - src/competition_nodes
-     - src/enpm605-spring-2027-ros/lecture8/competition_nodes
-
-- colcon builds nothing: two packages in one workspace may not share a
-  name. The course's ``competition_nodes`` is already in the clone.
-- Your own packages get their own names, such as ``my_competition`` in
-  Exercise 2. colcon's time prefix, such as ``[0.2s]``, is left out.
-
-
-The Files of a Python Package
------------------------------
-
-.. code-block:: bash
-
-   find competition_nodes | LC_ALL=C sort
-
-The package in the ROS repository, after its nodes were added (the
-``__pycache__`` folders that running a node writes are left out):
-
-.. output: pkg_tree_full.txt all
-
-.. code-block:: text
-
-   competition_nodes
-   competition_nodes/LICENSE
-   competition_nodes/competition_nodes
-   competition_nodes/competition_nodes/__init__.py
-   competition_nodes/competition_nodes/battery_monitor.py
-   competition_nodes/competition_nodes/battery_publisher.py
-   competition_nodes/competition_nodes/heartbeat_node.py
-   competition_nodes/competition_nodes/minimal_node.py
-   competition_nodes/competition_nodes/scout_node.py
-   competition_nodes/package.xml
-   competition_nodes/resource
-   competition_nodes/resource/competition_nodes
-   competition_nodes/setup.cfg
-   competition_nodes/setup.py
-   competition_nodes/test
-   competition_nodes/test/test_copyright.py
-   competition_nodes/test/test_flake8.py
-   competition_nodes/test/test_pep257.py
-
-- The inner ``competition_nodes/``: the Python package (Lecture 6), with
-  one module per node. The five node files were added after
-  ``ros2 pkg create``.
-- ``package.xml``: the package's name, version, and dependencies.
-- ``setup.py``, ``setup.cfg``: how to install it.
-- ``resource/competition_nodes``: an empty file that marks the package
-  as installed.
-- ``test/``: style checks that ``colcon test`` runs.
-
-package.xml: Name, Version, and Dependencies
---------------------------------------------
-
-.. code: ros/lecture8/competition_nodes/package.xml all
-
-.. code-block:: xml
-   :caption: lecture8/competition_nodes/package.xml
-
-   <?xml version="1.0"?>
-   <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
-   <package format="3">
-     <name>competition_nodes</name>
-     <version>0.0.0</version>
-     <description>Lecture 8 nodes: robotics competition</description>
-     <maintainer email="zeidk@umd.edu">Zeid Kootbally</maintainer>
-     <license>Apache-2.0</license>
-
-     <depend>rclpy</depend>
-     <depend>sensor_msgs</depend>
-
-     <test_depend>ament_copyright</test_depend>
-     <test_depend>ament_flake8</test_depend>
-     <test_depend>ament_pep257</test_depend>
-     <test_depend>python3-pytest</test_depend>
-
-     <export>
-       <build_type>ament_python</build_type>
-     </export>
-   </package>
-
-``<depend>``: a package this one needs to build and to run.
-``<test_depend>``: needed only for the tests. Add a ``<depend>`` line
-when a node imports from another package.
-
-setup.py: Entry Points Name the Executables
--------------------------------------------
-
-.. code: ros/lecture8/competition_nodes/setup.py all
-
-.. code-block:: python
-   :caption: lecture8/competition_nodes/setup.py
-
-   from setuptools import find_packages, setup
-
-   package_name = 'competition_nodes'
-
-   setup(
-       name=package_name,
-       version='0.0.0',
-       packages=find_packages(exclude=['test']),
-       data_files=[
-           ('share/ament_index/resource_index/packages',
-               ['resource/' + package_name]),
-           ('share/' + package_name, ['package.xml']),
-       ],
-       install_requires=['setuptools'],
-       zip_safe=True,
-       maintainer='Zeid Kootbally',
-       maintainer_email='zeidk@umd.edu',
-       description='Lecture 8 nodes: robotics competition',
-       license='Apache-2.0',
-       extras_require={
-           'test': [
-               'pytest',
-           ],
-       },
-       entry_points={
-           'console_scripts': [
-               'minimal_node = competition_nodes.minimal_node:main',
-               'scout_node = competition_nodes.scout_node:main',
-               'heartbeat_node = competition_nodes.heartbeat_node:main',
-               'battery_publisher = competition_nodes.battery_publisher:main',
-               'battery_monitor = competition_nodes.battery_monitor:main',
-           ],
-       },
-   )
-
-- ``ros2 pkg create`` wrote ``setup.py`` with an empty
-  ``console_scripts`` list. The five lines in it were added by hand; the
-  difference from the generated file:
-
-.. output: setup_py_diff.txt all
-
-.. code-block:: text
-
-   26a27,31
-   >             'minimal_node = competition_nodes.minimal_node:main',
-   >             'scout_node = competition_nodes.scout_node:main',
-   >             'heartbeat_node = competition_nodes.heartbeat_node:main',
-   >             'battery_publisher = competition_nodes.battery_publisher:main',
-   >             'battery_monitor = competition_nodes.battery_monitor:main',
-
-- Each line is ``executable = package.module:function``.
-  ``ros2 run competition_nodes battery_publisher`` runs ``main()`` of
-  ``competition_nodes/battery_publisher.py``.
-- ``setup.cfg`` sends the executables to ``lib/competition_nodes`` in
-  the install folder, where ``ros2 run`` looks for them:
-
-.. code: ros/lecture8/competition_nodes/setup.cfg all
-
-.. code-block:: text
-   :caption: lecture8/competition_nodes/setup.cfg
-
-   [develop]
-   script_dir=$base/lib/competition_nodes
-   [install]
-   install_scripts=$base/lib/competition_nodes
-
-Build with colcon, Then Source the Workspace
---------------------------------------------
-
-.. code-block:: bash
-
-   cd ~/ros_ws
-   colcon build --symlink-install
-
-.. output: colcon_build.txt all
-
-.. code-block:: text
-
-   Starting >>> competition_nodes
-   Finished <<< competition_nodes [-.--s]
-
-   Summary: 1 package finished [-.--s]
-
-.. code-block:: bash
-
-   source install/setup.bash
-   ros2 pkg executables competition_nodes
-
-.. output: pkg_executables.txt all
-
-.. code-block:: text
-
-   competition_nodes battery_monitor
-   competition_nodes battery_publisher
-   competition_nodes heartbeat_node
-   competition_nodes minimal_node
-   competition_nodes scout_node
-
-Build from the workspace folder: colcon writes ``build``, ``install``, and
-``log`` into the folder it runs in. Run in ``src``, it put them there:
-
-.. output: build_in_src_ls.txt all
-
-.. code-block:: text
-
-   build
-   enpm605-spring-2027-ros
-   install
-   log
-
-The build times are blanked: they change on every build.
-
-The package's style tests pass:
-
-.. code-block:: bash
-
-   colcon test --packages-select competition_nodes
-   colcon test-result --all
-
-.. output: colcon_test.txt all
-
-.. code-block:: text
-
-   build/competition_nodes/pytest.xml: 3 tests, 0 errors, 0 failures, 1 skipped
-
-   Summary: 3 tests, 0 errors, 0 failures, 1 skipped
-
-The skipped test is ``test_copyright.py``, which ``ros2 pkg create``
-writes with a ``skip`` mark until the files have a copyright header.
-
-The Four Folders of a Workspace, After a Build
-----------------------------------------------
-
-.. code-block:: bash
-
-   cd ~/ros_ws
-   ls
-
-.. output: ws_ls.txt all
-
-.. code-block:: text
-
-   build
-   install
-   log
-   src
-
-- ``src``: your packages, as source code. You edit only this folder.
-- The colcon tutorial: "The build directory will be where intermediate
-  files are stored." "The install directory is where each package will
-  be installed to." "The log directory contains various logging
-  information about each colcon invocation."
-- ``build``, ``install``, and ``log`` are made again by the next
-  ``colcon build``: never edit or commit them. The course repository is
-  inside ``src``, so they are not in it.
-
-Underlay and Overlay: Source ROS 2 First, Then Your Workspace
--------------------------------------------------------------
-
-The ROS 2 docs: "In a typical ROS 2 setup, the core ROS 2 installation
-is the underlay. A local
-workspace sourced after that installation is an overlay".
-
-A terminal that sourced ROS 2 but not the workspace:
-
-.. code-block:: bash
-
-   ros2 run competition_nodes minimal_node
-
-.. output: run_unsourced.txt all
-
-.. code-block:: text
-
-   Package 'competition_nodes' not found
-
-After ``source install/setup.bash`` (paths shortened):
-
-.. code-block:: bash
-
-   ros2 pkg prefix competition_nodes
-   printenv AMENT_PREFIX_PATH
-
-.. output: pkg_prefix.txt all
-
-.. code-block:: text
-
-   .../ros_ws/install/competition_nodes
-   .../ros_ws/install/competition_nodes:/opt/ros/jazzy
-
-``AMENT_PREFIX_PATH`` lists where ROS 2 looks for packages: the overlay
-first, then the underlay ``/opt/ros/jazzy``. Source your workspace in
-every new terminal, after ROS 2.
-
-A Symlink Install, and the Python That Runs a Node
---------------------------------------------------
-
-- The colcon tutorial: ``--symlink-install`` "allows the installed files
-  to be changed by changing the files in the source space (e.g. Python
-  files or other non-compiled resources) for faster iteration." Edit a
-  node's ``.py`` file and run it again, with no new build (Exercise 2
-  does this).
-- A new entry point in ``setup.py`` needs ``colcon build`` again: the
-  build writes the executable file.
-
-The first line of the executable the build wrote:
-
-.. code-block:: bash
-
-   cd install/competition_nodes/lib/competition_nodes
-   head -n 1 battery_publisher
-
-.. output: shebang.txt all
-
-.. code-block:: text
-
-   #!/usr/bin/python3
-
-``ros2 run`` runs that file with Ubuntu's Python, ``/usr/bin/python3``,
-not the course's uv environment (``.venv``, Lecture 1). A node imports
-Ubuntu's and ROS 2's packages; a package added with ``uv add`` is not
-there.
-
-
-Writing Nodes with rclpy
-====================================================
-
-A Minimal Node, Written as a Script
------------------------------------
-
-.. code: ros/lecture8/competition_nodes/competition_nodes/minimal_node.py all
-
-.. code-block:: python
-   :caption: competition_nodes/minimal_node.py
-
-   """A node written as a script, without a class (Lecture 8)."""
-
-   import rclpy
-
-
-   def main(args=None):
-       rclpy.init(args=args)
-       node = rclpy.create_node('minimal_node')  # The node's name
-       node.get_logger().info('Hello from ROS 2')
-       node.destroy_node()
-       rclpy.shutdown()
-
-.. code-block:: bash
-
-   ros2 run competition_nodes minimal_node
-
-.. output: minimal_node.txt all
-
-.. code-block:: text
-
-   [INFO] [minimal_node]: Hello from ROS 2
-
-The ROS 2 demos use single quotes, and the package's style test
-(``test_flake8.py``) asks for them: ``ament_flake8`` reports
-``Q000 Double quotes found but single quotes preferred`` for a file in
-double quotes. So the course's ROS code uses single quotes; the course's
-plain Python keeps Ruff's double quotes.
-
-What Each Call in minimal_node.py Does
---------------------------------------
-
-1. ``rclpy.init(args=args)`` starts ROS 2 in this process. It comes
-   before any node is made.
-2. ``rclpy.create_node('minimal_node')`` makes a node named
-   ``minimal_node``. The name is what ``ros2 node list`` and the log line
-   show.
-3. ``node.get_logger().info(...)`` logs a message with severity ``INFO``:
-   to the terminal and to ``/rosout``
-   (`One Topic, Many Subscribers or Many Publishers`_).
-4. ``node.destroy_node()`` removes the node from the ROS 2 graph.
-5. ``rclpy.shutdown()`` stops ROS 2 in this process.
-
-- ``main(args=None)``: ``ros2 run`` calls ``main()`` with no argument,
-  through the entry point of `setup.py: Entry Points Name the
-  Executables`_. With ``args=None``, ``rclpy.init()`` reads the command
-  line itself (``rclpy/context.py`` passes ``sys.argv`` when ``args`` is
-  ``None``); Lecture 9 adds ROS arguments to it.
-- Use the logger, not ``print()``, in a node: a log line has a severity
-  and a node name, and it also goes to ``/rosout``.
-
-A Node Is an Object of a Subclass of Node
------------------------------------------
-
-.. code: ros/lecture8/competition_nodes/competition_nodes/scout_node.py all
-
-.. code-block:: python
-   :caption: competition_nodes/scout_node.py
-
-   """Lecture 7's ScoutNode, run as a node of a package (Lecture 8)."""
+   Needs ROS 2 Jazzy sourced (Lecture 9). Makes one node and shuts it
+   down: nothing is published.
+   """
 
    import rclpy
    from rclpy.node import Node
 
 
    class ScoutNode(Node):
-       """A node for the competition's scout robot."""
-
        def __init__(self):
-           super().__init__('scout')  # Node.__init__ takes the node's name
-           self.max_speed_mps = 2.0  # Chosen for this example (Lecture 7)
-           self.get_logger().info(f'Top speed {self.max_speed_mps} m/s')
+           super().__init__("scout")  # Node.__init__ takes the node's name
+           self.max_speed_mps = 2.0  # Chosen for this example
 
-
-   def main(args=None):
-       rclpy.init(args=args)
-       node = ScoutNode()
-       node.destroy_node()
-       rclpy.shutdown()
-
-.. code-block:: bash
-
-   ros2 run competition_nodes scout_node; ros2 node list
-
-.. output: scout_node.txt all
-
-.. code-block:: text
-
-   [INFO] [scout]: Top speed 2.0 m/s
-
-This is Lecture 7's ``ScoutNode``, now in a package. The class keeps the
-node's data as attributes (``self.max_speed_mps``); every node from now
-on is a class. ``ros2 node list`` printed nothing: the process had
-ended.
-
-A Timer Calls a Method Once per Period
---------------------------------------
-
-.. code: ros/lecture8/competition_nodes/competition_nodes/heartbeat_node.py all
-
-.. code-block:: python
-   :caption: competition_nodes/heartbeat_node.py
-
-   """A node that stays alive and runs a timer callback (Lecture 8)."""
-
-   import rclpy
-   from rclpy.executors import ExternalShutdownException
-   from rclpy.node import Node
-
-
-   class HeartbeatNode(Node):
-       """Logs a numbered heartbeat once per second."""
-
-       def __init__(self):
-           super().__init__('heartbeat')
-           self._count = 0
-           # Call self._on_timer every 1.0 s (chosen for this example)
-           self._timer = self.create_timer(1.0, self._on_timer)
-
-       def _on_timer(self):
-           self._count += 1
-           self.get_logger().info(f'Heartbeat {self._count}')
-
-
-   def main(args=None):
-       rclpy.init(args=args)
-       node = HeartbeatNode()
-       try:
-           rclpy.spin(node)  # Runs callbacks until Ctrl+C
-       except (KeyboardInterrupt, ExternalShutdownException):
-           pass
-       except Exception:  # Ctrl+C can also end spin() with an RCLError
-           if rclpy.ok():  # ROS 2 still running: a real error
-               raise
-       finally:
-           node.destroy_node()
-           rclpy.try_shutdown()
-
-- ``create_timer(1.0, self._on_timer)`` asks ROS 2 to call
-  ``self._on_timer`` every 1.0 s. ``self._on_timer`` has no parentheses:
-  the method is passed, not called. It is a **callback** (Lecture 4, "A
-  Callback Is a Function That Other Code Calls Later").
-- ``self._count`` lives as long as the node, so each call adds 1 to the
-  last count.
-- The node keeps every timer it makes, even one not stored:
-  ``create_timer`` adds it to the node's list. Measured with a timer
-  whose result was not kept:
-
-.. output: timer_kept.txt all
-
-.. code-block:: text
-
-   timers the node keeps: 1
-
-- ``self._timer`` lets the class cancel or reset the timer later.
-
-spin() Runs the Callbacks Until Ctrl+C
---------------------------------------
-
-.. code-block:: bash
-
-   ros2 run competition_nodes heartbeat_node
-
-.. output: heartbeat.txt all
-
-.. code-block:: text
-
-   [INFO] [heartbeat]: Heartbeat 1
-   [INFO] [heartbeat]: Heartbeat 2
-   [INFO] [heartbeat]: Heartbeat 3
-
-- The ROS 2 tutorial: the node "spins" "(using spin()) so its callbacks
-  are called." Without ``spin()``, the timer never fires.
-- The first ``except`` and the ``finally`` of ``main()`` are those of the
-  talker of ``demo_nodes_py`` in Jazzy
-  (``/opt/ros/jazzy/lib/python3.12/site-packages/demo_nodes_py/topics/talker.py``);
-  `What Ctrl+C Does to spin()`_ explains both ``except`` clauses. The
-  node ran until Ctrl+C; its first three lines are shown.
-
-What Ctrl+C Does to spin()
---------------------------
-
-.. code: lecture8/spin_probe.py all
-
-.. code-block:: python
-   :caption: lecture8/spin_probe.py
-
-   """What rclpy.spin() raises when the process gets a signal.
-
-   Needs ROS 2 Jazzy sourced. Stop it with Ctrl+C (SIGINT), or with kill
-   (SIGTERM). Prints the exception, whether ROS 2 is still running, and
-   what a second rclpy.shutdown() does.
-   """
-
-   import rclpy
-   from rclpy.executors import ExternalShutdownException
 
    rclpy.init()
-   node = rclpy.create_node("spin_probe")
-   try:
-       rclpy.spin(node)
-   except (KeyboardInterrupt, ExternalShutdownException) as err:
-       print("spin raised", type(err).__name__, "| rclpy.ok():", rclpy.ok())
+   node = ScoutNode()
+   print(node.get_name(), node.max_speed_mps, isinstance(node, Node))
+   print([cls.__name__ for cls in ScoutNode.__mro__])
    node.destroy_node()
-   try:
-       rclpy.shutdown()
-   except RuntimeError as err:
-       print("rclpy.shutdown() again:", type(err).__name__)
-   rclpy.try_shutdown()
-   print("rclpy.try_shutdown(): no error")
+   rclpy.shutdown()
 
-Run once and stopped with Ctrl+C (SIGINT), then run again and stopped
-with ``kill`` (SIGTERM):
-
-.. output: spin_probe.txt all
+.. output: ros_node_check.txt all
 
 .. code-block:: text
 
-   spin raised KeyboardInterrupt | rclpy.ok(): False
-   rclpy.shutdown() again: RCLError
-   rclpy.try_shutdown(): no error
-   spin raised ExternalShutdownException | rclpy.ok(): False
-   rclpy.shutdown() again: RCLError
-   rclpy.try_shutdown(): no error
+   scout 2.0 True
+   ['ScoutNode', 'Node', 'object']
 
-1. Ctrl+C makes ``spin()`` raise ``KeyboardInterrupt``; the signal
-   ``SIGTERM`` (what ``kill`` sends) makes it raise
-   ``ExternalShutdownException``. The first ``except`` of
-   `spin() Runs the Callbacks Until Ctrl+C`_ catches both.
-2. In both cases ROS 2 is already shut down (``rclpy.ok()`` is
-   ``False``), and a second ``rclpy.shutdown()`` raises ``RCLError``.
-3. ``rclpy.try_shutdown()`` shuts down only if needed, so ``finally``
-   can call it in every case.
-4. Sometimes Ctrl+C shuts ROS 2 down in the middle of a step of
-   ``spin()``: while it starts its next wait, or while a callback
-   publishes. ``spin()`` then raises ``RCLError`` ("failed to initialize
-   wait set: the given context is not valid", or "Failed to publish:
-   publisher's context is invalid"). With only the first ``except``, that
-   printed a traceback in 9 of 107 measured runs of two nodes stopped
-   together by a launch file (Lecture 9), and in 1 of 40 runs of two
-   ``ros2 run`` commands. ``rclpy.ok()`` is ``False`` after the shutdown,
-   so the second ``except`` drops the error; an error raised while ROS 2
-   still runs is raised again. With it, Lecture 9 measured no traceback
-   (Lecture 9, "Ctrl+C Stops Every Node of the Launch").
+``super().__init__("scout")`` lets ``Node`` set up the node and give it
+its name. Lecture 9 starts every node this way.
 
-A Message Is a Python Object with One Attribute per Field
----------------------------------------------------------
 
-.. code: lecture8/message_demo.py all
+Polymorphism
+====================================================
+
+One Loop, Three Classes, Three Results
+--------------------------------------
+
+.. code: lecture8/polymorphism_demo.py all
 
 .. code-block:: python
-   :caption: lecture8/message_demo.py
+   :caption: lecture8/polymorphism_demo.py
 
-   """A ROS 2 message is a Python object with one attribute per field.
+   """The same calls on a Robot, a Scout, and a Hauler."""
 
-   Needs ROS 2 Jazzy sourced. Makes one message; no node, nothing sent.
-   """
+   from robotics_competition.hauler import Hauler
+   from robotics_competition.robot import Robot
+   from robotics_competition.scout import Scout
 
-   from sensor_msgs.msg import BatteryState
+   fleet = [Robot("Basic"), Scout("Scout"), Hauler("Hauler")]
+   for robot in fleet:
+       robot.perform_task("patrol", 10)  # 10 min: chosen for this example
+       print(robot)
 
-   msg = BatteryState()  # Every field starts at its default
-   print(msg.percentage, msg.present, msg.location == "")
-   msg.percentage = 0.16  # The message uses 0 to 1: 16% is 0.16
-   msg.present = True
-   print(msg.percentage, msg.present)
-   msg.percentage = "full"  # Not a float, and no error yet
-   print(msg.percentage)
-   try:
-       msg.charge_level = 3  # Not a field of BatteryState
-   except AttributeError as err:
-       print(type(err).__name__, err)
-
-.. output: message_demo.txt all
+.. output: polymorphism_demo.txt all
 
 .. code-block:: text
 
-   0.0 False True
-   0.16 True
-   full
-   AttributeError 'BatteryState' object has no attribute 'charge_level'
+   Basic [80%, active]
+   Scout [90%, active]
+   Hauler [70%, active] carrying 120.0 kg
 
-The package ``sensor_msgs`` has a Python module ``msg`` with one class
-per message type. A wrong field name is refused; a wrong field type is
-not checked here (Lecture 6 found the same for a ``Point``).
+- **Polymorphism**: the same call does what each object's class says.
+  The loop never asks which class it has.
+- 10 minutes uses 10 × 2 = 20%, 10 × 1 = 10%, and 10 × 3 = 30%;
+  ``print()`` runs ``Hauler``'s ``__str__`` for the hauler.
+- Lecture 7's dunder methods work the same way: ``len()`` calls
+  whichever ``__len__`` the object's class has.
 
-A Wrong Field Type Stops the Publisher's Process
-------------------------------------------------
-
-.. code: lecture8/errors/bad_publish.py all
-
-.. code-block:: python
-   :caption: lecture8/errors/bad_publish.py
-
-   """Publishing a message whose field has the wrong type.
-
-   Needs ROS 2 Jazzy sourced, with ROS_DOMAIN_ID set (not 0 in class).
-   """
-
-   import rclpy
-   from sensor_msgs.msg import BatteryState
-
-   rclpy.init()
-   node = rclpy.create_node("bad_publisher")
-   publisher = node.create_publisher(BatteryState, "battery_test", 10)
-   msg = BatteryState()
-   msg.percentage = "full"  # Accepted: fields are not checked here
-   print("publishing", flush=True)
-   publisher.publish(msg)  # The conversion to C checks the type
-   print("published")  # Never printed
-
-.. output: err_bad_publish.txt all
-
-.. code-block:: text
-
-   publishing
-   python: ./.obj-x86_64-linux-gnu/rosidl_generator_py/sensor_msgs/msg/_battery_state_s.c:133: sensor_msgs__msg__battery_state__convert_from_py: Assertion `PyFloat_Check(field)' failed.
-   exit status 134
-
-- The C code that converts the message checks the type, and its failed
-  assertion stops the process: exit status 134 is 128 + 6, the signal
-  ``SIGABRT``. No ``except`` can catch it.
-- With ``ROS_PYTHON_CHECK_FIELDS=1`` set, the assignment in
-  ``message_demo.py`` raises at once, in Python (last line of its
-  traceback):
-
-.. output: message_demo_checked.txt all
-
-.. code-block:: text
-
-   AssertionError: The 'percentage' field must be of type 'float'
-
-Step 1 of a Publisher: create_publisher() and a Timer
------------------------------------------------------
-
-.. code: ros/lecture8/competition_nodes/competition_nodes/battery_publisher.py all
-
-.. code-block:: python
-   :caption: competition_nodes/battery_publisher.py
-
-   """Publish a robot's battery level as it drains (Lecture 8)."""
-
-   import rclpy
-   from rclpy.executors import ExternalShutdownException
-   from rclpy.node import Node
-   from sensor_msgs.msg import BatteryState
-
-   DRAIN_PCT_PER_MIN = 2  # Rule 4 of Lecture 6, chosen for that example
-   # One message per second stands for one minute (chosen for this example)
-
-
-   class BatteryPublisher(Node):
-       """Publishes the battery level once per second."""
-
-       def __init__(self):
-           super().__init__('battery_publisher')
-           self._battery = 16  # Percent, chosen to cross 10% soon
-           self._publisher = self.create_publisher(
-               BatteryState, 'battery', 10)  # Topic name, queue size
-           self._timer = self.create_timer(1.0, self._publish_battery)
-
-       def _publish_battery(self):
-           msg = BatteryState()
-           msg.percentage = self._battery / 100  # The message uses 0 to 1
-           msg.present = True
-           self._publisher.publish(msg)
-           self.get_logger().info(f'Published {self._battery}%')
-           self._battery = max(0, self._battery - DRAIN_PCT_PER_MIN)
-
-
-   def main(args=None):
-       rclpy.init(args=args)
-       node = BatteryPublisher()
-       try:
-           rclpy.spin(node)
-       except (KeyboardInterrupt, ExternalShutdownException):
-           pass
-       except Exception:  # Ctrl+C can also end spin() with an RCLError
-           if rclpy.ok():  # ROS 2 still running: a real error
-               raise
-       finally:
-           node.destroy_node()
-           rclpy.try_shutdown()
-
-- ``create_publisher()`` takes the message type, the topic name, and the
-  queue size. ``'battery'`` has no ``/``, so the full name is
-  ``/battery``.
-- The ROS 2 tutorial: the "queue size" is "a required Quality of Service
-  (QoS) setting that limits the amount of queued messages if a
-  subscriber is not receiving them fast enough." 10 is the tutorial's
-  value.
-
-Step 2 of a Publisher: The Timer Callback Publishes a Message
+Duck Typing: A Team Accepts Any Object with the Right Methods
 -------------------------------------------------------------
 
-- Each call of ``_publish_battery()`` makes a new message, fills two
-  fields, publishes it, and logs the level. The other fields keep their
-  defaults.
-- Rule 1 of Lecture 6 keeps the battery a whole percent; the message
-  wants 0 to 1, so 16 is sent as 16 / 100 = 0.16.
-- Rule 4 of Lecture 6: "A task uses 2% of the battery for each minute it
-  takes." The publisher treats the robot as always working on a task,
-  and one call stands for one minute, so the level drops by 2 at each
-  call. ``max(0, ...)`` stops it at 0.
-- ``main()`` is the one of `spin() Runs the Callbacks Until Ctrl+C`_,
-  with ``BatteryPublisher()``.
-
-A Subscriber: create_subscription() and Its Callback
-----------------------------------------------------
-
-.. code: ros/lecture8/competition_nodes/competition_nodes/battery_monitor.py all
+.. code: lecture8/duck_typing_demo.py all
 
 .. code-block:: python
-   :caption: competition_nodes/battery_monitor.py
+   :caption: lecture8/duck_typing_demo.py
 
-   """Subscribe to the battery level and report the status (Lecture 8)."""
+   """Duck typing: Team works with any object that has the methods."""
 
-   import rclpy
-   from rclpy.executors import ExternalShutdownException
-   from rclpy.node import Node
-   from sensor_msgs.msg import BatteryState
-
-   LOW_BATTERY_PCT = 10  # Rule 3 of Lecture 6, chosen for that example
+   from robotics_competition.task import Task
+   from robotics_competition.team import Team
 
 
-   class BatteryMonitor(Node):
-       """Logs each battery level it receives, with the robot's status."""
+   class SimRobot:
+       """A robot in a simulator: not a Robot, but the same names."""
 
-       def __init__(self):
-           super().__init__('battery_monitor')
-           self._subscription = self.create_subscription(
-               BatteryState, 'battery', self._on_battery, 10)
+       def __init__(self, name: str):
+           self.name = name
 
-       def _on_battery(self, msg):
-           level = round(msg.percentage * 100)  # A whole percent (rule 1)
-           if level < LOW_BATTERY_PCT:
-               self.get_logger().warning(f'{level}%: needs_recharge')
-           else:
-               self.get_logger().info(f'{level}%: active')
+       def perform_task(self, task: str, minutes: int) -> bool:
+           print(f"[sim] {self.name} does {task} ({minutes} min)")
+           return True
 
 
-   def main(args=None):
-       rclpy.init(args=args)
-       node = BatteryMonitor()
-       try:
-           rclpy.spin(node)
-       except (KeyboardInterrupt, ExternalShutdownException):
-           pass
-       except Exception:  # Ctrl+C can also end spin() with an RCLError
-           if rclpy.ok():  # ROS 2 still running: a real error
-               raise
-       finally:
-           node.destroy_node()
-           rclpy.try_shutdown()
+   beta = Team("Beta")
+   beta.add_robot(SimRobot("Sim-1"))  # Not a Robot
+   print(beta.assign(Task("scan shelf", "medium", 3)), beta.score)
 
-- ``create_subscription()`` takes the type, the topic name, the
-  callback, and the queue size. Type and name match the publisher's
-  (rules 1 and 2 of `Four Rules of a Topic`_).
-- ROS 2 calls ``_on_battery(msg)`` once for each message, while the node
-  spins. Rule 3: below 10%, the status is ``needs_recharge``, logged as a
-  warning.
-
-Running the Publisher and the Monitor
--------------------------------------
-
-Terminal 1, started first:
-
-.. code-block:: bash
-
-   ros2 run competition_nodes battery_monitor
-
-.. output: battery_monitor.txt all
+.. output: duck_typing_demo.txt all
 
 .. code-block:: text
 
-   [INFO] [battery_monitor]: 16%: active
-   [INFO] [battery_monitor]: 14%: active
-   [INFO] [battery_monitor]: 12%: active
-   [INFO] [battery_monitor]: 10%: active
-   [WARN] [battery_monitor]: 8%: needs_recharge
+   [sim] Sim-1 does scan shelf (3 min)
+   True 2
 
-Terminal 2:
+- ``Team`` only reads ``name`` and calls ``perform_task()``.
+  ``SimRobot`` has both, so it works, although it is not a ``Robot``.
+- The glossary: duck typing "does not look at an object's type to
+  determine if it has the right interface; instead, the method or
+  attribute is simply called or used".
 
-.. code-block:: bash
+Exercise 3 on the :doc:`exercises page <l8_exercises>` practices the
+`Inheritance`_ section and this one.
 
-   ros2 run competition_nodes battery_publisher
 
-.. output: battery_publisher.txt all
+Abstract Base Classes
+====================================================
 
-.. code-block:: text
+An Abstract Base Class Says Which Methods a Subclass Must Have
+--------------------------------------------------------------
 
-   [INFO] [battery_publisher]: Published 16%
-   [INFO] [battery_publisher]: Published 14%
-   [INFO] [battery_publisher]: Published 12%
-   [INFO] [battery_publisher]: Published 10%
-   [INFO] [battery_publisher]: Published 8%
+.. code: lecture8/abc_demo.py all
 
-Both ran until Ctrl+C; the first five lines of each are shown.
+.. code-block:: python
+   :caption: lecture8/abc_demo.py
 
-The Arithmetic Behind the Monitor's Output
-------------------------------------------
+   """An abstract base class: every range reader must define read_m()."""
 
-1. The publisher starts at 16% (chosen for this example) and sends
-   16 / 100 = 0.16.
-2. Rule 4: "A task uses 2% of the battery for each minute it takes."
-   The robot is always working on a task, and each timer call stands for
-   one minute: 16 - 2 = 14, then 12, then 10, then 10 - 2 = 8.
-3. The monitor turns each message back into a whole percent with
-   ``round()`` (`Why the Monitor Rounds: percentage Is a float32`_ shows
-   why it must round).
-4. Rule 3: below 10%, the status is ``needs_recharge``. 16, 14, and 12
-   are not below 10. 10 is not below 10 either, so 10% is still
-   ``active``.
-5. 8 is below 10: the monitor logs ``8%: needs_recharge`` with severity
-   ``WARN``.
+   from abc import ABC, abstractmethod
 
-The rule says "below 10%", so the code uses ``<``, not ``<=``. A test at
-exactly 10% is how you check that choice.
 
-Why the Monitor Rounds: percentage Is a float32
------------------------------------------------
+   class RangeReader(ABC):
+       """Reads ranges from a sensor. Subclasses say how."""
 
-Started before the publisher, so that it gets the first message:
+       def __init__(self, max_range_m: float):
+           self.max_range_m = max_range_m
 
-.. code-block:: bash
+       @abstractmethod
+       def read_m(self) -> float:
+           """Return one range, in meters."""
 
-   ros2 topic echo --once --field percentage \
-       /battery sensor_msgs/msg/BatteryState
+       def obstacle_within(self, limit_m: float) -> bool:
+           """True if the reading is closer than limit_m."""
+           return self.read_m() < limit_m
 
-.. output: echo_percentage.txt all
 
-.. code-block:: text
+   class Lidar(RangeReader):
+       def __init__(self, reading_m: float):
+           super().__init__(12.0)  # A 12 m lidar, as in Lecture 2
+           self._reading_m = reading_m  # A recorded reading, chosen
 
-   0.1599999964237213
-   ---
+       def read_m(self) -> float:
+           return min(self._reading_m, self.max_range_m)
 
-1. The publisher set 0.16, a Python ``float``. The field is ``float32``
-   (`A Message Type Lists Typed Fields`_), so the message carries the
-   nearest ``float32``: 0.1599999964237213 (Lecture 5, "float32 Is Less
-   Precise than float64").
-2. The monitor computes 0.1599999964237213 × 100 = 15.999999642372131,
-   and ``round()`` gives 16.
-3. Without ``round()``, ``int()`` would cut it to 15, one percent too
-   low.
 
-Inspecting the Battery Nodes
-----------------------------
+   class Sonar(RangeReader):
+       def __init__(self, echo_s: float):
+           super().__init__(4.0)  # A 4 m sonar, chosen for this example
+           self._echo_s = echo_s  # Time for the sound to go and come back
 
-While both nodes run:
+       def read_m(self) -> float:
+           return round(343.0 * self._echo_s / 2, 2)  # Sound: 343 m/s
 
-.. code-block:: bash
 
-   ros2 node info /battery_monitor
+   for reader in [Lidar(2.5), Sonar(0.004)]:
+       near = reader.obstacle_within(1.0)  # 1 m: chosen for this example
+       print(type(reader).__name__, reader.read_m(), near)
 
-.. output: node_info_monitor.txt 1-19
+.. output: abc_demo.txt all
 
 .. code-block:: text
 
-   /battery_monitor
-     Subscribers:
-       /battery: sensor_msgs/msg/BatteryState
-     Publishers:
-       /parameter_events: rcl_interfaces/msg/ParameterEvent
-       /rosout: rcl_interfaces/msg/Log
-     Service Servers:
-       /battery_monitor/describe_parameters: rcl_interfaces/srv/DescribeParameters
-       /battery_monitor/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
-       /battery_monitor/get_parameters: rcl_interfaces/srv/GetParameters
-       /battery_monitor/get_type_description: type_description_interfaces/srv/GetTypeDescription
-       /battery_monitor/list_parameters: rcl_interfaces/srv/ListParameters
-       /battery_monitor/set_parameters: rcl_interfaces/srv/SetParameters
-       /battery_monitor/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
-     Service Clients:
+   Lidar 2.5 False
+   Sonar 0.69 True
 
-     Action Servers:
+- An **abstract base class** (ABC) is a base class for others, never
+  used for objects of its own. ``@abstractmethod`` marks ``read_m()``:
+  each kind of sensor reads in its own way.
+- ``obstacle_within()`` is **concrete**: it has code, and every subclass
+  inherits it. It calls ``read_m()``, which the subclass defines.
 
-     Action Clients:
+What the output shows:
+
+1. The lidar reads 2.5 m, more than 1.0 m: no obstacle.
+2. The sonar's echo comes back after 0.004 s. Sound travels 343 m/s,
+   there and back: 343 × 0.004 / 2 = 0.686 m, rounded to 0.69 m. That
+   is less than 1.0 m: an obstacle.
+3. Both answers came from ``RangeReader``'s ``obstacle_within()``, which
+   called each subclass's own ``read_m()``.
+
+The tutorial: "a method of a base class that calls another method
+defined in the same base class may end up calling a method of a derived
+class that overrides it."
+
+A Missing Method Stops the Object from Being Made
+-------------------------------------------------
+
+.. code: lecture8/errors/abstract_missing.py all
+
+.. code-block:: python
+   :caption: lecture8/errors/abstract_missing.py
+
+   from abc import ABC, abstractmethod
 
 
+   class RangeReader(ABC):
+       @abstractmethod
+       def read_m(self) -> float:
+           """Return one range, in meters."""
 
-.. code-block:: bash
 
-   ros2 topic info /battery
+   class Camera(RangeReader):
+       def read_range(self) -> float:  # Not read_m: a different name
+           return 3.0
 
-.. output: topic_info_battery.txt all
+
+   print("Camera is defined")
+   cam = Camera()
+
+.. output: err_abstract_missing.txt all short
 
 .. code-block:: text
 
-   Type: sensor_msgs/msg/BatteryState
-   Publisher count: 1
-   Subscription count: 1
+   Camera is defined
+   Traceback (most recent call last):
+     File ".../abstract_missing.py", line 16, in <module>
+       cam = Camera()
+             ^^^^^^^^
+   TypeError: Can't instantiate abstract class Camera without an implementation for abstract method 'read_m'
 
-The graph is tag 1 of `One Topic, Many Subscribers or Many Publishers`_,
-without ``low_battery_alarm``. With Exercise 3's node running too,
-``Subscription count`` is 2 (see the Exercise 3 solution).
+- The class is defined, but ``Camera()`` fails with a ``TypeError``.
+- The library: such a class "cannot be instantiated unless all of its
+  abstract methods and properties are overridden."
+  ``RangeReader(5.0)`` fails the same way.
+- The error comes when the object is made, not later, when ``read_m()``
+  would be called. The class must inherit from ``ABC``: without it,
+  nothing is checked.
+
+
+Protocols
+====================================================
+
+mypy Rejects SimRobot: add_robot() Is Hinted Robot
+--------------------------------------------------
+
+.. code-block:: bash
+
+   uvx mypy --pretty lecture8/duck_typing_demo.py
+
+.. output: mypy_duck_typing_demo.txt all
+
+.. code-block:: text
+
+   lecture8/duck_typing_demo.py:19: error: Argument 1 to "add_robot" of
+   "Team" has incompatible type "SimRobot"; expected "Robot"  [arg-type]
+       beta.add_robot(SimRobot("Sim-1"))  # Not a Robot
+                      ^~~~~~~~~~~~~~~~~
+   Found 1 error in 1 file (checked 1 source file)
+
+- The program ran (`Duck Typing: A Team Accepts Any Object with the
+  Right Methods`_), but ``team.py`` hints ``robot: Robot``, and
+  ``SimRobot`` is not a subclass of ``Robot``.
+- mypy (Lecture 4) checks the hints without running the code. It found
+  the ``robotics_competition`` package next to the file. Recorded with
+  mypy 2.4.0 in a 72-column terminal; mypy wraps its messages to the
+  width of yours.
+
+A Protocol Names What a Caller Needs
+------------------------------------
+
+.. code: lecture8/protocol_demo.py all
+
+.. code-block:: python
+   :caption: lecture8/protocol_demo.py
+
+   """A Protocol: any class with these names fits, with no inheritance."""
+
+   from typing import Protocol, runtime_checkable
+
+   from robotics_competition.robot import Robot
+   from robotics_competition.scout import Scout
+   from robotics_competition.sensor import Sensor
+
+
+   @runtime_checkable
+   class Performer(Protocol):
+       """What a team needs from a robot: a name and perform_task()."""
+
+       @property
+       def name(self) -> str: ...
+
+       def perform_task(self, task: str, minutes: int) -> bool: ...
+
+
+   class SimRobot:
+       """A robot in a simulator: not a Robot, but the same names."""
+
+       def __init__(self, name: str):
+           self.name = name
+
+       def perform_task(self, task: str, minutes: int) -> bool:
+           return True
+
+
+   def run_all(performers: list[Performer], task: str) -> None:
+       for performer in performers:
+           print(performer.name, performer.perform_task(task, 5))
+
+
+   run_all([Robot("Basic"), Scout("Scout"), SimRobot("Sim-1")], "patrol")
+   print(isinstance(SimRobot("Sim-2"), Performer))
+   print(isinstance(Sensor("lidar", 12.0), Performer))
+
+.. output: protocol_demo.txt all
+
+.. code-block:: text
+
+   Basic True
+   Scout True
+   Sim-1 True
+   True
+   False
+
+- A class fits ``Performer`` if it has a ``name`` and a
+  ``perform_task()`` with these types. It does not inherit from
+  ``Performer``.
+- The library: protocols are "primarily used with static type checkers
+  that recognize structural subtyping (static duck-typing)".
+
+mypy Accepts Every Class That Fits, and Reports One That Does Not
+-----------------------------------------------------------------
+
+.. code-block:: bash
+
+   uvx mypy --pretty lecture8/protocol_demo.py
+   uvx mypy --pretty lecture8/errors/not_a_performer.py
+
+.. output: mypy_protocol_demo.txt all
+
+.. code-block:: text
+
+   Success: no issues found in 1 source file
+
+.. output: mypy_not_a_performer.txt all
+
+.. code-block:: text
+
+   lecture8/errors/not_a_performer.py:21: error: List item 0 has
+   incompatible type "Sensor"; expected "Performer"  [list-item]
+       run_all([Sensor("lidar")])  # No name, no perform_task
+                ^~~~~~~~~~~~~~~
+   Found 1 error in 1 file (checked 1 source file)
+
+.. code: lecture8/errors/not_a_performer.py all
+
+.. code-block:: python
+   :caption: lecture8/errors/not_a_performer.py
+
+   from typing import Protocol
+
+
+   class Performer(Protocol):
+       @property
+       def name(self) -> str: ...
+
+       def perform_task(self, task: str, minutes: int) -> bool: ...
+
+
+   class Sensor:
+       def __init__(self, kind: str):
+           self.kind = kind
+
+
+   def run_all(performers: list[Performer]) -> None:
+       for performer in performers:
+           print(performer.name, performer.perform_task("patrol", 5))
+
+
+   run_all([Sensor("lidar")])  # No name, no perform_task
+
+``not_a_performer.py`` passes a ``Sensor``, a class of that file with
+only a ``kind``: no ``name`` and no ``perform_task()``. mypy reports it without running the program. Run
+with Python, the program fails at ``performer.name``:
+
+.. output: err_not_a_performer.txt 8
+
+.. code-block:: text
+
+   AttributeError: 'Sensor' object has no attribute 'name'
+
+@runtime_checkable Lets isinstance() Check the Names
+----------------------------------------------------
+
+The last two lines of ``protocol_demo.py`` print ``True`` for a
+``SimRobot`` and ``False`` for a ``Sensor``.
+
+- ``@runtime_checkable`` on ``Performer`` lets ``isinstance()`` test an
+  object against it while the program runs.
+- The library: it "will check only the presence of the required methods
+  or attributes, not their type signatures or types." A class whose
+  ``perform_task`` is the number 5 passes too.
+
+An Abstract Base Class or a Protocol
+------------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 39 39
+   :class: compact-table
+
+   * -
+     - Abstract base class
+     - Protocol
+   * - A class fits if
+     - It inherits from the ABC
+     - It has the names and types
+   * - Checked by
+     - Python, when an object is made
+     - mypy, before the program runs
+   * - Shared code
+     - Concrete methods, inherited
+     - None, for a class that fits without inheriting
+   * - Example here
+     - ``RangeReader``
+     - ``Performer``
+
+Use an ABC when you write the subclasses and they share code. Use a
+protocol to accept classes you did not write, such as a simulator's
+robot.
+
+Exercise 4 on the :doc:`exercises page <l8_exercises>` (after class)
+uses the relationships, inheritance, and polymorphism of this lecture.
+
+
+The Package robotics_competition
+====================================================
+
+.. dropdown:: lecture8/robotics_competition/robot.py
+    :class-container: sd-border-secondary
+
+    .. code: lecture8/robotics_competition/robot.py all
+
+    .. code-block:: python
+
+       """The Robot class of the robotics competition (Lecture 8 version).
+
+       Lecture 7's robot.py with four changes: from_dict() and battery_bar()
+       (a class method and a static method); add_sensor(), which makes the
+       robot's sensors (composition); the rule constants read through self, so
+       a subclass can change them; and a repr that names the object's class.
+       """
+
+       from robotics_competition.sensor import Sensor
+
+
+       class Robot:
+           """A competition robot with a name, a battery level, and a status.
+
+           The battery level is a whole percent from 0 to 100. Below
+           LOW_BATTERY_PCT, the robot needs a recharge and does no tasks.
+           """
+
+           LOW_BATTERY_PCT = 10  # Rule 3, chosen for this example
+           DRAIN_PCT_PER_MIN = 2  # Rule 4, chosen for this example
+           total_robots = 0
+
+           def __init__(self, name: str, battery: int = 100):
+               self._name = name
+               self.battery = battery  # Runs the battery setter
+               self._sensors: list[Sensor] = []
+               Robot.total_robots += 1
+
+           @classmethod
+           def from_dict(cls, config: dict) -> "Robot":
+               """Make a robot from a dictionary, such as one read from a file."""
+               return cls(config["name"], config.get("battery", 100))
+
+           @staticmethod
+           def battery_bar(level: int) -> str:
+               """Draw a battery level as ten characters: [######----]."""
+               bars = level // 10
+               return "[" + "#" * bars + "-" * (10 - bars) + "]"
+
+           @property
+           def name(self) -> str:
+               """The robot's name. It cannot change (rule 5)."""
+               return self._name
+
+           @property
+           def battery(self) -> int:
+               """The battery level, in percent."""
+               return self._battery
+
+           @battery.setter
+           def battery(self, value: int) -> None:
+               if not isinstance(value, int) or isinstance(value, bool):
+                   raise TypeError(f"battery must be an int, got {value!r}")
+               if not 0 <= value <= 100:
+                   raise ValueError(f"battery must be 0 to 100, got {value}")
+               self._battery = value
+
+           @property
+           def status(self) -> str:
+               """'needs_recharge' below LOW_BATTERY_PCT, else 'active'."""
+               if self._battery < self.LOW_BATTERY_PCT:
+                   return "needs_recharge"
+               return "active"
+
+           @property
+           def sensors(self) -> tuple[Sensor, ...]:
+               """The robot's sensors, as a tuple: a caller cannot add one."""
+               return tuple(self._sensors)
+
+           def add_sensor(self, kind: str, range_m: float) -> None:
+               """Make a sensor and mount it on this robot (composition)."""
+               self._sensors.append(Sensor(kind, range_m))
+
+           def perform_task(self, task: str, minutes: int) -> bool:
+               """Do the task if active and the battery covers it; True if done."""
+               drain = minutes * self.DRAIN_PCT_PER_MIN
+               if self.status != "active" or drain > self._battery:
+                   return False
+               self.battery = self._battery - drain
+               return True
+
+           def recharge(self) -> None:
+               """Fill the battery to 100%."""
+               self.battery = 100
+
+           def __repr__(self) -> str:
+               cls = type(self).__name__
+               return f"{cls}({self._name!r}, battery={self._battery})"
+
+           def __str__(self) -> str:
+               return f"{self._name} [{self._battery}%, {self.status}]"
+
+.. dropdown:: lecture8/robotics_competition/team.py
+    :class-container: sd-border-secondary
+
+    .. code: lecture8/robotics_competition/team.py all
+
+    .. code-block:: python
+
+       """The Team class of the robotics competition."""
+
+       from robotics_competition.robot import Robot
+       from robotics_competition.task import Task
+
+
+       class Team:
+           """A team of robots made elsewhere, and the tasks they did."""
+
+           MAX_ROBOTS = 3  # Rule 7, chosen for this example
+
+           def __init__(self, name: str):
+               self._name = name
+               self._robots: list[Robot] = []  # Aggregation: robots are added
+               self._done: list[Task] = []  # Association: tasks done
+
+           @property
+           def name(self) -> str:
+               return self._name
+
+           @property
+           def score(self) -> int:
+               """The points of the tasks done (rule 8), added at each read."""
+               return sum(task.points for task in self._done)
+
+           def add_robot(self, robot: Robot) -> None:
+               """Add a robot made elsewhere, once; at most MAX_ROBOTS."""
+               if robot in self._robots:
+                   raise ValueError(f"{robot.name} is already in {self._name}")
+               if len(self._robots) == Team.MAX_ROBOTS:  # Rule 7
+                   raise ValueError(f"{self._name} is full")
+               self._robots.append(robot)
+
+           def assign(self, task: Task) -> bool:
+               """Give the task to the first robot that does it; True if done."""
+               for robot in self._robots:
+                   if robot.perform_task(task.name, task.minutes):
+                       self._done.append(task)
+                       return True
+               return False
+
+           def __len__(self) -> int:
+               return len(self._robots)
+
+           def __iter__(self):
+               return iter(self._robots)
+
+           def __repr__(self) -> str:
+               names = [robot.name for robot in self._robots]
+               return f"Team({self._name!r}, {names}, score={self.score})"
+
+
+Next Class
+====================================================
+
+:doc:`L9: ROS 2 Foundations </lectures/lecture9/l9_index>` (Tuesday,
+April 6). **Quiz 3** takes the first 20 minutes of the class.
+
+- What ROS is
+- ROS 2 architecture: monolithic versus distributed systems
+- Core components and the Data Distribution Service (DDS)
+- The publish/subscribe model
+- Introspection tools
+- Workspaces and packages
+- Writing nodes in Python with ``rclpy``

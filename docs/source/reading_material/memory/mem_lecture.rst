@@ -4,8 +4,8 @@ Reading
 
 This reading explains where a running Python program keeps its data. The
 lectures refer back to it whenever memory matters: argument passing in
-Lecture 4, NumPy arrays in Lecture 5, ``__slots__`` in Lecture 7, and
-ROS 2 messages and callbacks from Lecture 8 on.
+Lecture 4, NumPy arrays in Lecture 6, and ROS 2 messages and callbacks
+from Lecture 9 on.
 
 Every program on this page is in ``reading/memory/memory_demo.py`` in
 the `course repository
@@ -457,7 +457,7 @@ Measuring Memory
 ``sys.getsizeof`` counts one object. ``tracemalloc`` traces every
 allocation the program makes, which shows the full cost of a data
 structure. Here, 1,000,000 numbers stored as a list and as a NumPy
-array (Lecture 5):
+array (Lecture 6):
 
 .. code-block:: python
 
@@ -503,14 +503,14 @@ is the kind of data where this difference matters.
 Where This Comes Back
 =====================
 
-- **Lecture 4 (Functions):** passing an argument binds a parameter name
+- **Lecture 4 (Functions, Part I):** passing an argument binds a parameter name
   to the same object, so a function can change a mutable argument; a
   mutable default value is created once and shared by every call.
-- **Lecture 5 (NumPy):** arrays store numbers side by side, as in the
+- **Lecture 6 (NumPy):** arrays store numbers side by side, as in the
   last section.
-- **Lecture 7 (OOP, Part II):** ``__slots__`` changes how an object stores
-  its attributes.
-- **Lectures 8 to 14 (ROS 2):** messages are objects; a callback keeps
+- **Lecture 8 (OOP, Part II):** ``__slots__`` changes how an object stores
+  its attributes (the "More detail" box of that lecture's exercises page).
+- **Lectures 9 to 14 (ROS 2):** messages are objects; a callback keeps
   references to the objects it uses, so they stay alive as long as the
   callback exists.
 

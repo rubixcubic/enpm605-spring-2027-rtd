@@ -9,16 +9,16 @@ References
     .. card::
         :class-card: sd-border-secondary
 
-        **ENPM605 L10: Parameters, Custom Interfaces, Services, and Actions**
+        **ENPM605 L10: Launch Files, Namespaces, Remapping, and Executors**
 
-        Covers declaring a node's parameters with a type, a range, and a
-        description; setting them at start, from a file, from a launch
-        file, and while the node runs; an interface package with a
-        message, a service, and an action; a service server, a client
-        that calls once, and a client inside a node; an action server
-        with feedback and cancel, and an action client; and Quality of
-        Service: reliability, durability, history depth, and when a
-        publisher's and a subscriber's settings are compatible.
+        Covers ROS arguments after ``--ros-args`` and what
+        ``rclpy.init()`` reads; namespaces and relative, absolute, and
+        private names; remapping node and topic names; setting a
+        parameter's value when a node starts; Python launch files, with
+        launch arguments, conditions, groups, and includes; the
+        single-threaded and the multi-threaded executor; and mutually
+        exclusive and reentrant callback groups, with Python's global
+        interpreter lock.
 
 
 .. dropdown:: Course
@@ -31,154 +31,131 @@ References
             :link: https://github.com/rubixcubic/enpm605-spring-2027-ros
             :class-card: sd-border-secondary
 
-            The packages ``competition_interfaces``,
-            ``competition_params``, ``competition_services``,
-            ``competition_actions``, and ``competition_qos``, and the
-            script ``errors/field_checks.py``, are in ``lecture10/``.
+            The packages ``competition_bringup`` (launch files) and
+            ``competition_executors`` are in ``lecture10/``; Lecture 9's
+            ``competition_nodes`` is in ``lecture9/``.
 
-        .. grid-item-card:: Lecture 9
-            :link: /lectures/lecture9/l9_index
-            :link-type: doc
+        .. grid-item-card:: Course code repository
+            :link: https://github.com/rubixcubic/enpm605-spring-2027-python
             :class-card: sd-border-secondary
 
-            Parameters set at start with ``-p``, launch files,
-            ``FindPackageShare``, executors, and callback groups, which
-            this lecture uses for service clients and action servers.
-
-        .. grid-item-card:: Lecture 8
-            :link: /lectures/lecture8/l8_index
-            :link-type: doc
-            :class-card: sd-border-secondary
-
-            Topics, messages, the battery nodes, and the parameter
-            services and ``/parameter_events`` that this lecture
-            explains.
+            ``ros_args_demo.py`` and ``gil_demo.py`` are in
+            ``lecture10/``.
 
         .. grid-item-card:: Memory reading
             :link: /reading_material/memory/mem_index
             :link-type: doc
             :class-card: sd-border-secondary
 
-            "Objects Live on the Heap": a node's attributes, such as the
-            server's battery, belong to one node object, which every
-            callback of the node sees; each accepted task changes it.
+            "Objects Live on the Heap": the threads of one process share
+            its heap, so two callbacks that run at the same time see the
+            same objects.
+
+        .. grid-item-card:: Lecture 9
+            :link: /lectures/lecture9/l9_index
+            :link-type: doc
+            :class-card: sd-border-secondary
+
+            Nodes, topics, packages, and the battery nodes that this
+            lecture renames, remaps, and launches.
 
 
-.. dropdown:: Parameters
+.. dropdown:: Names and Remapping
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
+
+        .. grid-item-card:: Passing ROS arguments to nodes via the command-line
+            :link: https://docs.ros.org/en/jazzy/How-To-Guides/Node-arguments.html
+            :class-card: sd-border-secondary
+
+            ``--ros-args``, ``-r`` for names and namespaces, and ``-p``
+            for parameters.
+
+        .. grid-item-card:: ROS 2 design: Topic and Service name mapping to DDS
+            :link: https://design.ros2.org/articles/topic_and_service_names.html
+            :class-card: sd-border-secondary
+
+            Relative, absolute, and private names, and how a namespace
+            completes them.
+
+        .. grid-item-card:: ROS 2 design: Remapping Names
+            :link: https://design.ros2.org/articles/static_remapping.html
+            :class-card: sd-border-secondary
+
+            The rule syntax ``match:=replacement``, ``__node``, and
+            ``__ns``.
 
         .. grid-item-card:: ROS 2 documentation: Parameters
             :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Parameters.html
             :class-card: sd-border-secondary
 
-            Declaring parameters, types, descriptors, the three parameter
-            callbacks, and the parameter services.
-
-        .. grid-item-card:: ROS 2 tutorial: Using parameters in a class (Python)
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Using-Parameters-In-A-Class-Python.html
-            :class-card: sd-border-secondary
-
-            A Python node that declares and reads a parameter.
-
-        .. grid-item-card:: ROS 2 tutorial: Understanding parameters
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Parameters/Understanding-ROS2-Parameters.html
-            :class-card: sd-border-secondary
-
-            ``ros2 param list``, ``get``, ``set``, ``dump``, and ``load``.
-
-        .. grid-item-card:: ROS 2 tutorial: Monitoring for parameter changes (Python)
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Monitoring-For-Parameter-Changes-Python.html
-            :class-card: sd-border-secondary
-
-            Watching another node's parameters through
-            ``/parameter_events``.
+            What a parameter is, and how it is set when a node starts
+            (Lecture 11 covers the rest).
 
 
-.. dropdown:: Custom Interfaces
+.. dropdown:: Launch Files
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: ROS 2 documentation: Interfaces
-            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Interfaces.html
+        .. grid-item-card:: ROS 2 documentation: Launch
+            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Launch.html
             :class-card: sd-border-secondary
 
-            Field types, field names and defaults, constants, and the
-            ``.srv`` and ``.action`` formats.
+            What the launch system does, in one page.
 
-        .. grid-item-card:: ROS 2 tutorial: Creating custom msg and srv files
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Custom-ROS2-Interfaces.html
+        .. grid-item-card:: Integrating launch files into ROS 2 packages
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Launch-system.html
             :class-card: sd-border-secondary
 
-            An interface package, its ``CMakeLists.txt`` and
-            ``package.xml``, and nodes that use its types.
+            The ``launch`` folder, ``setup.py``'s ``data_files``, and the
+            ``launch.py`` ending.
 
-        .. grid-item-card:: ROS 2 tutorial: Creating an action
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Creating-an-Action.html
+        .. grid-item-card:: Using substitutions
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Using-Substitutions.html
             :class-card: sd-border-secondary
 
-            The three parts of an ``.action`` file, and how to build it.
+            Launch arguments, ``LaunchConfiguration``, and including a
+            launch file.
+
+        .. grid-item-card:: Managing large projects
+            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Using-ROS2-Launch-For-Large-Projects.html
+            :class-card: sd-border-secondary
+
+            Top-level launch files, ``PushROSNamespace``, remapping, and
+            parameters in launch files.
 
 
-.. dropdown:: Services and Actions
+.. dropdown:: Executors and Threads
     :class-container: sd-border-secondary
 
     .. grid:: 1 1 2 2
         :gutter: 2
 
-        .. grid-item-card:: ROS 2 documentation: Services
-            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Services.html
+        .. grid-item-card:: ROS 2 documentation: Executors
+            :link: https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html
             :class-card: sd-border-secondary
 
-            The service server and the service client.
+            Executor types, callback groups, and scheduling.
 
-        .. grid-item-card:: ROS 2 tutorial: Writing a simple service and client (Python)
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html
-            :class-card: sd-border-secondary
-
-            ``create_service()``, ``create_client()``, and
-            ``call_async()``.
-
-        .. grid-item-card:: ROS 2 how-to: Synchronous vs. asynchronous service clients
-            :link: https://docs.ros.org/en/jazzy/How-To-Guides/Sync-Vs-Async.html
-            :class-card: sd-border-secondary
-
-            Why ``call()`` deadlocks in a callback, and why the docs
-            recommend ``call_async()``.
-
-        .. grid-item-card:: ROS 2 how-to: Using Callback Groups
+        .. grid-item-card:: Using Callback Groups
             :link: https://docs.ros.org/en/jazzy/How-To-Guides/Using-callback-groups.html
             :class-card: sd-border-secondary
 
-            "Avoiding deadlocks": the groups that let a synchronous call
-            in a callback return.
+            When to use a mutually exclusive or a reentrant group, and
+            how to avoid deadlocks.
 
-        .. grid-item-card:: ROS 2 documentation: Actions
-            :link: https://docs.ros.org/en/jazzy/Concepts/Basic/About-Actions.html
+        .. grid-item-card:: Python glossary: global interpreter lock
+            :link: https://docs.python.org/3.12/glossary.html#term-global-interpreter-lock
             :class-card: sd-border-secondary
 
-            Goals, feedback, results, and cancel.
+            Why only one thread runs Python bytecode at a time.
 
-        .. grid-item-card:: ROS 2 tutorial: Writing an action server and client (Python)
-            :link: https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Writing-an-Action-Server-Client/Py.html
+        .. grid-item-card:: Python Library: threading
+            :link: https://docs.python.org/3.12/library/threading.html
             :class-card: sd-border-secondary
 
-            ``ActionServer``, ``ActionClient``, feedback, and the result.
-
-
-.. dropdown:: Quality of Service
-    :class-container: sd-border-secondary
-
-    .. grid:: 1 1 2 2
-        :gutter: 2
-
-        .. grid-item-card:: ROS 2 documentation: Quality of Service settings
-            :link: https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html
-            :class-card: sd-border-secondary
-
-            The policies, the predefined profiles, the compatibility
-            tables, and the QoS events.
+            ``Thread``, ``start()``, ``join()``, and ``Lock``.

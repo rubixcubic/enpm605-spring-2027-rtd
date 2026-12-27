@@ -5,10 +5,63 @@ Changelog
 All notable changes to the ENPM605 Spring 2027 course documentation are recorded here.
 
 
-.. dropdown:: v1.3.1: Lecture 11 Uses the Husarion ROSbot (2026-12-24)
+.. dropdown:: v1.4.0: Two Lectures on Functions, and a Plan That Ends with Behavior Trees (2026-12-26)
    :icon: tag
    :class-container: sd-border-success
    :open:
+
+   - **Functions are two lectures.** Lecture 4 is Functions, Part I
+     (defining, arguments, scopes, pass-by-assignment, type hints,
+     recursion). Lecture 5 is Functions, Part II (functions as values,
+     lambdas, closures, decorators, callbacks and ``functools.partial``).
+     Decorators moved there from Object-Oriented Programming, Part II.
+   - **Every later lecture has a new number and a new date.** NumPy and
+     Matplotlib is Lecture 6 (March 9), the two lectures on
+     object-oriented programming are Lectures 7 and 8, ROS 2 starts with
+     Lecture 9 (April 6), and the last lecture, Lecture 14 (May 11), is
+     Behavior Trees. The :doc:`schedule </lectures/index>` and the
+     :doc:`syllabus </syllabus/syllabus>` have the dates. The exercises
+     and quiz pages moved with their lectures, so their addresses changed
+     (for example ``lectures/lecture6/l6_exercises.html`` for NumPy).
+   - **The lecture "ROS 2 Bags and AI in the Robot Stack" left the plan.**
+   - **Deliverables moved with their lectures.** Assignment 2 is posted
+     March 9 and due March 30. Team Project 1: April 6 to April 20. Team
+     Project 2: April 20 to May 4. The Final Project is posted May 4 and
+     due **Tuesday, May 18**, one week after the last lecture. Quizzes 2
+     to 5 are on March 23, April 6, April 27 and May 11. Assignment 1 and
+     Quiz 1 keep their dates.
+   - Lecture 6 (NumPy and Matplotlib) ends with a new section, "Reading
+     and Writing Files": paths with ``pathlib``, ``with open``, a JSON file
+     into a dictionary, and a CSV file into an array, on a ROSbot's
+     recorded patrol. The section "Installing NumPy next to ROS 2" left
+     the lecture: it is now
+     :ref:`NumPy and Matplotlib next to ROS 2 <setup-numpy-ros>` on the
+     Python setup page. Its self-check quiz has four questions on files.
+   - Lecture 7 (Object-Oriented Programming, Part I) has a new section,
+     "Exceptions": reading a traceback, ``raise``, ``try`` and ``except``,
+     two ``except`` clauses, ``else`` and ``finally``, and an exception
+     class of your own. Its self-check quiz has three questions on it.
+   - Lecture 8 (Object-Oriented Programming, Part II) ends with a new
+     section, "Testing": ``assert``, a pytest file, ``pytest.approx`` and a
+     test of a class. It no longer covers ``__slots__``: that section, with
+     an optional exercise, is the box "More detail: slots" on the
+     :doc:`Lecture 8 exercises page </lectures/lecture8/l8_exercises>`.
+     Its exercises are renumbered, and its self-check quiz has four
+     questions on testing.
+   - Lecture 13 (Mapping and Navigation) has its exercises page and its
+     self-check quiz, written for the Husarion ROSbot.
+   - The robots of the Python examples of Lectures 2 to 5 are named
+     ``rosbot_01``, ``rosbot_02`` and ``rosbot_03``, in the programs of
+     the course repository too.
+   - Lecture 1's deck: "What you will learn" has four steps, and the two
+     calendars follow the new plan.
+   - The entries below use the lecture numbers of their own date: until
+     this version, NumPy was Lecture 5 and ROS 2 started with Lecture 8.
+
+
+.. dropdown:: v1.3.1: Lecture 11 Uses the Husarion ROSbot (2026-12-24)
+   :icon: tag
+   :class-container: sd-border-success
 
    - Lecture 11 drives a simulated Husarion ROSbot, the robot of the final
      project, instead of the TurtleBot3. Its programs, outputs, exercises

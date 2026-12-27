@@ -448,5 +448,5 @@ from the slides. Run every program inside the course environment.
           ``list.extend()`` does for a list.
         - Task 6 keeps the best robot so far in two names, and replaces
           them when a larger maximum comes. ``max()`` can do it in one
-          call when you give it a function as its ``key``; Lecture 4
+          call when you give it a function as its ``key``; Lecture 5
           covers functions as values.

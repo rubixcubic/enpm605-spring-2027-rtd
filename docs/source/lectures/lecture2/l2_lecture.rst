@@ -101,7 +101,7 @@ Four Ways to Import
 3. ``from sensors.lidar import MAX_RANGE_M``: the name itself, with no
    prefix.
 4. ``as`` gives the imported name a new name, here to keep the two
-   ``MAX_RANGE_M`` apart. Lecture 5 writes ``import numpy as np`` the
+   ``MAX_RANGE_M`` apart. Lecture 6 writes ``import numpy as np`` the
    same way.
 
 A Wildcard Import Replaces Names Without a Warning
@@ -254,7 +254,7 @@ terminal. A new terminal starts without it. Several folders are
 separated by colons, as in ``PATH``.
 
 **ROS 2 uses PYTHONPATH.** ``rclpy`` is the ROS 2 library for Python
-(:doc:`Lecture 8 </lectures/lecture8/l8_index>`). In a terminal where
+(:doc:`Lecture 9 </lectures/lecture9/l9_index>`). In a terminal where
 ROS 2 is not sourced, Ubuntu's Python cannot find it:
 
 .. code-block:: bash
@@ -341,7 +341,7 @@ Where Python Finds a Package
 .. tip::
 
    In this course, keep a program next to the package it imports, and run
-   it with ``uv run`` from the root of the repository. From Lecture 8,
+   it with ``uv run`` from the root of the repository. From Lecture 9,
    ROS 2 sets ``PYTHONPATH`` for you.
 
 __name__ Says How a Module Was Started
@@ -1190,7 +1190,7 @@ A String Is an Immutable Sequence of Characters
 - ``len()`` counts the characters: ``"base_link"`` has 9.
 - ``str()`` converts a value to a string. ``+`` joins two strings.
 - ROS 2 names its coordinate frames with strings such as
-  ``"base_link"`` (Lecture 11).
+  ``"base_link"`` (Lecture 12).
 
 Escape Sequences Start with a Backslash
 ---------------------------------------

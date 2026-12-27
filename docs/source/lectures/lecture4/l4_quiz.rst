@@ -192,43 +192,86 @@ Multiple Choice
 .. admonition:: Question 9
    :class: hint
 
-   What does ``sorted([(1, "b"), (2, "a")], key=lambda p: p[1])`` return?
+   What does this program print?
 
-   A. ``[(1, 'b'), (2, 'a')]``
-   B. ``[(2, 'a'), (1, 'b')]``
-   C. ``['a', 'b']``
-   D. ``[1, 2]``
+   .. code-block:: python
+
+      def g(a, *args, k=1, **kw):
+          print(a, args, k, kw)
+
+      g(1, 2, 3, k=4, z=5)
+
+   A. ``1 (2, 3) 4 {'z': 5}``
+   B. ``1 (2, 3, 4) 1 {'z': 5}``
+   C. ``1 (2, 3) 1 {'k': 4, 'z': 5}``
+   D. ``TypeError``: ``k`` must come before ``*args``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**, ``[(2, 'a'), (1, 'b')]``
+   **A**, ``1 (2, 3) 4 {'z': 5}``
 
-   *Explanation:* ``sorted()`` compares ``key(item)``, here the second item of each tuple: ``"a"`` comes before ``"b"``. It returns the items themselves, not the keys.
+   *Explanation:* ``a`` takes 1 and ``*args`` collects 2 and 3. ``k`` comes after ``*args``, so it is keyword-only: the call gives it 4 by name. ``z=5`` matches no parameter, so ``**kw`` collects it.
 
 
 .. admonition:: Question 10
    :class: hint
 
-   With ``from functools import partial`` and ``p = partial(pow, 2)``, what does ``p(5)`` return?
+   What does the last line print?
 
-   A. ``25``
-   B. ``10``
-   C. ``32``
-   D. ``7``
+   .. code-block:: python
+
+      level = 80
+      log = []
+
+      def drive():
+          level = 60
+
+          def charge():
+              nonlocal level
+              level += 10
+              log.append(level)
+
+          charge()
+          return level
+
+      print(drive(), level, log)
+
+   A. ``70 80 [70]``
+   B. ``70 70 [70]``
+   C. ``60 80 [70]``
+   D. ``UnboundLocalError``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**, ``32``
+   **A**, ``70 80 [70]``
 
-   *Explanation:* The stored positional argument fills the first parameter, so ``p(5)`` calls ``pow(2, 5)``: 2 to the power 5 is 32.
+   *Explanation:* ``nonlocal level`` makes ``level`` in ``charge()`` the name of ``drive()``: 60 + 10 = 70, and ``drive()`` returns 70. The module's ``level`` is another name and stays 80. ``log.append()`` assigns no name, so it needs no declaration and adds 70 to the module's list.
+
+
+.. admonition:: Question 11
+   :class: hint
+
+   With ``def grow(xs): xs += [1]``, what does ``b = []; grow(b); print(b)`` print?
+
+   A. ``[]``
+   B. ``[1]``
+   C. ``[1, 1]``
+   D. ``UnboundLocalError``
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **B**, ``[1]``
+
+   *Explanation:* ``+=`` on a list changes the list in place, so the caller's list gets the new item. It also assigns the name ``xs``, but ``xs`` is a parameter: it is local already, so there is no error.
 
 
 True or False
 =============
 
-.. admonition:: Question 11
+.. admonition:: Question 12
    :class: hint
 
    A function without a ``return`` statement returns ``None``.
@@ -241,7 +284,7 @@ True or False
    *Explanation:* The tutorial: "even functions without a return statement do return a value, albeit a rather boring one. This value is called None".
 
 
-.. admonition:: Question 12
+.. admonition:: Question 13
    :class: hint
 
    Python checks type hints when a function is called, and raises ``TypeError`` when an argument has the wrong type.
@@ -254,7 +297,7 @@ True or False
    *Explanation:* Python stores the hints in ``__annotations__`` and does nothing else with them. In the lecture, ``repeat_label(2.5, 2)`` ran and printed ``5.0``; mypy reported it.
 
 
-.. admonition:: Question 13
+.. admonition:: Question 14
    :class: hint
 
    ``def factorial(n): return n * factorial(n - 1)`` has no base case, so ``factorial(5)`` raises ``RecursionError``.
@@ -267,14 +310,14 @@ True or False
    *Explanation:* Every call makes another call and adds a frame. CPython stops at its recursion limit, 1000 by default, and raises ``RecursionError: maximum recursion depth exceeded``.
 
 
-.. admonition:: Question 14
+.. admonition:: Question 15
    :class: hint
 
-   After ``fs = []`` and ``for k in range(3): fs.append(lambda: k)``, the calls ``[f() for f in fs]`` give ``[0, 1, 2]``.
+   A function body may be empty: ``def read_scan():`` followed by a ``print`` at the left margin is valid, and ``read_scan()`` returns ``None``.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* Each lambda reads ``k`` when it is called, after the loop, when ``k`` is 2: the result is ``[2, 2, 2]``. ``lambda k=k: k`` keeps each value: a default is evaluated when the lambda is made.
+   *Explanation:* Python raises ``IndentationError: expected an indented block after function definition on line 1``. Write ``pass`` or ``...`` as the body of a stub.

@@ -23,256 +23,254 @@ Multiple Choice
 .. admonition:: Question 1
    :class: hint
 
-   A node never calls ``declare_parameter('top_speed', ...)``. You start
-   it with ``--ros-args -p top_speed:=1.0``. What happens?
+   Lecture 9's battery publisher calls
+   ``self.create_publisher(BatteryState, 'battery', 10)``. It is started
+   with ``--ros-args -r __ns:=/robot1``. What is the full name of its
+   topic?
 
-   A. The node stops with an exception
-   B. The node runs, and ``top_speed`` is ignored, with no warning
-   C. The node runs, and ``top_speed`` is declared with the value 1.0
-   D. The node runs, and a warning says ``top_speed`` is not declared
+   A. ``/battery``
+   B. ``/robot1/battery``
+   C. ``/robot1/battery_publisher/battery``
+   D. ``battery``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**
+   **B**, ``/robot1/battery``
 
-   *Explanation:* A node accepts only the parameters it declares. The scout ran with ``-p top_speed:=1.0`` and logged its usual speed; nothing was printed about ``top_speed`` ("Declaring and Reading a Parameter").
+   *Explanation:* ``'battery'`` is a relative name, so the namespace is put in front of it. ``ros2 topic list`` showed ``/robot1/battery`` and ``/robot2/battery`` ("A Namespace Is a Prefix for Names").
 
 
 .. admonition:: Question 2
    :class: hint
 
-   The scout declares ``max_speed_mps`` with the default ``2.0``. You
-   start it with ``--ros-args -p max_speed_mps:=2``. What happens?
+   You run ``ros2 run demo_nodes_py listener -r __node:=fan``, without
+   ``--ros-args``. What happens in Jazzy?
 
-   A. The node runs at 2.0 m/s: 2 is turned into 2.0
-   B. The node runs at 2.0 m/s, after a warning
-   C. ``declare_parameter()`` raises an exception, and the node stops
-   D. The node runs with the default, and ignores the 2
+   A. An error: ``-r`` is not an argument of the listener
+   B. The node is named ``listener``: the rule is ignored
+   C. The node is named ``fan``, after a warning that this syntax is deprecated
+   D. The node is named ``fan``, and nothing else is printed
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **C**
 
-   *Explanation:* The default ``2.0`` makes the parameter a double, and ``2`` is an integer. rclpy raised ``InvalidParameterTypeException`` and the process exited with failure 1 ("A Wrong Value Stops the Node at Start"). Write ``2.0``.
+   *Explanation:* rcl still reads a rule written without ``--ros-args``, and warns: "This syntax is deprecated. Use ``'--ros-args --remap __node:=fan'`` instead." (checked by running it; "The ROS Arguments of a Node"). Write ROS arguments after ``--ros-args``, as the docs ask.
 
 
 .. admonition:: Question 3
    :class: hint
 
-   ``ScoutNode`` copies ``max_speed_mps`` into ``self._speed`` in
-   ``__init__`` and logs ``self._speed`` once per second. While it runs,
-   ``ros2 param set /scout max_speed_mps 1.0`` prints ``Set parameter
-   successful``. What do ``ros2 param get`` and the log show next?
+   A node's ``main()`` calls ``rclpy.init(args=[])`` and then makes a
+   node named ``scout``. It is run with
+   ``--ros-args -r __node:=scout_1``. What is the node's name?
 
-   A. ``get``: 1.0; the log: 1.0
-   B. ``get``: 1.0; the log: still 2.0
-   C. ``get``: 2.0; the log: 2.0
-   D. ``get``: 2.0; the log: 1.0
+   A. ``/scout_1``
+   B. ``/scout``
+   C. An error: the arguments are not used
+   D. ``/scout/scout_1``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**
+   **B**, ``/scout``
 
-   *Explanation:* The parameter changed, and nothing told the node, which keeps the copy it made at start ("Setting a Parameter While the Node Runs"). A post set callback, as in ``LiveScoutNode``, updates the copy.
+   *Explanation:* A list passed to ``rclpy.init()`` is read instead of ``sys.argv``, and the empty list has no ROS arguments (measured on "From ros2 run to main(args=None)"). With ``args=None``, ``rclpy.init()`` reads ``sys.argv`` and the node is ``/scout_1``.
 
 
 .. admonition:: Question 4
    :class: hint
 
-   Which parameter callback do the ROS 2 docs give for reacting to a
-   change that was accepted, such as copying the new value into an
-   attribute?
+   The battery monitor runs in the namespace ``/robot1`` with the rule
+   ``-r battery:=status``. Which topic does it subscribe to?
 
-   A. The pre set callback, ``add_pre_set_parameters_callback()``
-   B. The set callback, ``add_on_set_parameters_callback()``
-   C. The post set callback, ``add_post_set_parameters_callback()``
-   D. A timer that calls ``ros2 param get``
+   A. ``/robot1/battery``
+   B. ``/status``
+   C. ``/robot1/status``
+   D. ``/battery``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**
+   **C**, ``/robot1/status``
 
-   *Explanation:* The docs: the post set callback is there "to react to changes from parameters that have successfully been accepted." The set callback is for refusing a value, and "It is important that “set parameter” callbacks have no side-effects." ("A Callback After Each Set").
+   *Explanation:* Both sides of the rule are relative names, so both are completed in the node's namespace: ``/robot1/battery`` becomes ``/robot1/status`` (checked with ``resolve_topic_name()``).
 
 
 .. admonition:: Question 5
    :class: hint
 
-   You want to define ``RobotStatus.msg`` for nodes written in Python.
-   Where does the file go?
+   In a launch file, which argument of ``Node()`` gives the node the name
+   ``robot2_watch`` in place of the name written in its code?
 
-   A. In the ``msg/`` folder of an ament_python package, next to the nodes
-   B. In the ``msg/`` folder of an ament_cmake package, listed in
-      ``rosidl_generate_interfaces`` of its ``CMakeLists.txt``
-   C. Anywhere in the workspace: colcon finds every ``.msg`` file
-   D. In the Python module that uses it, as a class
+   A. ``executable='robot2_watch'``
+   B. ``namespace='robot2_watch'``
+   C. ``name='robot2_watch'``
+   D. ``remappings=[('battery_monitor', 'robot2_watch')]``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **B**
+   **C**, ``name='robot2_watch'``
 
-   *Explanation:* The tutorial: "it is, and can only be, an ament_cmake package, but this doesn’t restrict in which type of packages you can use your messages and services." The file is listed in ``rosidl_generate_interfaces`` ("An Interface Package", "CMakeLists.txt and package.xml").
+   *Explanation:* Launch passes it as ``-r __node:=robot2_watch`` ("Renaming and Remapping in a Launch File"). ``executable`` names the program to run, and a namespace is a prefix, not a name.
 
 
 .. admonition:: Question 6
    :class: hint
 
-   ``battery_pct`` is a ``uint8``. Without ``ROS_PYTHON_CHECK_FIELDS``, a
-   node sets ``msg.battery_pct = 300`` and publishes the message. What
-   does a subscriber receive?
+   ``robot_launch.py`` starts the monitor with
+   ``condition=IfCondition(with_monitor)``. What happens with
+   ``with_monitor:=yes``?
 
-   A. 300
-   B. 255
-   C. 44
-   D. Nothing: ``publish()`` raises an exception
+   A. The monitor starts: ``yes`` is true
+   B. The monitor does not start: only ``true`` is true
+   C. launch stops with an error; the publisher it had already started keeps running
+   D. launch asks for a new value
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **C**
 
-   *Explanation:* Without the check, the value is not tested; 300 does not fit in 8 bits and arrives as 300 − 256 = 44. ``ros2 topic echo`` printed 44 ("A Field Is Checked Only If You Ask"). With ``ROS_PYTHON_CHECK_FIELDS=1``, the assignment itself raises an ``AssertionError``.
+   *Explanation:* Only ``true``, ``1``, ``false``, and ``0`` (in any case) are valid. The error said so, ``ros2 launch`` ended with status 1, and ``ros2 node list`` still showed ``/robot1/battery_publisher`` ("What Counts as True").
 
 
 .. admonition:: Question 7
    :class: hint
 
-   ``task_server`` starts at 30%. It gets a task of 10 minutes, then a
-   task of 1 minute. What are the two replies?
+   A launch file includes ``robot_launch.py`` twice, without groups:
+   first with ``robot:=robot2`` and ``with_monitor:=false``, then with
+   ``robot:=robot1`` only. Which nodes run?
 
-   A. Accepted, 10%; then refused, 10% (below the limit)
-   B. Accepted, 10%; then accepted, 8%
-   C. Refused, 30%; then accepted, 28%
-   D. Accepted, 10%; then refused, 8%
+   A. ``/robot1/battery_publisher``, ``/robot1/battery_monitor``, ``/robot2/battery_publisher``
+   B. ``/robot1/battery_publisher``, ``/robot2/battery_publisher``
+   C. All four battery nodes
+   D. Only ``/robot2/battery_publisher``
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **B**
 
-   *Explanation:* 10 minutes use 2 × 10 = 20%: 30 − 20 = 10%. At 10% the robot is not below 10%, so rule 3 does not refuse, and 1 minute uses 2%: 10 − 2 = 8%. Checked by running the server (``code/quiz_checks.sh`` of the slides): ``accepted=True, battery_pct=10`` then ``accepted=True, battery_pct=8``.
+   *Explanation:* The value ``false`` set by the first include stays set for the second one, so robot1 has no monitor either ("Each Include in Its Own Group"). Putting each include in its own ``GroupAction`` keeps each include's arguments inside it.
 
 
 .. admonition:: Question 8
    :class: hint
 
-   A node calls ``self._client.call(request)`` in its timer callback.
-   The timer and the client are both in the node's default group, and the
-   node spins a ``SingleThreadedExecutor``. The server is running. What
-   happens?
+   A node has two timers and no callback group of its own. It is spun
+   with ``MultiThreadedExecutor(num_threads=4)``. While one timer's
+   callback runs, can the other one run?
 
-   A. ``call()`` returns the reply after the server answers
-   B. ``call()`` raises an exception after a timeout
-   C. ``call()`` never returns, and nothing reports it
-   D. The executor starts a second thread for the reply
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **C**
-
-   *Explanation:* The one thread waits in ``call()``, and the reply can only be taken in on that thread. ``sync_requester`` logged ``Sending pick widget`` and nothing more, though the server logged ``done`` ("call() Inside a Callback Never Returns"). The how-to: "When deadlock occurs, you will not receive any indication that the service is blocked."
-
-
-.. admonition:: Question 9
-   :class: hint
-
-   An action server is made with an execute callback only: no
-   ``cancel_callback``. A client asks to cancel a running goal. What
-   happens?
-
-   A. The goal is canceled at the next check of ``is_cancel_requested``
-   B. The cancel is refused, and the goal runs to the end
-   C. The goal stops at once, in the middle of a step
-   D. The server stops with an exception
+   A. Yes: there are four threads
+   B. No: both are in the node's default group, which is mutually exclusive
+   C. Only if the callbacks are short
+   D. Yes, but only on a computer with four CPUs
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **B**
 
-   *Explanation:* rclpy's default cancel callback returns ``CancelResponse.REJECT`` (``rclpy/action/server.py``). Checked with the lecture's ``drive_server`` made without a cancel callback (``code/quiz_checks.sh``): the client logged ``Canceling the goal``, then ``Result: SUCCEEDED, driven 5.0 m``.
+   *Explanation:* ``multi_threaded`` printed the same late checks as ``single_threaded`` in all five runs ("Five Runs of Each"). The default group is a ``MutuallyExclusiveCallbackGroup``.
+
+
+.. admonition:: Question 9
+   :class: hint
+
+   In ``reentrant_plan``, a plan is due every 1.0 s, takes 1.5 s, and is
+   in a reentrant group. How many plans run at 2.2 s after the node was
+   made?
+
+   A. 0
+   B. 1
+   C. 2
+   D. 3
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **C**, 2
+
+   *Explanation:* The plan of 1.00 s runs until 2.51 s (one run), and the plan of 2.00 s has started ("Reentrant: The Plan Overlaps Itself").
 
 
 .. admonition:: Question 10
    :class: hint
 
-   A publisher offers best effort. A subscription on the same topic asks
-   for reliable. Both are volatile. What happens?
+   One thread that counts in a Python loop takes 0.20 s. About how long
+   do two such threads take when started at the same time?
 
-   A. They connect, and every message arrives
-   B. They connect, and some messages may be lost
-   C. They do not connect, and both nodes log a warning that names
-      ``RELIABILITY``
-   D. They do not connect, and nothing is logged
+   A. 0.10 s
+   B. 0.20 s
+   C. 0.40 s
+   D. 0.80 s
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
-   **C**
+   **C**, about 0.40 s
 
-   *Explanation:* The subscription asks for more than the publisher offers. Measured: 0 of 5 messages, and both warned, "Last incompatible policy: RELIABILITY" ("A Best-Effort Publisher, a Reliable Monitor", "Seven Pairs, Measured").
+   *Explanation:* The global interpreter lock lets one thread run Python bytecode at a time, so the threads take turns: 2 × 0.20 = 0.40 s ("Python Threads Take Turns on Python Code", one run). Two threads that only wait take 0.20 s.
 
 
 True/False
 ==========
 
-.. admonition:: Statement 1
+.. admonition:: Question 11
    :class: hint
 
-   An interface package can be an ament_python package if all the nodes
-   that use it are written in Python.
+   In a workspace built with ``colcon build --symlink-install``, you must
+   build again after every edit to an existing launch file.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* The tutorial: "it is, and can only be, an ament_cmake package". The nodes that use it can be in any package ("An Interface Package").
+   *Explanation:* The installed launch file is a link that leads back to the file in ``src`` ("Installing the Launch Files"), so an edit is used at once. A new launch file does need a build (Exercise 4's solution).
 
 
-.. admonition:: Statement 2
+.. admonition:: Question 12
    :class: hint
 
-   ``ros2 param set`` changes a node's parameter by calling a service of
-   that node.
-
-.. dropdown:: Answer
-   :class-container: sd-border-success
-
-   **True**
-
-   *Explanation:* Every node has the parameter services, such as ``/scout/set_parameters``, and the docs: "ros2 param uses the parameter service API as described above to perform the various operations." ("ros2 param Calls the Node's Services").
-
-
-.. admonition:: Statement 3
-   :class: hint
-
-   ``ros2 topic info -v`` shows the history depth of each publisher and
-   subscription.
+   ``rclpy.spin(node)`` runs the node's callbacks in a pool of threads.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **False**
 
-   *Explanation:* It printed ``History (Depth): UNKNOWN`` for every endpoint measured in the lecture ("The Default Profile, and One for Sensors"). It does show reliability and durability.
+   *Explanation:* It adds the node to a ``SingleThreadedExecutor`` (``get_global_executor()`` in ``rclpy/__init__.py``), which runs callbacks in the thread that called ``spin()``.
 
 
-.. admonition:: Statement 4
+.. admonition:: Question 13
    :class: hint
 
-   A reliable publisher and a best-effort subscription on the same topic
-   connect.
+   The rule ``-r max_speed_mps:=top_speed`` renames the parameter
+   ``max_speed_mps`` of the node.
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **False**
+
+   *Explanation:* ``ros2 param list`` still showed ``max_speed_mps`` ("A Parameter Follows Its Node's Name"). A parameter moves with its node's name and namespace; a remapping rule does not rename it.
+
+
+.. admonition:: Question 14
+   :class: hint
+
+   In a ``MultiThreadedExecutor``, a callback of one mutually exclusive
+   group can run while a callback of another mutually exclusive group
+   runs.
 
 .. dropdown:: Answer
    :class-container: sd-border-success
 
    **True**
 
-   *Explanation:* The subscription asks for less than the publisher offers. Measured: 5 of 5 messages arrived ("Seven Pairs, Measured").
+   *Explanation:* ``two_groups`` gives each timer its own group, and no safety check was late during the plans in all five runs ("Five Runs of Each").

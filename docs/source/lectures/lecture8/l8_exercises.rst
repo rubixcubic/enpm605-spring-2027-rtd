@@ -2,487 +2,443 @@
 L8: Python Exercises
 ====================================================
 
-Four exercises on Lecture 8. Exercises 1 to 3 are
-the exercises from the slides; Exercise 4 is for after class. Do them in
-your workspace, ``~/ros_ws``, in terminals where ROS 2 is sourced and
-``ROS_DOMAIN_ID`` is set to your own number (the
-lecture's slide "Discovery: Nodes on the Same Domain Find Each Other"
-says how to choose it). Exercises 2 to 4 add nodes to
-your own package, ``my_competition``, in ``~/ros_ws/src``.
+Two exercises on Lecture 8, and an optional one. Exercise 1 is done in
+class, and Exercise 2 is for after class. Write each program in the
+``lecture8/`` folder of the course repository. Both import from the
+``robotics_competition`` package: run them from the ``lecture8/`` folder
+(``uv run ex1_drone.py``), so Python finds the package next to them.
+
+The optional exercise practices ``__slots__``, which the lecture does not
+cover: it sits in the "More detail" box at the end of this page, after
+what you need to read for it.
 
 .. note::
 
    Try each exercise before you open its solution. Every output in a
-   solution was printed by running the solution, with
-   ``ROS_DOMAIN_ID=77`` and the log format without time stamps of the
-   lecture. The solution files of Exercises 3 and 4 were run with
-   ``python3 file.py``, the Python that ``ros2 run`` uses; each sets its
-   node's name, so the log lines are the same as with ``ros2 run``.
+   solution was printed by running the solution program.
 
 
 ----
 
 
-.. dropdown:: Exercise 1: Inspect the Talker and the Listener
+.. dropdown:: Exercise 1: A Drone Joins a Team
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
 
     **Goal**
 
-    Run two nodes that come with ROS 2, and answer questions about them
-    with the ``ros2`` command.
-
-    **Tasks**
-
-    In three terminals, each with ROS 2 sourced and your domain set:
-
-    1. Start the listener, then the talker, with ``ros2 run``.
-    2. Which topic does ``/listener`` subscribe to, and with which
-       message type?
-    3. How many publishers and how many subscribers does ``/chatter``
-       have? Start a second listener in a fourth terminal: what changes?
-    4. Stop the talker with Ctrl+C. What does the listener print? Which
-       rule of "Four Rules of a Topic" does this show?
-    5. Print one message of ``/chatter`` with ``ros2 topic echo``.
-
-    A second listener started with the same command has the same node
-    name, ``listener``. ROS 2 runs both, and ``ros2 node list`` warns
-    about the repeated name; Lecture 9 shows how to rename a node.
-
-    .. dropdown:: Solution
-        :class-container: sd-border-success
-
-        1. ``ros2 run demo_nodes_py listener`` in one terminal, then
-           ``ros2 run demo_nodes_py talker`` in another.
-        2. ``ros2 node info /listener`` lists one subscriber,
-           ``/chatter`` with type ``std_msgs/msg/String``:
-
-        .. output: node_info_listener.txt 1-3
-
-        .. code-block:: text
-
-           /listener
-             Subscribers:
-               /chatter: std_msgs/msg/String
-
-        3. ``ros2 topic info /chatter`` gives 1 publisher and 1
-           subscriber. With a second listener running, the subscription
-           count is 2:
-
-        .. output: exercises/ex1_topic_info_two.txt all
-
-        .. code-block:: text
-
-           Type: std_msgs/msg/String
-           Publisher count: 1
-           Subscription count: 2
-
-        ``ros2 node list`` shows ``/listener`` twice, after a warning:
-
-        .. output: exercises/ex1_node_list_two.txt all
-
-        .. code-block:: text
-
-           WARNING: Be aware that there are nodes in the graph that share an exact name, which can have unintended side effects.
-           /listener
-           /listener
-           /talker
-
-        4. The listener prints nothing, and no error: a subscriber waits
-           when no one sends (rule 3, "zero or more" of each). Run alone
-           for 4 s, the listener printed no line at all.
-        5. ``ros2 topic echo --once /chatter`` prints one message,
-           then ``---``. Which number the message has depends on when
-           you run it. Started before the talker, with the type, it gets
-           the first one:
-
-        .. output: topic_echo.txt all
-
-        .. code-block:: text
-
-           data: 'Hello World: 0'
-           ---
-
-
-.. dropdown:: Exercise 2: Your First Package
-    :icon: gear
-    :class-container: sd-border-primary
-    :class-title: sd-font-weight-bold
-
-    **Goal**
-
-    Make a Python package, build it with ``colcon``, and change a node
-    without building again.
-
-    **Tasks**
-
-    In ``~/ros_ws/src``, with ROS 2 sourced:
-
-    1. Make a package with a starter executable:
-
-       .. code-block:: bash
-
-          ros2 pkg create my_competition --build-type ament_python \
-              --dependencies rclpy --node-name hello_node
-
-    2. Open ``setup.py``: which entry point did ``--node-name`` add?
-    3. In ``~/ros_ws``, build with ``colcon build --symlink-install``,
-       source ``install/setup.bash``, and run ``hello_node``.
-    4. Rewrite ``my_competition/hello_node.py`` as a node, like
-       ``minimal_node.py``, that logs ``Hello from my_competition``. Run
-       it again without building.
-
-    Add your name and email with ``--maintainer-name`` and
-    ``--maintainer-email``, or edit ``package.xml`` afterwards.
-
-    .. dropdown:: Solution
-        :class-container: sd-border-success
-
-        The commands, with a name and an email chosen for this example
-        (``example.com`` is a domain kept for examples):
-
-        .. code-block:: bash
-
-           cd ~/ros_ws/src
-           ros2 pkg create my_competition --build-type ament_python \
-               --dependencies rclpy --node-name hello_node --license Apache-2.0 \
-               --maintainer-name "Your Name" --maintainer-email you@example.com
-           cd ~/ros_ws
-           colcon build --symlink-install
-           source install/setup.bash
-           ros2 run my_competition hello_node
-
-        ``--node-name hello_node`` added the entry point
-        ``'hello_node = my_competition.hello_node:main'`` to
-        ``setup.py``, and the file ``my_competition/hello_node.py``,
-        whose ``main()`` prints ``Hi from my_competition.``. The new
-        ``hello_node.py``:
-
-        .. code: exercises/ex2_hello_node.py all
-
-        .. code-block:: python
-           :caption: my_competition/hello_node.py
-
-           """Exercise 2: hello_node.py of the package my_competition, as a node."""
-
-           import rclpy
-
-
-           def main(args=None):
-               rclpy.init(args=args)
-               node = rclpy.create_node('hello_node')
-               node.get_logger().info('Hello from my_competition')
-               node.destroy_node()
-               rclpy.shutdown()
-
-
-           if __name__ == '__main__':
-               main()
-
-        The two runs, before and after the file was replaced, with no
-        build between them:
-
-        .. output: exercises/ex2_hello.txt all
-
-        .. code-block:: text
-
-           Hi from my_competition.
-           [INFO] [hello_node]: Hello from my_competition
-
-        1. The first line is the generated ``print()``; the second is the
-           node's log line, with its severity and node name.
-        2. The second run used the new file without a build: with
-           ``--symlink-install``, the installed module is a link to the
-           file in ``src``.
-        3. A new entry point would need ``colcon build`` again: the
-           build writes the executable.
-
-
-.. dropdown:: Exercise 3: A Low-Battery Alarm
-    :icon: gear
-    :class-container: sd-border-primary
-    :class-title: sd-font-weight-bold
-
-    **Goal**
-
-    Write a subscriber that keeps state between messages.
-
-    **Tasks**
-
-    Add the node to your package ``my_competition`` (Exercise 2):
-
-    .. code-block:: python
-
-       # 1. Write low_battery_alarm.py: a class LowBatteryAlarm(Node),
-       #    named 'low_battery_alarm', that subscribes to /battery
-       #    (sensor_msgs/msg/BatteryState, queue size 10).
-       # 2. Its callback counts the messages it receives. The first time
-       #    the level is below 10% (rule 3), it logs a warning once:
-       #    'Message 5: 8%, recharge now'. It logs nothing else.
-       # 3. Add main() as in heartbeat_node.py, an entry point in
-       #    setup.py, and sensor_msgs in package.xml; build again.
-       # Test: run battery_monitor, low_battery_alarm, then
-       #   battery_publisher of competition_nodes, each in a terminal.
-
-    Keep the count and a "warned already" flag as attributes of the
-    node, as ``HeartbeatNode`` keeps ``self._count``.
-
-    .. dropdown:: Solution
-        :class-container: sd-border-success
-
-        .. code: exercises/ex3_low_battery_alarm.py all
-
-        .. code-block:: python
-           :caption: my_competition/low_battery_alarm.py
-
-           """Exercise 3: warn once, the first time the battery drops below 10%."""
-
-           import rclpy
-           from rclpy.executors import ExternalShutdownException
-           from rclpy.node import Node
-           from sensor_msgs.msg import BatteryState
-
-           LOW_BATTERY_PCT = 10  # Rule 3 of Lecture 6
-
-
-           class LowBatteryAlarm(Node):
-               """Counts battery messages and warns once below LOW_BATTERY_PCT."""
-
-               def __init__(self):
-                   super().__init__('low_battery_alarm')
-                   self._count = 0
-                   self._warned = False
-                   self._subscription = self.create_subscription(
-                       BatteryState, 'battery', self._on_battery, 10)
-
-               def _on_battery(self, msg):
-                   self._count += 1
-                   level = round(msg.percentage * 100)
-                   if level < LOW_BATTERY_PCT and not self._warned:
-                       self._warned = True
-                       self.get_logger().warning(
-                           f'Message {self._count}: {level}%, recharge now')
-
-
-           def main(args=None):
-               rclpy.init(args=args)
-               node = LowBatteryAlarm()
-               try:
-                   rclpy.spin(node)
-               except (KeyboardInterrupt, ExternalShutdownException):
-                   pass
-               except Exception:  # Ctrl+C can also end spin() with an RCLError
-                   if rclpy.ok():  # ROS 2 still running: a real error
-                       raise
-               finally:
-                   node.destroy_node()
-                   rclpy.try_shutdown()
-
-
-           if __name__ == '__main__':
-               main()
-
-        In ``setup.py``, the new entry point is
-        ``'low_battery_alarm = my_competition.low_battery_alarm:main'``,
-        and ``package.xml`` gets ``<depend>sensor_msgs</depend>``. The
-        alarm's whole output:
-
-        .. output: exercises/ex3_alarm.txt all
-
-        .. code-block:: text
-
-           [WARN] [low_battery_alarm]: Message 5: 8%, recharge now
-
-        The monitor, running at the same time, logged its usual lines:
-
-        .. output: exercises/ex3_monitor.txt all
-
-        .. code-block:: text
-
-           [INFO] [battery_monitor]: 16%: active
-           [INFO] [battery_monitor]: 14%: active
-           [INFO] [battery_monitor]: 12%: active
-           [INFO] [battery_monitor]: 10%: active
-           [WARN] [battery_monitor]: 8%: needs_recharge
-
-        and ``ros2 topic info /battery`` showed two subscribers:
-
-        .. output: exercises/ex3_topic_info.txt all
-
-        .. code-block:: text
-
-           Type: sensor_msgs/msg/BatteryState
-           Publisher count: 1
-           Subscription count: 2
-
-        1. The publisher sends 16, 14, 12, 10, 8 (rule 4). The fifth
-           message, 8%, is the first below 10, so the warning says
-           ``Message 5``.
-        2. ``self._warned`` becomes ``True`` at the first warning, so 6%
-           and the levels after it log nothing.
-        3. Both subscribers received every message (rule 4): the alarm
-           counted to 5 while the monitor logged the same five levels.
-
-
-.. dropdown:: Exercise 4: A Sonar and an Obstacle Watcher (After Class)
-    :icon: gear
-    :class-container: sd-border-primary
-    :class-title: sd-font-weight-bold
-
-    **Goal**
-
-    Write a publisher and a subscriber for a message type you read with
-    ``ros2 interface show``.
+    Write a subclass of the competition's ``Robot`` with ``super()``,
+    replace a class attribute and a method, and see polymorphism in a
+    team of three kinds of robot.
 
     **Tasks**
 
     .. code-block:: python
 
-       # 1. Read sensor_msgs/msg/Range with ros2 interface show.
-       # 2. Write sonar_publisher.py: every 0.5 s (chosen for this
-       #    exercise), it publishes a Range on
-       #    front_range for Lecture 7's 4 m sonar: radiation_type
-       #    ULTRASOUND, min_range 0.02, max_range 4.0, and range taken in
-       #    turn from [2.5, 1.5, 0.9, 0.6] (meters, chosen for this
-       #    exercise). It logs 'Published <range> m'.
-       # 3. Write obstacle_watcher.py: it subscribes to front_range,
-       #    skips a range outside min_range to max_range, and logs a
-       #    warning 'Obstacle at <range> m' below 1.0 m (Lecture 7's
-       #    obstacle_within(1.0)), else 'Clear: <range> m', with two
-       #    decimals.
-       # Test: run the watcher, then the publisher.
+       # Import from robotics_competition: run this file from lecture8/.
+       # 1. Write Drone(Robot). It uses 4% of the battery per minute.
+       #    __init__ takes name, battery (default 100), and max_altitude_m
+       #    (default 30.0), and calls super().__init__.
+       # 2. Override __str__: Robot's text, then " up to 30.0 m".
+       # 3. Make Team("Gamma") with Drone("Wasp"), Scout("Kit"), and
+       #    Hauler("Mule", 40).
+       # 4. Assign Task("survey roof", "high", 20), then
+       #    Task("move pallet", "low", 10). After each, print the task's
+       #    name, the result, and the score. Then print each robot, and
+       #    whether it is a Robot.
+
+    Predict the results before you run the program. The drain rate and
+    the tasks are chosen for this exercise.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex4_sonar_publisher.py all
+        .. code: exercises/ex1_drone.py all
 
         .. code-block:: python
-           :caption: my_competition/sonar_publisher.py
 
-           """Exercise 4: publish sonar readings as sensor_msgs/msg/Range."""
-
-           import rclpy
-           from rclpy.executors import ExternalShutdownException
-           from rclpy.node import Node
-           from sensor_msgs.msg import Range
-
-           READINGS_M = [2.5, 1.5, 0.9, 0.6]  # Chosen for this exercise
+           from robotics_competition.hauler import Hauler
+           from robotics_competition.robot import Robot
+           from robotics_competition.scout import Scout
+           from robotics_competition.task import Task
+           from robotics_competition.team import Team
 
 
-           class SonarPublisher(Node):
-               """Publishes one reading every 0.5 s on front_range, in a loop."""
+           class Drone(Robot):
+               """A flying robot: 4% of the battery per minute."""
 
-               def __init__(self):
-                   super().__init__('sonar_publisher')
-                   self._index = 0
-                   self._publisher = self.create_publisher(Range, 'front_range', 10)
-                   # One reading every 0.5 s (chosen for this exercise)
-                   self._timer = self.create_timer(0.5, self._publish_range)
+               DRAIN_PCT_PER_MIN = 4  # Chosen for this exercise
 
-               def _publish_range(self):
-                   msg = Range()
-                   msg.radiation_type = Range.ULTRASOUND
-                   msg.min_range = 0.02  # Chosen for this exercise
-                   msg.max_range = 4.0  # The 4 m sonar of Lecture 7
-                   msg.range = READINGS_M[self._index % len(READINGS_M)]
-                   self._publisher.publish(msg)
-                   self.get_logger().info(f'Published {msg.range} m')
-                   self._index += 1
+               def __init__(
+                   self, name: str, battery: int = 100, max_altitude_m: float = 30.0
+               ) -> None:
+                   super().__init__(name, battery)
+                   self.max_altitude_m = max_altitude_m
+
+               def __str__(self) -> str:
+                   return f"{super().__str__()} up to {self.max_altitude_m} m"
 
 
-           def main(args=None):
-               rclpy.init(args=args)
-               node = SonarPublisher()
-               try:
-                   rclpy.spin(node)
-               except (KeyboardInterrupt, ExternalShutdownException):
-                   pass
-               except Exception:  # Ctrl+C can also end spin() with an RCLError
-                   if rclpy.ok():  # ROS 2 still running: a real error
-                       raise
-               finally:
-                   node.destroy_node()
-                   rclpy.try_shutdown()
+           gamma = Team("Gamma")
+           for robot in [Drone("Wasp"), Scout("Kit"), Hauler("Mule", 40)]:
+               gamma.add_robot(robot)
+           for task in [Task("survey roof", "high", 20), Task("move pallet", "low", 10)]:
+               print(task.name, gamma.assign(task), gamma.score)
+           for robot in gamma:
+               print(robot, isinstance(robot, Robot))
 
-
-           if __name__ == '__main__':
-               main()
-
-        .. code: exercises/ex4_obstacle_watcher.py all
-
-        .. code-block:: python
-           :caption: my_competition/obstacle_watcher.py
-
-           """Exercise 4: warn when the sonar sees something closer than 1 m."""
-
-           import rclpy
-           from rclpy.executors import ExternalShutdownException
-           from rclpy.node import Node
-           from sensor_msgs.msg import Range
-
-           LIMIT_M = 1.0  # The limit of Lecture 7's obstacle_within(1.0)
-
-
-           class ObstacleWatcher(Node):
-               """Logs each range; a warning when it is below LIMIT_M."""
-
-               def __init__(self):
-                   super().__init__('obstacle_watcher')
-                   self._subscription = self.create_subscription(
-                       Range, 'front_range', self._on_range, 10)
-
-               def _on_range(self, msg):
-                   if not msg.min_range <= msg.range <= msg.max_range:
-                       return  # Range.msg: such values should be discarded
-                   if msg.range < LIMIT_M:
-                       self.get_logger().warning(f'Obstacle at {msg.range:.2f} m')
-                   else:
-                       self.get_logger().info(f'Clear: {msg.range:.2f} m')
-
-
-           def main(args=None):
-               rclpy.init(args=args)
-               node = ObstacleWatcher()
-               try:
-                   rclpy.spin(node)
-               except (KeyboardInterrupt, ExternalShutdownException):
-                   pass
-               except Exception:  # Ctrl+C can also end spin() with an RCLError
-                   if rclpy.ok():  # ROS 2 still running: a real error
-                       raise
-               finally:
-                   node.destroy_node()
-                   rclpy.try_shutdown()
-
-
-           if __name__ == '__main__':
-               main()
-
-        The publisher and the watcher, first four lines of each:
-
-        .. output: exercises/ex4_sonar.txt all
+        .. output: exercises/ex1_drone.txt all
 
         .. code-block:: text
 
-           [INFO] [sonar_publisher]: Published 2.5 m
-           [INFO] [sonar_publisher]: Published 1.5 m
-           [INFO] [sonar_publisher]: Published 0.9 m
-           [INFO] [sonar_publisher]: Published 0.6 m
+           survey roof True 3
+           move pallet True 4
+           Wasp [20%, active] up to 30.0 m True
+           Kit [90%, active] True
+           Mule [40%, active] carrying 120.0 kg True
 
-        .. output: exercises/ex4_watcher.txt all
+        1. ``DRAIN_PCT_PER_MIN = 4`` in ``Drone`` replaces ``Robot``'s 2.
+           ``Robot.perform_task()`` reads ``self.DRAIN_PCT_PER_MIN``, so
+           it finds the drone's 4.
+        2. Survey roof, 20 min: the drone goes first and uses
+           20 × 4 = 80%. 100% becomes 20%: done, 3 points (high).
+        3. Move pallet, 10 min: the drone would need 10 × 4 = 40%, more
+           than its 20%, so it refuses. The scout uses 10 × 1 = 10%:
+           100% becomes 90%, done, 1 point. Score: 3 + 1 = 4.
+        4. The hauler did nothing and keeps 40%. ``print(robot)`` runs
+           each class's own ``__str__``: the drone's and the hauler's add
+           to ``Robot``'s text with ``super().__str__()``. All three are
+           robots.
+
+
+.. dropdown:: Exercise 2: An Arena for the Competition (After Class)
+    :icon: gear
+    :class-container: sd-border-primary
+    :class-title: sd-font-weight-bold
+
+    **Goal**
+
+    Write the ``Arena`` class of Lecture 7's design: an aggregation of
+    teams that runs a round of tasks and ranks the teams by score.
+
+    **Tasks**
+
+    .. code-block:: python
+
+       # In lecture8/ex2_arena.py, next to robotics_competition/:
+       # 1. Arena(name, width_m, height_m) keeps its size and a list of
+       #    teams made outside it (aggregation).
+       # 2. add_team(team) raises ValueError if the team is already in
+       #    the arena.
+       # 3. run_round(tasks) offers each task to each team, in order,
+       #    until one team does it (Team.assign() returns True).
+       # 4. ranking() returns (name, score) pairs, best score first.
+       # Test: team Alpha with Robot("Basic", 20), team Beta with
+       #   Scout("Kit"), in Arena("Hall A", 20.0, 10.0). Add Alpha twice
+       #   (handle the error). Run a round of Task("deliver part",
+       #   "critical", 5), Task("scan shelf", "high", 30), and
+       #   Task("carry crate", "high", 8). Print the ranking.
+
+    Predict the ranking before you run it. ``sorted()`` takes a ``key``
+    function (Lecture 5) and ``reverse=True``.
+
+    .. dropdown:: Solution
+        :class-container: sd-border-success
+
+        .. code: exercises/ex2_arena.py all
+
+        .. code-block:: python
+
+           from robotics_competition.robot import Robot
+           from robotics_competition.scout import Scout
+           from robotics_competition.task import Task
+           from robotics_competition.team import Team
+
+
+           class Arena:
+               """An arena: its size, and the teams that compete in it."""
+
+               def __init__(self, name: str, width_m: float, height_m: float):
+                   self.name = name
+                   self.width_m = width_m
+                   self.height_m = height_m
+                   self._teams: list[Team] = []  # Teams are made outside: aggregation
+
+               def add_team(self, team: Team) -> None:
+                   if team in self._teams:
+                       raise ValueError(f"{team.name} is already in {self.name}")
+                   self._teams.append(team)
+
+               def run_round(self, tasks: list[Task]) -> None:
+                   """Offer each task to each team, in order, until one does it."""
+                   for task in tasks:
+                       for team in self._teams:
+                           if team.assign(task):
+                               break
+
+               def ranking(self) -> list[tuple[str, int]]:
+                   """(name, score) of each team, best score first."""
+                   scores = [(team.name, team.score) for team in self._teams]
+                   return sorted(scores, key=lambda pair: pair[1], reverse=True)
+
+
+           alpha = Team("Alpha")
+           alpha.add_robot(Robot("Basic", 20))
+           beta = Team("Beta")
+           beta.add_robot(Scout("Kit"))
+           hall = Arena("Hall A", 20.0, 10.0)
+           hall.add_team(alpha)
+           hall.add_team(beta)
+           try:
+               hall.add_team(alpha)
+           except ValueError as err:
+               print("ValueError", err)
+           hall.run_round(
+               [
+                   Task("deliver part", "critical", 5),
+                   Task("scan shelf", "high", 30),
+                   Task("carry crate", "high", 8),
+               ]
+           )
+           print(hall.ranking())
+
+        .. output: exercises/ex2_arena.txt all
 
         .. code-block:: text
 
-           [INFO] [obstacle_watcher]: Clear: 2.50 m
-           [INFO] [obstacle_watcher]: Clear: 1.50 m
-           [WARN] [obstacle_watcher]: Obstacle at 0.90 m
-           [WARN] [obstacle_watcher]: Obstacle at 0.60 m
+           ValueError Alpha is already in Hall A
+           [('Beta', 6), ('Alpha', 5)]
 
-        1. ``Range.msg`` says "values < range_min or > range_max should
-           be discarded"; the watcher's first ``if`` does that.
-        2. 2.5 and 1.5 are not below 1.0: ``Clear``. 0.9 and 0.6 are:
-           ``WARN``.
-        3. ``range`` is a ``float32``, so the watcher receives
-           0.8999999761581421 for 0.9; ``:.2f`` prints ``0.90``.
+        1. Deliver part, 5 min: Alpha's robot uses 5 × 2 = 10%. 20%
+           becomes 10%, not below 10%, so it is still active: done,
+           Alpha 5 points (critical).
+        2. Scan shelf, 30 min: Alpha's robot would need 60% and has 10%.
+           Beta's scout uses 30 × 1 = 30%: 100% becomes 70%, Beta 3
+           points (high).
+        3. Carry crate, 8 min: Alpha's robot would need 16%. Beta's scout
+           uses 8%: 70% becomes 62%, Beta 3 + 3 = 6 points.
+        4. The ranking puts Beta (6) before Alpha (5), although Alpha was
+           added first.
+
+
+
+.. dropdown:: More detail: slots, with an optional exercise
+    :icon: book
+
+    The lecture does not cover ``__slots__``: this box is reading for those who
+    want it. The quiz does not test it, and the exercise at the end of the box is
+    optional. ``__slots__`` lists the only attribute names an object can have,
+    which also makes the object smaller.
+
+    .. rubric:: ``__slots__`` lists the only attribute names an object can have
+
+    .. code: lecture8/slots_demo.py all
+
+    .. code-block:: python
+       :caption: lecture8/slots_demo.py
+
+       """__slots__ lists the only attribute names an object can have."""
+
+
+       class Pose:
+           __slots__ = ("theta", "x", "y")
+
+           def __init__(self, x: float, y: float, theta: float = 0.0):
+               self.x = x  # Meters
+               self.y = y
+               self.theta = theta  # Radians
+
+
+       p = Pose(1.0, 2.0)  # Values chosen for this example
+       p.x = 1.5  # A listed name: allowed
+       try:
+           p.thetta = 0.5  # Misspelled
+       except AttributeError as err:
+           print("AttributeError", err)
+       print(p.x, p.theta, hasattr(p, "__dict__"))
+
+    .. output: slots_demo.txt all
+
+    .. code-block:: text
+
+       AttributeError 'Pose' object has no attribute 'thetta'
+       1.5 0.0 False
+
+    - The reference: "Attempts to assign to an unlisted variable name raises
+      ``AttributeError``." Lecture 7's misspelled ``batery`` made a new
+      attribute; here ``thetta`` is refused.
+    - The object has no ``__dict__``, so ``vars(p)`` raises ``TypeError``.
+
+    .. rubric:: The memory of 100,000 poses, measured
+
+    .. code: lecture8/slots_memory.py all
+
+    .. code-block:: python
+       :caption: lecture8/slots_memory.py
+
+       """Memory used by 100,000 poses, with and without __slots__."""
+
+       import tracemalloc
+       from dataclasses import dataclass
+
+
+       class Pose:
+           def __init__(self, x: float, y: float, theta: float):
+               self.x, self.y, self.theta = x, y, theta
+
+
+       class SlotPose:
+           __slots__ = ("theta", "x", "y")
+
+           def __init__(self, x: float, y: float, theta: float):
+               self.x, self.y, self.theta = x, y, theta
+
+
+       @dataclass(slots=True)
+       class DataPose:
+           x: float
+           y: float
+           theta: float
+
+
+       def bytes_per_pose(cls, ask_dict=False, n=100_000):
+           """Bytes allocated per object (list included) to make n of them."""
+           tracemalloc.start()
+           poses = [cls(1.0, 2.0, 0.5) for _ in range(n)]
+           if ask_dict:
+               for pose in poses:
+                   vars(pose)  # Asks each object for its __dict__
+           used, _ = tracemalloc.get_traced_memory()
+           tracemalloc.stop()
+           del poses
+           return used / n
+
+
+       runs = [(Pose, False), (Pose, True), (SlotPose, False)]
+       runs.append((DataPose, False))
+       for cls, ask_dict in runs:
+           # The smallest of 5 runs
+           best = min(bytes_per_pose(cls, ask_dict) for _ in range(5))
+           label = cls.__name__ + (" + vars()" if ask_dict else "")
+           print(f"{label:16} {best:6.1f} bytes per pose")
+       print(DataPose.__slots__)
+
+    .. output: slots_memory.txt all
+
+    .. code-block:: text
+
+       Pose               96.0 bytes per pose
+       Pose + vars()     160.0 bytes per pose
+       SlotPose           64.0 bytes per pose
+       DataPose           64.0 bytes per pose
+       ('x', 'y', 'theta')
+
+    The program was run three times, with the same numbers each time.
+
+    - ``tracemalloc`` counts the bytes Python allocates between ``start()``
+      and ``get_traced_memory()``. The count includes the list's 8-byte
+      reference to each pose.
+    - With slots, a pose takes 64 bytes instead of 96: 32 fewer, a third
+      less. ``@dataclass(slots=True)`` writes ``__slots__`` for you: also 64.
+    - A plain pose grows to 160 bytes once ``vars()`` asks for its
+      ``__dict__``. `What's New in Python 3.11
+      <https://docs.python.org/3.12/whatsnew/3.11.html#whatsnew311-faster-cpython-misc>`_:
+      "Objects now require less memory due to lazily created object
+      namespaces."
+
+    When to use slots:
+
+    - Many small objects of one class: poses, waypoints, readings. ROS 2
+      message classes define ``__slots__`` (Lecture 7:
+      ``Point.__slots__``).
+    - A subclass without its own ``__slots__`` gets a ``__dict__`` back, and
+      with it new attribute names.
+
+    .. dropdown:: Optional exercise: A Frozen Waypoint with Slots
+        :icon: gear
+        :class-container: sd-border-primary
+        :class-title: sd-font-weight-bold
+
+        **Goal**
+
+        Write a data class that checks its fields, cannot change, can go in
+        a set, and has no ``__dict__``.
+
+        **Tasks**
+
+        .. code-block:: python
+
+           # 1. Write a data class Waypoint with frozen=True and slots=True:
+           #    label (str), x and y (floats, meters).
+           # 2. __post_init__ raises ValueError if label is empty.
+           # 3. Make a = Waypoint("A", 0.0, 0.0) and b = Waypoint("B", 3.0, 4.0).
+           #    Put a, b, and a second Waypoint("A", 0.0, 0.0) in a set; print
+           #    its length and whether a is in it.
+           # 4. Try Waypoint("", 1.0, 1.0) and b.x = 5.0: handle each error and
+           #    print its type and message.
+           # 5. Print hasattr(b, "__dict__") and Waypoint.__slots__.
+           # 6. Print the distance from a to b: math.dist((a.x, a.y), (b.x, b.y)).
+
+        Import with ``from dataclasses import dataclass,
+        FrozenInstanceError``. The coordinates are chosen for this exercise.
+
+        .. dropdown:: Solution
+            :class-container: sd-border-success
+
+            .. code: exercises/ex_waypoint.py all
+
+            .. code-block:: python
+
+               import math
+               from dataclasses import FrozenInstanceError, dataclass
+
+
+               @dataclass(frozen=True, slots=True)
+               class Waypoint:
+                   """A named point on the arena floor, in meters."""
+
+                   label: str
+                   x: float
+                   y: float
+
+                   def __post_init__(self) -> None:
+                       if not self.label:
+                           raise ValueError("label must not be empty")
+
+
+               a = Waypoint("A", 0.0, 0.0)
+               b = Waypoint("B", 3.0, 4.0)
+               route = {a, b, Waypoint("A", 0.0, 0.0)}  # The second A equals the first
+               print(len(route), a in route)
+               try:
+                   Waypoint("", 1.0, 1.0)
+               except ValueError as err:
+                   print("ValueError", err)
+               try:
+                   b.x = 5.0
+               except FrozenInstanceError as err:
+                   print("FrozenInstanceError", err)
+               print(hasattr(b, "__dict__"), Waypoint.__slots__)
+               print(math.dist((a.x, a.y), (b.x, b.y)))
+
+            .. output: exercises/ex_waypoint.txt all
+
+            .. code-block:: text
+
+               2 True
+               ValueError label must not be empty
+               FrozenInstanceError cannot assign to field 'x'
+               False ('label', 'x', 'y')
+               5.0
+
+            1. ``frozen=True`` gives the class a ``__hash__``, so waypoints
+               can go in a set. The second ``A`` equals the first (same
+               fields), so the set has 2 items.
+            2. ``__post_init__`` runs after the generated ``__init__`` has
+               set the fields; ``not self.label`` is ``True`` for an empty
+               string.
+            3. ``slots=True`` writes ``__slots__`` from the fields, in their
+               order, and the object has no ``__dict__``.
+            4. From (0.0, 0.0) to (3.0, 4.0): the square root of 3.0² + 4.0²
+               = 25.0 is 5.0 m.

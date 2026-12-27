@@ -415,55 +415,60 @@ course has 14 lectures over 15 weeks.
      - :assignment:`Assignment 1 posted`
    * - Week 4
      - Feb 23
-     - L4: Functions
+     - L4: Functions, Part I
      - :quiz:`Quiz 1`
    * - Week 5
      - Mar 2
-     - L5: NumPy and Matplotlib for Robotics
-     - :assignment:`Assignment 1 due, Assignment 2 posted`
+     - L5: Functions, Part II
+     - :assignment:`Assignment 1 due`
    * - Week 6
      - Mar 9
-     - L6: Object-Oriented Programming, Part I
-     - :quiz:`Quiz 2`
+     - L6: NumPy and Matplotlib for Robotics
+     - :assignment:`Assignment 2 posted`
    * - Week 7
      - Mar 16
      - :no-class:`No class (Spring Break)`
      -
    * - Week 8
      - Mar 23
-     - L7: Object-Oriented Programming, Part II
-     - :assignment:`Assignment 2 due`
+     - L7: Object-Oriented Programming, Part I
+     - :quiz:`Quiz 2`
    * - Week 9
      - Mar 30
-     - L8: ROS 2 Foundations
-     - | :quiz:`Quiz 3`
-       | :assignment:`Team Project 1 posted`
+     - L8: Object-Oriented Programming, Part II
+     - :assignment:`Assignment 2 due`
    * - Week 10
      - Apr 6
-     - L9: Launch Files, Namespaces, Remapping, and Executors
-     -
+     - L9: ROS 2 Foundations
+     - | :quiz:`Quiz 3`
+       | :assignment:`Team Project 1 posted`
    * - Week 11
      - Apr 13
-     - L10: Parameters, Custom Interfaces, Services, and Actions
-     - :assignment:`Team Project 1 due, Team Project 2 posted`
+     - L10: Launch Files, Namespaces, Remapping, and Executors
+     -
    * - Week 12
      - Apr 20
-     - L11: Coordinate Frames, TF2, and Mobile Robot Control
-     - :quiz:`Quiz 4`
+     - L11: Parameters, Custom Interfaces, Services, and Actions
+     - :assignment:`Team Project 1 due, Team Project 2 posted`
    * - Week 13
      - Apr 27
-     - L12: Mapping and Navigation
-     - :assignment:`Team Project 2 due, Final Project posted`
+     - L12: Coordinate Frames, TF2, and Mobile Robot Control
+     - :quiz:`Quiz 4`
    * - Week 14
      - May 4
-     - L13: Behavior Trees
-     - :quiz:`Quiz 5`
+     - L13: Mapping and Navigation
+     - :assignment:`Team Project 2 due, Final Project posted`
    * - Week 15
      - May 11
-     - L14: ROS 2 Bags and AI in the Robot Stack
+     - L14: Behavior Trees
+     - :quiz:`Quiz 5`
+   * - Finals week
+     - May 18
+     - No class
      - :assignment:`Final Project due`
 
 .. note::
 
-   The Final Project is due **Tuesday, May 11, 2027**. Final exams run
+   The Final Project is due **Tuesday, May 18, 2027**, one week after the
+   last lecture. Final exams run
    **May 13 to 20, 2027**, and the course has no final exam.

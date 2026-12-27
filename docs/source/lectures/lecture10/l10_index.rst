@@ -1,23 +1,22 @@
-=========================================================
-L10: Parameters, Custom Interfaces, Services, and Actions
-=========================================================
+======================================================
+L10: Launch Files, Namespaces, Remapping, and Executors
+======================================================
 
 Overview
 --------
 
-Lecture 9 set a parameter's value when a node starts, on a demo node
-that keeps any parameter. This lecture starts with your own nodes:
-declaring a parameter with a type, a range, and a description, then
-setting it at start, from a file, and while the node runs. It then
-defines the competition's own message, service, and action in an
-interface package, and uses them: a service server that assigns tasks
-with Lecture 6's battery rules, and an action server that drives a
-distance, sends feedback, and accepts a cancel. A service client inside a
-node shows why ``call()`` deadlocks in a callback, and an action server
-shows why it needs a multi-threaded executor. The last part is Quality of
-Service (QoS): which publisher and subscriber settings connect, measured
-on seven pairs, and what a subscriber that starts late receives, which
-Lecture 12's map saver needs.
+Lecture 9 started every node with its own ``ros2 run``, in its own
+terminal, under the name written in its code. This lecture changes that
+in three steps. First, names: ROS arguments after ``--ros-args`` put a
+node in a namespace, rename it, remap its topics, and set its
+parameters, with no change to the code. Second, launch files: one
+Python file, and one command, starts many nodes with their names and
+settings, takes arguments, starts a node only if a condition holds,
+groups nodes under one namespace, and includes other launch files.
+Third, executors: what runs a node's callbacks, one thread or a pool of
+threads, and how callback groups decide which callbacks may run at the
+same time. Every claim about timing is measured on a robot controller
+with a slow plan and a fast safety check, in five runs of each setup.
 
 
 .. admonition:: Learning Objectives
@@ -25,17 +24,18 @@ Lecture 12's map saver needs.
 
    By the end of this lecture, you will be able to:
 
-   - Declare a node's parameters with a type, a range, and a
-     description; set them at start, from a file, and while the node
-     runs.
-   - Define a message, a service, and an action in an interface package,
-     and use the classes colcon generates.
-   - Write a service server and a client that does not block its own
-     executor.
-   - Write an action server that sends feedback and accepts a cancel,
-     and a client that sends a goal and reads the result.
-   - Choose a QoS profile (reliability, durability, depth), and predict
-     whether a publisher and a subscriber connect.
+   - Pass ROS arguments to a node on the command line, and say what
+     ``rclpy.init()`` reads.
+   - Put nodes in namespaces, and remap node and topic names without
+     changing the code.
+   - Set a parameter's value when a node starts, and find it under the
+     node's full name.
+   - Write Python launch files that start many nodes, with arguments,
+     conditions, groups, and includes.
+   - Explain how a single-threaded and a multi-threaded executor run
+     callbacks, and measure the difference.
+   - Choose a mutually exclusive or a reentrant callback group for each
+     callback of a node.
 
 
 .. toctree::
@@ -52,21 +52,20 @@ Next Steps
 ----------
 
 - In the next lecture (**Apr 20**), we will cover
-  :doc:`L11: Coordinate Frames, TF2, and Mobile Robot Control </lectures/lecture11/l11_index>`.
-- **Team Project 1** is due today (**Apr 13**), and **Team Project 2** is
-  posted today, due **Apr 27** (:doc:`Assignments </assignments/index>`).
-- **Quiz 4** is at the start of the next class (**Apr 20**).
+  :doc:`L11: Parameters, Custom Interfaces, Services, and Actions </lectures/lecture11/l11_index>`,
+  and Quality of Service (QoS): reliability, durability, history depth,
+  and when a publisher's and a subscriber's settings are compatible.
+- **Team Project 1** is due next week (**Apr 20**), and **Team Project
+  2** is posted that day (:doc:`Assignments </assignments/index>`).
 - **Pre-work:**
 
-  - Set up the simulation that Lecture 11 uses (Gazebo Harmonic's ROS
-    packages and the ROSbot simulation in the course ROS repository): the
-    steps are on the :ref:`ROS 2 setup page <setup-rosbot>`.
   - ``git pull`` in the
     `ROS repository <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_,
-    build it, and run every executable of ``lecture10/``.
+    build it, and run ``team_launch.py`` and every executable of
+    ``competition_executors``.
   - Complete the Lecture 10 :doc:`Python exercises <l10_exercises>`,
     Exercise 4 included, and the :doc:`self-check quiz <l10_quiz>`.
   - Read the :doc:`Memory reading </reading_material/memory/mem_index>`'s
-    "Objects Live on the Heap" again: a server's battery is one
-    attribute of one node object, seen by every request and changed by
-    each accepted task.
+    "Objects Live on the Heap" again: the threads of one process share
+    its heap, so two callbacks running at the same time see the same
+    node object.
