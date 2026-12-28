@@ -851,7 +851,7 @@ Lecture 7's rules 1 to 6:
      - `Inheritance`_
    * - ``arena.py``
      - ``Arena``
-     - Exercise 4, by you
+     - Exercise 3, by you
 
 Three Relationships in robotics_competition
 -------------------------------------------
@@ -1821,7 +1821,7 @@ Use an ABC when you write the subclasses and they share code. Use a
 protocol to accept classes you did not write, such as a simulator's
 robot.
 
-Exercise 4 on the :doc:`exercises page <l8_exercises>` (after class)
+Exercise 3 on the :doc:`exercises page <l8_exercises>` (after class)
 uses the relationships, inheritance, and polymorphism of this lecture.
 
 

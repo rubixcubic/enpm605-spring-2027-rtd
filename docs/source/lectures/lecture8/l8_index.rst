@@ -66,7 +66,7 @@ Next Steps
   - Run every program in ``lecture8/``, change its values, and predict
     each output before you run it.
   - Complete the Lecture 8 :doc:`Python exercises <l8_exercises>`,
-    Exercise 4 included, and the :doc:`self-check quiz <l8_quiz>`.
+    Exercise 3 included, and the :doc:`self-check quiz <l8_quiz>`.
   - Install ROS 2 Jazzy before the next class, as the
     :doc:`ROS 2 setup page </setup/ros_setup>` says: Lecture 9 runs ROS 2
     from its first section.

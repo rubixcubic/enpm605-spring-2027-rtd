@@ -352,3 +352,18 @@ True/False
    **False**
 
    *Explanation:* It checks only that the names exist. A class whose ``read_m`` takes three extra parameters and returns a string still passes against a protocol with ``read_m(self) -> float``.
+
+
+.. admonition:: Question 15
+   :class: hint
+
+   **True or False:** An object of a class with
+   ``__slots__ = ("x", "y")``, which inherits directly from ``object``,
+   can be given a new attribute ``z``.
+
+.. dropdown:: Answer
+   :class-container: sd-border-success
+
+   **False**
+
+   *Explanation:* The object has no ``__dict__``, so assigning a name not listed in ``__slots__`` raises ``AttributeError``. A base class without ``__slots__`` would bring a ``__dict__`` back.

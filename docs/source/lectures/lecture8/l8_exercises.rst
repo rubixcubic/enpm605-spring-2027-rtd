@@ -2,15 +2,11 @@
 L8: Python Exercises
 ====================================================
 
-Two exercises on Lecture 8, and an optional one. Exercise 1 is done in
-class, and Exercise 2 is for after class. Write each program in the
-``lecture8/`` folder of the course repository. Both import from the
+Three exercises on Lecture 8. Exercises 1 and 2 are done in class, and
+Exercise 3 is for after class. Write each program in the ``lecture8/``
+folder of the course repository. Exercises 2 and 3 import from the
 ``robotics_competition`` package: run them from the ``lecture8/`` folder
-(``uv run ex1_drone.py``), so Python finds the package next to them.
-
-The optional exercise practices ``__slots__``, which the lecture does not
-cover: it sits in the "More detail" box at the end of this page, after
-what you need to read for it.
+(``uv run ex2_drone.py``), so Python finds the package next to them.
 
 .. note::
 
@@ -21,7 +17,96 @@ what you need to read for it.
 ----
 
 
-.. dropdown:: Exercise 1: A Drone Joins a Team
+.. dropdown:: Exercise 1: A Frozen Waypoint with Slots
+    :icon: gear
+    :class-container: sd-border-primary
+    :class-title: sd-font-weight-bold
+
+    **Goal**
+
+    Write a data class that checks its fields, cannot change, can go in
+    a set, and has no ``__dict__``.
+
+    **Tasks**
+
+    .. code-block:: python
+
+       # 1. Write a data class Waypoint with frozen=True and slots=True:
+       #    label (str), x and y (floats, meters).
+       # 2. __post_init__ raises ValueError if label is empty.
+       # 3. Make a = Waypoint("A", 0.0, 0.0) and b = Waypoint("B", 3.0, 4.0).
+       #    Put a, b, and a second Waypoint("A", 0.0, 0.0) in a set; print
+       #    its length and whether a is in it.
+       # 4. Try Waypoint("", 1.0, 1.0) and b.x = 5.0: handle each error and
+       #    print its type and message.
+       # 5. Print hasattr(b, "__dict__") and Waypoint.__slots__.
+       # 6. Print the distance from a to b: math.dist((a.x, a.y), (b.x, b.y)).
+
+    Import with ``from dataclasses import dataclass,
+    FrozenInstanceError``. The coordinates are chosen for this exercise.
+
+    .. dropdown:: Solution
+        :class-container: sd-border-success
+
+        .. code: exercises/ex1_waypoint.py all
+
+        .. code-block:: python
+
+           import math
+           from dataclasses import FrozenInstanceError, dataclass
+
+
+           @dataclass(frozen=True, slots=True)
+           class Waypoint:
+               """A named point on the arena floor, in meters."""
+
+               label: str
+               x: float
+               y: float
+
+               def __post_init__(self) -> None:
+                   if not self.label:
+                       raise ValueError("label must not be empty")
+
+
+           a = Waypoint("A", 0.0, 0.0)
+           b = Waypoint("B", 3.0, 4.0)
+           route = {a, b, Waypoint("A", 0.0, 0.0)}  # The second A equals the first
+           print(len(route), a in route)
+           try:
+               Waypoint("", 1.0, 1.0)
+           except ValueError as err:
+               print("ValueError", err)
+           try:
+               b.x = 5.0
+           except FrozenInstanceError as err:
+               print("FrozenInstanceError", err)
+           print(hasattr(b, "__dict__"), Waypoint.__slots__)
+           print(math.dist((a.x, a.y), (b.x, b.y)))
+
+        .. output: exercises/ex1_waypoint.txt all
+
+        .. code-block:: text
+
+           2 True
+           ValueError label must not be empty
+           FrozenInstanceError cannot assign to field 'x'
+           False ('label', 'x', 'y')
+           5.0
+
+        1. ``frozen=True`` gives the class a ``__hash__``, so waypoints
+           can go in a set. The second ``A`` equals the first (same
+           fields), so the set has 2 items.
+        2. ``__post_init__`` runs after the generated ``__init__`` has
+           set the fields; ``not self.label`` is ``True`` for an empty
+           string.
+        3. ``slots=True`` writes ``__slots__`` from the fields, in their
+           order, and the object has no ``__dict__``.
+        4. From (0.0, 0.0) to (3.0, 4.0): the square root of 3.0² + 4.0²
+           = 25.0 is 5.0 m.
+
+
+.. dropdown:: Exercise 2: A Drone Joins a Team
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
@@ -54,7 +139,7 @@ what you need to read for it.
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex1_drone.py all
+        .. code: exercises/ex2_drone.py all
 
         .. code-block:: python
 
@@ -88,7 +173,7 @@ what you need to read for it.
            for robot in gamma:
                print(robot, isinstance(robot, Robot))
 
-        .. output: exercises/ex1_drone.txt all
+        .. output: exercises/ex2_drone.txt all
 
         .. code-block:: text
 
@@ -112,7 +197,7 @@ what you need to read for it.
            robots.
 
 
-.. dropdown:: Exercise 2: An Arena for the Competition (After Class)
+.. dropdown:: Exercise 3: An Arena for the Competition (After Class)
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
@@ -126,7 +211,7 @@ what you need to read for it.
 
     .. code-block:: python
 
-       # In lecture8/ex2_arena.py, next to robotics_competition/:
+       # In lecture8/ex3_arena.py, next to robotics_competition/:
        # 1. Arena(name, width_m, height_m) keeps its size and a list of
        #    teams made outside it (aggregation).
        # 2. add_team(team) raises ValueError if the team is already in
@@ -146,7 +231,7 @@ what you need to read for it.
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex2_arena.py all
+        .. code: exercises/ex3_arena.py all
 
         .. code-block:: python
 
@@ -203,7 +288,7 @@ what you need to read for it.
            )
            print(hall.ranking())
 
-        .. output: exercises/ex2_arena.txt all
+        .. output: exercises/ex3_arena.txt all
 
         .. code-block:: text
 
@@ -223,13 +308,13 @@ what you need to read for it.
 
 
 
-.. dropdown:: More detail: slots, with an optional exercise
+.. dropdown:: More detail: slots
     :icon: book
 
-    The lecture does not cover ``__slots__``: this box is reading for those who
-    want it. The quiz does not test it, and the exercise at the end of the box is
-    optional. ``__slots__`` lists the only attribute names an object can have,
-    which also makes the object smaller.
+    The lecture shows ``__slots__`` on two slides. This box holds the two
+    programs in full, the measurement, and when to use slots.
+    ``__slots__`` lists the only attribute names an object can have, which
+    also makes the object smaller.
 
     .. rubric:: ``__slots__`` lists the only attribute names an object can have
 
@@ -354,91 +439,3 @@ what you need to read for it.
       ``Point.__slots__``).
     - A subclass without its own ``__slots__`` gets a ``__dict__`` back, and
       with it new attribute names.
-
-    .. dropdown:: Optional exercise: A Frozen Waypoint with Slots
-        :icon: gear
-        :class-container: sd-border-primary
-        :class-title: sd-font-weight-bold
-
-        **Goal**
-
-        Write a data class that checks its fields, cannot change, can go in
-        a set, and has no ``__dict__``.
-
-        **Tasks**
-
-        .. code-block:: python
-
-           # 1. Write a data class Waypoint with frozen=True and slots=True:
-           #    label (str), x and y (floats, meters).
-           # 2. __post_init__ raises ValueError if label is empty.
-           # 3. Make a = Waypoint("A", 0.0, 0.0) and b = Waypoint("B", 3.0, 4.0).
-           #    Put a, b, and a second Waypoint("A", 0.0, 0.0) in a set; print
-           #    its length and whether a is in it.
-           # 4. Try Waypoint("", 1.0, 1.0) and b.x = 5.0: handle each error and
-           #    print its type and message.
-           # 5. Print hasattr(b, "__dict__") and Waypoint.__slots__.
-           # 6. Print the distance from a to b: math.dist((a.x, a.y), (b.x, b.y)).
-
-        Import with ``from dataclasses import dataclass,
-        FrozenInstanceError``. The coordinates are chosen for this exercise.
-
-        .. dropdown:: Solution
-            :class-container: sd-border-success
-
-            .. code: exercises/ex_waypoint.py all
-
-            .. code-block:: python
-
-               import math
-               from dataclasses import FrozenInstanceError, dataclass
-
-
-               @dataclass(frozen=True, slots=True)
-               class Waypoint:
-                   """A named point on the arena floor, in meters."""
-
-                   label: str
-                   x: float
-                   y: float
-
-                   def __post_init__(self) -> None:
-                       if not self.label:
-                           raise ValueError("label must not be empty")
-
-
-               a = Waypoint("A", 0.0, 0.0)
-               b = Waypoint("B", 3.0, 4.0)
-               route = {a, b, Waypoint("A", 0.0, 0.0)}  # The second A equals the first
-               print(len(route), a in route)
-               try:
-                   Waypoint("", 1.0, 1.0)
-               except ValueError as err:
-                   print("ValueError", err)
-               try:
-                   b.x = 5.0
-               except FrozenInstanceError as err:
-                   print("FrozenInstanceError", err)
-               print(hasattr(b, "__dict__"), Waypoint.__slots__)
-               print(math.dist((a.x, a.y), (b.x, b.y)))
-
-            .. output: exercises/ex_waypoint.txt all
-
-            .. code-block:: text
-
-               2 True
-               ValueError label must not be empty
-               FrozenInstanceError cannot assign to field 'x'
-               False ('label', 'x', 'y')
-               5.0
-
-            1. ``frozen=True`` gives the class a ``__hash__``, so waypoints
-               can go in a set. The second ``A`` equals the first (same
-               fields), so the set has 2 items.
-            2. ``__post_init__`` runs after the generated ``__init__`` has
-               set the fields; ``not self.label`` is ``True`` for an empty
-               string.
-            3. ``slots=True`` writes ``__slots__`` from the fields, in their
-               order, and the object has no ``__dict__``.
-            4. From (0.0, 0.0) to (3.0, 4.0): the square root of 3.0² + 4.0²
-               = 25.0 is 5.0 m.
