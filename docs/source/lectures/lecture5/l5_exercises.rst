@@ -2,10 +2,9 @@
 L5: Python Exercises
 ====================================================
 
-Four exercises on Lecture 5. Exercises 1 to 3 are done in class, and
-Exercise 4 is for after class. Write each program in the ``lecture5/``
-folder of the course repository and run it in the course environment, for
-example ``uv run lecture5/ex1_values.py``.
+Four exercises on Lecture 5, all done in class. Write each program in the
+``lecture5/`` folder of the course repository and run it in the course
+environment, for example ``uv run lecture5/ex1_values.py``.
 
 .. note::
 
@@ -199,7 +198,127 @@ example ``uv run lecture5/ex1_values.py``.
            ``wrapper`` is only read, from the enclosing call.
 
 
-.. dropdown:: Exercise 3: Putting It All Together (In Class)
+.. dropdown:: Exercise 3: Callbacks for Two Robots (In Class)
+    :icon: gear
+    :class-container: sd-border-primary
+    :class-title: sd-font-weight-bold
+
+    **Goal**
+
+    Use several sections of the lecture in one program: callbacks, a
+    function factory, ``functools.partial``, and a closure.
+
+    **Tasks**
+
+    .. code-block:: python
+
+       # 1. Write subscribe(topic, callback) and publish(topic, msg),
+       #    as in the lecture.
+       # 2. Write make_filter(min_m, max_m). It returns a function that
+       #    keeps the readings of a scan from min_m to max_m.
+       # 3. Write report(robot, scan). It prints the robot's name, the
+       #    number of valid readings (0.12 to 12.0 m), and the nearest
+       #    one (None when there is none). Subscribe it to
+       #    "/rosbot_01/scan" and "/rosbot_02/scan" with functools.partial.
+       # 4. With a closure, count the scans published on both topics.
+       # 5. Publish these scans, in this order, then print the count
+       #    (values chosen for this exercise):
+       #    "/rosbot_01/scan": [2.5, 0.0, 3.1]
+       #    "/rosbot_02/scan": [14.0, 0.9, 0.3]
+       #    "/rosbot_01/scan": [0.05, 13.0]
+
+    .. dropdown:: Solution
+        :class-container: sd-border-success
+
+        .. code: exercises/ex3_pipeline.py all
+
+        .. code-block:: python
+
+           from functools import partial
+
+           subscribers = {}
+
+
+           # 1. subscribe() and publish()
+           def subscribe(topic, callback):
+               if topic not in subscribers:
+                   subscribers[topic] = []
+               subscribers[topic].append(callback)
+
+
+           def publish(topic, msg):
+               for callback in subscribers.get(topic, []):
+                   callback(msg)
+
+
+           # 2. A factory for range filters
+           def make_filter(min_m, max_m):
+               def keep_valid(scan):
+                   return [r for r in scan if min_m <= r <= max_m]
+
+               return keep_valid
+
+
+           lidar_filter = make_filter(0.12, 12.0)
+
+
+           # 3. One callback, two robots, with partial
+           def report(robot, scan):
+               valid = lidar_filter(scan)
+               nearest = min(valid) if valid else None
+               print(f"{robot}: {len(valid)} valid, nearest {nearest}")
+
+
+           subscribe("/rosbot_01/scan", partial(report, "rosbot_01"))
+           subscribe("/rosbot_02/scan", partial(report, "rosbot_02"))
+
+
+           # 4. A closure that counts every scan published
+           def make_counter():
+               count = 0
+
+               def increment(_scan):
+                   nonlocal count
+                   count += 1
+
+               def total():
+                   return count
+
+               return increment, total
+
+
+           on_any_scan, scans_seen = make_counter()
+           subscribe("/rosbot_01/scan", on_any_scan)
+           subscribe("/rosbot_02/scan", on_any_scan)
+
+           # 5. Publish (scans chosen for this exercise)
+           publish("/rosbot_01/scan", [2.5, 0.0, 3.1])
+           publish("/rosbot_02/scan", [14.0, 0.9, 0.3])
+           publish("/rosbot_01/scan", [0.05, 13.0])
+           print("scans published:", scans_seen())
+
+        .. output: exercises/ex3_pipeline.txt all
+
+        .. code-block:: text
+
+           rosbot_01: 2 valid, nearest 2.5
+           rosbot_02: 2 valid, nearest 0.3
+           rosbot_01: 0 valid, nearest None
+           scans published: 3
+
+        - ``make_filter(0.12, 12.0)`` returns a closure that keeps
+          ``min_m`` and ``max_m``.
+        - ``partial(report, "rosbot_01")`` fills in the name; ``publish()``
+          adds the scan.
+        - ``make_counter()`` returns two functions that share one cell:
+          ``on_any_scan`` adds 1, ``scans_seen`` reads the count. Both
+          topics subscribe ``on_any_scan``, so the count is 3.
+        - The first scan keeps 2.5 and 3.1 (``0.0`` is below 0.12 m); the
+          second keeps 0.9 and 0.3 (``14.0`` is above 12.0 m); the third
+          keeps nothing, so its nearest is ``None``.
+
+
+.. dropdown:: Exercise 4: Putting It All Together (In Class)
     :icon: gear
     :class-container: sd-border-primary
     :class-title: sd-font-weight-bold
@@ -233,7 +352,7 @@ example ``uv run lecture5/ex1_values.py``.
     .. dropdown:: Solution
         :class-container: sd-border-success
 
-        .. code: exercises/ex3_together.py all
+        .. code: exercises/ex4_together.py all
 
         .. code-block:: python
 
@@ -282,7 +401,7 @@ example ``uv run lecture5/ex1_values.py``.
            print(near_report(scan, make_limit(1.0)))
            print(near_report.__name__)
 
-        .. output: exercises/ex3_together.txt all
+        .. output: exercises/ex4_together.txt all
 
         .. code-block:: text
 
@@ -305,123 +424,3 @@ example ``uv run lecture5/ex1_values.py``.
            ``is_near`` keeps 0.9 and 0.3. The key ``lambda r: -r`` sorts the
            farthest first: 0.9, then 0.3.
         5. In centimeters: ``[90.0, 30.0]``.
-
-
-.. dropdown:: Exercise 4: Callbacks for Two Robots (After Class)
-    :icon: gear
-    :class-container: sd-border-primary
-    :class-title: sd-font-weight-bold
-
-    **Goal**
-
-    Use several sections of the lecture in one program: callbacks, a
-    function factory, ``functools.partial``, and a closure.
-
-    **Tasks**
-
-    .. code-block:: python
-
-       # 1. Write subscribe(topic, callback) and publish(topic, msg),
-       #    as in the lecture.
-       # 2. Write make_filter(min_m, max_m). It returns a function that
-       #    keeps the readings of a scan from min_m to max_m.
-       # 3. Write report(robot, scan). It prints the robot's name, the
-       #    number of valid readings (0.12 to 12.0 m), and the nearest
-       #    one (None when there is none). Subscribe it to
-       #    "/robot_1/scan" and "/robot_2/scan" with functools.partial.
-       # 4. With a closure, count the scans published on both topics.
-       # 5. Publish these scans, in this order, then print the count
-       #    (values chosen for this exercise):
-       #    "/robot_1/scan": [2.5, 0.0, 3.1]
-       #    "/robot_2/scan": [14.0, 0.9, 0.3]
-       #    "/robot_1/scan": [0.05, 13.0]
-
-    .. dropdown:: Solution
-        :class-container: sd-border-success
-
-        .. code: exercises/ex4_pipeline.py all
-
-        .. code-block:: python
-
-           from functools import partial
-
-           subscribers = {}
-
-
-           # 1. subscribe() and publish()
-           def subscribe(topic, callback):
-               if topic not in subscribers:
-                   subscribers[topic] = []
-               subscribers[topic].append(callback)
-
-
-           def publish(topic, msg):
-               for callback in subscribers.get(topic, []):
-                   callback(msg)
-
-
-           # 2. A factory for range filters
-           def make_filter(min_m, max_m):
-               def keep_valid(scan):
-                   return [r for r in scan if min_m <= r <= max_m]
-
-               return keep_valid
-
-
-           lidar_filter = make_filter(0.12, 12.0)
-
-
-           # 3. One callback, two robots, with partial
-           def report(robot, scan):
-               valid = lidar_filter(scan)
-               nearest = min(valid) if valid else None
-               print(f"{robot}: {len(valid)} valid, nearest {nearest}")
-
-
-           subscribe("/robot_1/scan", partial(report, "robot_1"))
-           subscribe("/robot_2/scan", partial(report, "robot_2"))
-
-
-           # 4. A closure that counts every scan published
-           def make_counter():
-               count = 0
-
-               def increment(_scan):
-                   nonlocal count
-                   count += 1
-
-               def total():
-                   return count
-
-               return increment, total
-
-
-           on_any_scan, scans_seen = make_counter()
-           subscribe("/robot_1/scan", on_any_scan)
-           subscribe("/robot_2/scan", on_any_scan)
-
-           # 5. Publish (scans chosen for this exercise)
-           publish("/robot_1/scan", [2.5, 0.0, 3.1])
-           publish("/robot_2/scan", [14.0, 0.9, 0.3])
-           publish("/robot_1/scan", [0.05, 13.0])
-           print("scans published:", scans_seen())
-
-        .. output: exercises/ex4_pipeline.txt all
-
-        .. code-block:: text
-
-           robot_1: 2 valid, nearest 2.5
-           robot_2: 2 valid, nearest 0.3
-           robot_1: 0 valid, nearest None
-           scans published: 3
-
-        - ``make_filter(0.12, 12.0)`` returns a closure that keeps
-          ``min_m`` and ``max_m``.
-        - ``partial(report, "robot_1")`` fills in the name; ``publish()``
-          adds the scan.
-        - ``make_counter()`` returns two functions that share one cell:
-          ``on_any_scan`` adds 1, ``scans_seen`` reads the count. Both
-          topics subscribe ``on_any_scan``, so the count is 3.
-        - The first scan keeps 2.5 and 3.1 (``0.0`` is below 0.12 m); the
-          second keeps 0.9 and 0.3 (``14.0`` is above 12.0 m); the third
-          keeps nothing, so its nearest is ``None``.
