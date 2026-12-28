@@ -110,7 +110,7 @@ ROS 2's message for it, with its comments removed:
 is a quaternion, four numbers; its defaults, w = 1 and the rest 0, mean
 "no turn".
 
-.. figure:: /_static/images/l11/body_axes.svg
+.. figure:: /_static/images/l12/body_axes.svg
    :alt: Seen from above. Tag 1: the odom frame at the bottom left, its x axis to the right and its y axis up, in gray. A two-wheeled robot stands at position (x, y), shown by dashed lines to odom's axes, facing 30 degrees to the left of odom's x. Its own frame: tag 2, x points forward; tag 3, y points to its left; z points up, out of the page, drawn as a dot in a circle. Tag 4: the yaw, an arc from a dashed line parallel to odom's x to the robot's x, counterclockwise.
    :width: 60%
 
@@ -266,7 +266,7 @@ Gazebo Harmonic and RViz2
 Gazebo Simulates; the Bridge Turns It into Topics
 -------------------------------------------------
 
-.. figure:: /_static/images/l11/sim_graph.svg
+.. figure:: /_static/images/l12/sim_graph.svg
    :alt: A graph of the simulation. Tag 1: a box, Gazebo, holding two boxes, DiffDrive and lidar. A dashed line labeled gz joins Gazebo to tag 2, the node ros_gz_bridge. The bridge publishes the topics /odom, /scan and /tf, and subscribes to /cmd_vel. It also publishes /joint_states, to which tag 3, the node robot_state_publisher, subscribes; it publishes /tf, /tf_static and /robot_description. On the right, the node go_to_goal publishes /cmd_vel and subscribes to /odom, and tag 4, the node rviz2, subscribes to /odom, /scan, /tf, /tf_static and /robot_description.
    :width: 95%
 
@@ -690,7 +690,7 @@ The Differential Drive Model
 Two Wheels on One Axle
 ----------------------
 
-.. figure:: /_static/images/l11/diff_drive.svg
+.. figure:: /_static/images/l12/diff_drive.svg
    :alt: Seen from above, a two-wheeled robot faces right. Its left wheel is at the top and its right wheel at the bottom. Three arrows point right, drawn to scale: tag 1, a short one from the left wheel; tag 3, a middle one, v, from the middle of the axle; tag 2, a long one from the right wheel. Tag 4: a curved arrow, the turn rate omega, around the middle of the axle, counterclockwise. Tag 5: L, the distance between the two wheels. A dashed line goes up from the axle to a dot, the center of the circle the robot drives on (tag 6), at distance R; a second dashed line through the three arrow tips meets it at that dot.
    :width: 55%
 
@@ -1020,7 +1020,7 @@ A Proportional Controller
 Feedback: Measure, Compare, Command
 -----------------------------------
 
-.. figure:: /_static/images/l11/p_loop.svg
+.. figure:: /_static/images/l12/p_loop.svg
    :alt: A feedback loop, left to right. Tag 1: a box, goal. An arrow goes to a dashed box, the node go_to_goal, which holds two boxes: errors(), tag 2, which gives rho and alpha, and _control(), tag 3, which gives v and omega. An arrow goes from _control() through the topic /cmd_vel to tag 4, a box: Gazebo, the robot. From Gazebo an arrow goes down and back left through the topic /odom, tag 5, up into errors().
    :width: 95%
 
@@ -1038,7 +1038,7 @@ smaller. That loop is **feedback**.
 Two Errors: Distance and Heading
 --------------------------------
 
-.. figure:: /_static/images/l11/goal_errors.svg
+.. figure:: /_static/images/l12/goal_errors.svg
    :alt: Seen from above, in the odom frame, whose x and y axes are drawn at the top left. A robot at the bottom left faces slightly up from the right. Tag 1: the goal, a dot at the top right. Tag 2: rho, a straight line from the robot to the goal. Tag 3: dx and dy, dashed lines along odom's x and y from the robot to the goal. Tag 4: the yaw, an arc from a dashed line parallel to odom's x to the robot's x axis. Tag 5: alpha, an arc from the robot's x axis to the line toward the goal.
    :width: 60%
 
@@ -1258,7 +1258,7 @@ Coordinate Frames
 One Robot, Three Frames
 -----------------------
 
-.. figure:: /_static/images/l11/frames_top.svg
+.. figure:: /_static/images/l12/frames_top.svg
    :alt: Seen from above, to scale. At the bottom left, the odom frame's x and y axes. A robot on its way, slightly up and to the right of odom, facing up and to the right, with its own axes, labeled base_footprint. Further up and right, the goal frame's axes, labeled goal, and to its right a box, the task site. Tag 1: an arrow from odom to base_footprint. Tag 2: an arrow from odom to goal. Tag 3: a dashed arrow from base_footprint to goal.
    :width: 65%
 
@@ -1335,7 +1335,7 @@ link, from that file:
    odom -> base_footprint 27.979
    odom -> base_footprint 28.005
 
-.. figure:: /_static/images/l11/frame_tree.svg
+.. figure:: /_static/images/l12/frame_tree.svg
    :alt: A tree of coordinate frames, drawn left to right. odom points to base_footprint (tag 1), which points to base_link. base_link points to seven frames: wheel_left_link and wheel_right_link (tag 2), base_scan, imu_link, camera_link (with four more frames under it), caster_back_left_link and caster_back_right_link. Tag 3 marks the fixed link from base_footprint to base_link. A dashed arrow from odom points down to a dashed box, goal (tag 4).
    :width: 95%
 

@@ -676,7 +676,7 @@ Lecture 7's rules 1 to 6:
 Three Relationships in robotics_competition
 -------------------------------------------
 
-.. figure:: /_static/images/l7/relationships_uml.svg
+.. figure:: /_static/images/l8/relationships_uml.svg
    :alt: A UML class diagram with four class boxes: Team, Robot and Sensor in a row, and Task below Team. Tag 1: a line from Team to Robot with a hollow diamond at Team and 0..3 at Robot. Tag 2: a line from Robot to Sensor with a filled diamond at Robot and 0..* at Sensor. Tag 3: a line from Team down to Task with an open arrowhead at Task and 0..* at Task.
    :width: 85%
 
@@ -957,7 +957,7 @@ A Subclass Is a Kind of Its Base Class
 - In Lecture 9, every ROS 2 node you write is a subclass of ``rclpy``'s
   ``Node``.
 
-.. figure:: /_static/images/l7/inheritance_uml.svg
+.. figure:: /_static/images/l8/inheritance_uml.svg
    :alt: A UML class diagram. Tag 1, at the top: the class Robot with plus battery: int; plus DRAIN_PCT_PER_MIN = 2, underlined; plus perform_task(task, minutes): bool; plus from_dict(config): Robot, underlined. Below it, two classes, each with a line up to a hollow triangle at Robot's bottom edge. Tag 2: Scout with plus DRAIN_PCT_PER_MIN = 1, underlined; plus max_speed_mps: float; plus drive_time(distance_m): float. Tag 3: Hauler with plus DRAIN_PCT_PER_MIN = 3, underlined; plus payload_kg: float; plus __str__(): str.
    :width: 85%
 

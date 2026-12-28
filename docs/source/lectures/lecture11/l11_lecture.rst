@@ -43,7 +43,7 @@ Parameters
 ====================================================
 
 Where Lecture 10 Stopped
------------------------
+------------------------
 
 Lecture 10 set ``max_speed_mps`` on ``parameter_blackboard``, a demo node
 that keeps any parameter it is given. Lecture 9's scout writes its speed
@@ -930,7 +930,7 @@ Services
 A Service Is a Request and a Reply
 ----------------------------------
 
-.. figure:: /_static/images/l10/service_call.svg
+.. figure:: /_static/images/l11/service_call.svg
    :alt: Two nodes, task_client on the left and task_server on the right. Above them, the service name /assign_task. Tag 1: an arrow from task_client to task_server, the request. Tag 2: an arrow from task_server back to task_client, the reply.
    :width: 90%
 
@@ -1292,7 +1292,7 @@ receive any indication that the service is blocked." rclpy's docstring
 of ``Client.call()``: "Do not call this method in a callback, or a
 deadlock or timeout may occur."
 
-.. figure:: /_static/images/l10/deadlock.svg
+.. figure:: /_static/images/l11/deadlock.svg
    :alt: Two time lanes, time going right along an arrow at the bottom. The top lane, task_requester, holds one long bar that starts at tag 1 and runs off the right edge: the timer callback, waiting in call(). The bottom lane, task_server, holds a short bar, tag 2, with an arrow to it from the start of the long bar and an arrow from it back up to a small dashed box, tag 3, under the long bar: the reply, waiting.
    :width: 90%
 
@@ -1381,7 +1381,7 @@ While ``drive_server`` runs, the hidden services and topics under
    /drive_to_goal/_action/feedback [competition_interfaces/action/DriveToGoal_FeedbackMessage]
    /drive_to_goal/_action/status [action_msgs/msg/GoalStatusArray]
 
-.. figure:: /_static/images/l10/action_parts.svg
+.. figure:: /_static/images/l11/action_parts.svg
    :alt: The node drive_client on the left and the node drive_server on the right. Between them, the names under /drive_to_goal. Tag 1: three services, _action/send_goal, _action/cancel_goal and _action/get_result, each with an arrow from drive_client to it and from it to drive_server. Tag 2: two topics, _action/feedback and _action/status, each with an arrow from drive_server to it and from it to drive_client.
    :width: 90%
 

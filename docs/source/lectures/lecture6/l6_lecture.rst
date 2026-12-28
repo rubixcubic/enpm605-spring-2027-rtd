@@ -151,7 +151,7 @@ Every Item of an Array Has the Same Data Type
 An Array Stores the Numbers Side by Side
 ----------------------------------------
 
-.. figure:: /_static/images/l5/list_vs_array.svg
+.. figure:: /_static/images/l6/list_vs_array.svg
    :alt: Two parts. Tag 1: a Python list is a block of slots; each slot holds a reference, drawn as an arrow, to a separate float object (0.0, 1.0, 2.0) somewhere else on the heap. Tag 2: a NumPy array of float64 is one block in which the numbers 0.0, 1.0, 2.0, 3.0 sit side by side, with no separate objects.
    :width: 80%
 
@@ -754,7 +754,7 @@ axis Says Which Way a Reduction Runs
    [1.375  0.5    0.3925]
    [0.  1.  2.  2.5]
 
-.. figure:: /_static/images/l5/axis.svg
+.. figure:: /_static/images/l6/axis.svg
    :alt: A 4 by 3 grid of poses: rows 0.0 0.0 0.00; 1.0 0.0 0.00; 2.0 0.5 0.46; 2.5 1.5 1.11. Tag 1: an arrow runs down each column to a row of three means below the grid, 1.375, 0.5 and 0.3925 (axis=0). Tag 2: an arrow runs along each row to a column of four maxima at the right, 0.0, 1.0, 2.0 and 2.5 (axis=1).
    :width: 60%
 
@@ -907,7 +907,7 @@ A Column against a Row Gives a Table
     [4.5 2.5 1.5 0.5]]
    [0 1 3]
 
-.. figure:: /_static/images/l5/broadcasting.svg
+.. figure:: /_static/images/l6/broadcasting.svg
    :alt: Three 3 by 4 grids. Tag 1, robots_x, shape (3, 1): the column 0.0, 2.5, 5.5, with faded copies of it in the other three columns. Tag 2, goals_x, shape (4,): the row 1.0, 3.0, 4.0, 6.0, with faded copies of it in the other two rows. A minus sign between them and an arrow to tag 3, dist, shape (3, 4), the absolute differences: rows 1.0 3.0 4.0 6.0; 1.5 0.5 1.5 3.5; 4.5 2.5 1.5 0.5.
    :width: 100%
 
@@ -1108,7 +1108,7 @@ Two Checks That a Matrix Is a Rotation
 The World Frame and the Robot's Frame
 -------------------------------------
 
-.. figure:: /_static/images/l5/frames.png
+.. figure:: /_static/images/l6/frames.png
    :alt: A plot in the world frame, x across and y up, in meters, at equal scales, from -0.5 to 4 and from -0.5 to 2.5. Tag 1: the world frame at the origin, two black arrows labeled x, pointing right, and y, pointing up. Tag 2: a gray dashed arrow, t, from the origin to the robot at (2.0, 1.0). Tag 3: the robot's frame at (2.0, 1.0), two blue arrows labeled x and y, turned 30 degrees counterclockwise: x points up and to the right, y up and to the left. Tag 4: an orange dot, the point p, at about (3.3, 1.75), on the line of the robot's x axis.
    :width: 70%
 
@@ -1289,7 +1289,7 @@ The Fields of a LaserScan Message
 Reading i Is at angle_min + i × angle_increment
 -----------------------------------------------
 
-.. figure:: /_static/images/l5/scan_layout.svg
+.. figure:: /_static/images/l6/scan_layout.svg
    :alt: Not to scale. Tag 1: the robot at the center, a triangle facing right, with its x axis pointing right and its y axis pointing up. Four dashed rays leave the robot, each labeled with its index: 0 pointing backward (left), 90 pointing down (the robot's right), 180 pointing ahead (right), 270 pointing up (the robot's left). Tag 2: an arc from the x axis, counterclockwise, to one more ray at about 40 degrees, the angle theta_i of reading i. Tag 3: that ray, whose length is the range r_i. Tag 4: a dot at its end, the point the reading hit.
    :width: 50%
 
@@ -1685,7 +1685,7 @@ Drawing the Path and the GPS Fixes
 - ``tag()`` and ``save()`` come from ``lecture6/plots.py`` (`Saving a
   Figure, or Showing It in a Window`_).
 
-.. figure:: /_static/images/l5/trajectory.png
+.. figure:: /_static/images/l6/trajectory.png
    :alt: A plot with x in meters across and y in meters up, at equal scales. Tag 1: a blue line, the path, runs right along y = 0 from x = 0 to about 2.5 m, curves left through a quarter turn, and runs up near x = 3.7 m to y = 4.3 m. Tag 2: orange dots, one GPS fix per second, scattered within about 0.3 m of the line. Tag 3: a black square at the start, near (0, 0).
    :width: 60%
 
@@ -1739,7 +1739,7 @@ Drawing the Scan from Above
 - ``"."`` draws small dots: one per valid reading. ``">"`` is a triangle
   that points along +x: the robot faces that way.
 
-.. figure:: /_static/images/l5/scan_top.png
+.. figure:: /_static/images/l6/scan_top.png
    :alt: A plot of the scan from above, in the robot's frame: x straight ahead of the robot and y to its left, in meters, at equal scales. Blue dots trace the walls of a rectangle turned about 30 degrees clockwise, from about x = -2.2 to 7.7 m and y = -3.8 to 5.3 m. Tag 4: the robot, a black triangle at (0, 0) pointing toward +x. Tag 1: an orange dot, the nearest valid reading, at about (-0.4, -0.9), on the wall behind the robot to its right. Tag 2: a short arc of dots near (2.5, -0.4), the pillar. Tag 3: a gap with no dots in the far wall, near (5.5, 2.6), the doorway.
    :width: 60%
 
@@ -1792,7 +1792,7 @@ The Same Scan as a Graph: Range against Angle
   line through them: the line breaks there.
 - ``ax.set_xticks()`` puts a tick every 60°, from −180° to 180°.
 
-.. figure:: /_static/images/l5/scan_graph.png
+.. figure:: /_static/images/l6/scan_graph.png
    :alt: A graph, not a map: range in meters up, from 0.6 to 8, against angle in degrees across, from -180 to 180. A blue line starts near 2 m at -180 degrees, falls to its lowest point, about 1 m, near -120 degrees, rises to about 6 m near -40 degrees, drops in a narrow dip to about 2.4 m between about -15 and -2 degrees (tag 2, the pillar), peaks near 7.8 m at about 10 degrees, breaks off between about 20 and 30 degrees (tag 3, the doorway), falls to about 5 m near 60 degrees, has a corner near 5.4 m at 80 degrees, and falls to about 2 m from 140 to 180 degrees. Tag 1: an orange dot at the lowest point, -115 degrees and 0.98 m.
    :width: 60%
 

@@ -578,7 +578,7 @@ A Closure Keeps the Names of Its Enclosing Call
 Where Each Counter Keeps Its count
 ----------------------------------
 
-.. figure:: /_static/images/l4/closure_cell.svg
+.. figure:: /_static/images/l5/closure_cell.svg
    :alt: Two rows. Tag 1: the name scans has an arrow to a function object increment; its __closure__ has an arrow to a cell for count, which has an arrow to the int 4. Tag 2: the name images has an arrow to another function object increment, whose cell for count has an arrow to the int 1.
    :width: 90%
 
@@ -810,7 +810,7 @@ three things, in this order:
 The Names After drive_time = log_calls(drive_time)
 --------------------------------------------------
 
-.. figure:: /_static/images/l7/decorator_rebind.svg
+.. figure:: /_static/images/l5/decorator_rebind.svg
    :alt: Tag 1: a gray box, the module's namespace, holds the name drive_time. It has an arrow to a red box, a function object named wrapper. Tag 2: the wrapper's __closure__ has an arrow down to a cell object for the name func. The cell has an arrow to tag 3: a function object named drive_time, the function that def drive_time made.
    :width: 70%
 

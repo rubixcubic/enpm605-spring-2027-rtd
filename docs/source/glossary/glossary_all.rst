@@ -507,7 +507,7 @@ L9: ROS 2 Foundations
 .. _g-l10:
 
 L10: Launch Files, Namespaces, Remapping, and Executors
-======================================================
+=======================================================
 
 .. glossary::
 

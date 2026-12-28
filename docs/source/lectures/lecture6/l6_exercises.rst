@@ -377,7 +377,7 @@ run them from that folder, for example ``uv run ex3_scan.py``.
            saved plots/scan_world.png
            336 of 349 points
 
-        .. figure:: /_static/images/l5/scan_world.png
+        .. figure:: /_static/images/l6/scan_world.png
            :alt: A plot in the world frame, x across and y up, in meters, at equal scales. A gray rectangle from (0, 0) to (8, 6) marks the walls. Blue dots, the valid readings, lie on the walls, with a gap in the top wall from x = about 4.9 to 6.0 m (the doorway) and a short arc of dots near (4.3, 2.0) (the pillar). A black dot at (2.0, 1.0) with a short black arrow pointing up and to the right at 30 degrees is the robot and its heading. An orange dot at about (2.1, 0.0), on the bottom wall, is the nearest valid reading.
            :width: 60%
 

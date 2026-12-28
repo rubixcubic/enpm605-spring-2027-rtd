@@ -275,7 +275,7 @@ name, so robot1's topic is ``/robot1/battery``. ``/rosout`` and
 Each Robot Has Its Own Topic
 ----------------------------
 
-.. figure:: /_static/images/l9/namespaces.svg
+.. figure:: /_static/images/l10/namespaces.svg
    :alt: Two dashed boxes, one above the other, each a namespace. Tag 1: the box /robot1 holds the node battery_publisher, an arrow to the topic battery, and an arrow from battery to the node battery_monitor. Tag 2: the box /robot2 holds the same two nodes and the same topic.
    :width: 90%
 
@@ -446,7 +446,7 @@ is unchanged.
 How the Rule Matched
 --------------------
 
-.. figure:: /_static/images/l9/remap.svg
+.. figure:: /_static/images/l10/remap.svg
    :alt: A dashed box, the namespace /robot2, holds the node battery_publisher with an arrow to the topic battery. Below the box, outside it, the node robot2_watch, tag 1, gets an arrow from battery. Next to that arrow, tag 2, the rule battery:=/robot2/battery.
    :width: 75%
 
@@ -1167,7 +1167,7 @@ Including a Launch File
 Running the Team
 ----------------
 
-.. figure:: /_static/images/l9/launch_tree.svg
+.. figure:: /_static/images/l10/launch_tree.svg
    :alt: A tree of launch files. Tag 1: the box team_launch.py, with arrows down to two boxes. Tag 2: robot_launch.py with robot:=robot2 and with_monitor:=false, with an arrow down to a dashed box, the namespace /robot2, holding the node battery_publisher. Tag 3: robot_launch.py with robot:=robot1, with an arrow down to the dashed box /robot1, holding the nodes battery_publisher and battery_monitor.
    :width: 75%
 
@@ -1474,7 +1474,7 @@ Single-Threaded: The Check Waits for the Plan
 When Each Callback Ran
 ----------------------
 
-.. figure:: /_static/images/l9/timeline.svg
+.. figure:: /_static/images/l10/timeline.svg
    :alt: A timeline from 0.6 s to 2.6 s after the node was made, in two panels. In each, the top row shows each plan as a bar and the bottom row each safety check as a tick. Tag 1, single-threaded: plans run from 1.00 to 1.52 s and from 2.00 to 2.50 s; no check runs during a plan, and the longest time between two checks is 0.62 s. Tag 2, multi-threaded, each timer in its own callback group: plans run from 1.00 to 1.50 s and from 2.00 to 2.50 s; the ticks go on during each plan, and the longest time between two checks is 0.10 s.
    :width: 100%
 

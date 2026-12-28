@@ -267,7 +267,7 @@ Not every noun becomes a class:
 Step 4: A UML Class Box for Robot
 ---------------------------------
 
-.. figure:: /_static/images/l6/uml_robot.svg
+.. figure:: /_static/images/l7/uml_robot.svg
    :alt: A UML class box with three compartments. Tag 1, the top: the class name Robot. Tag 2, the middle: the attributes, one per line: plus name: str, marked readOnly in braces; plus battery: int; plus slash status: str; plus total_robots: int, underlined. Tag 3, the bottom: the operations: plus perform_task(task: str, minutes: int): bool; plus recharge().
    :width: 70%
 
@@ -443,7 +443,7 @@ A Method Call Passes the Object as self
 - ``hauler`` lost 20% (10 minutes), from 60% to 40%, then
   ``recharge()`` set it to 100%.
 
-.. figure:: /_static/images/l6/self_binding.svg
+.. figure:: /_static/images/l7/self_binding.svg
    :alt: Tag 1: a gray box, the module's namespace, holds the name scout. Tag 2: a gray box, the namespace of the call perform_task, holds the names self, task and minutes. Tag 3: a red box, a Robot object, holds its own names name and battery, with arrows to a str object 'Scout' and an int object 100. Both scout and self have arrows to the Robot object. task has an arrow to a str object 'pick widget', and minutes to an int object 5.
    :width: 70%
 
@@ -557,7 +557,7 @@ A Class Attribute Is Shared by Every Object
 Python Looks in the Object First, Then in Its Class
 ---------------------------------------------------
 
-.. figure:: /_static/images/l6/class_lookup.svg
+.. figure:: /_static/images/l7/class_lookup.svg
    :alt: A gray box at the left, the module's namespace, holds the names scout and Robot. Tag 1: scout has an arrow to a red box, a Robot object, that holds its own names name and battery, with arrows to a str object 'Scout' and an int object 100. Tag 2: Robot has an arrow to a red box, the class object, of type type, that holds the names total_robots, with an arrow to an int object 2, and __init__, with an arrow to a function object. Tag 3: a dashed arrow from the Robot object down to the class object: the object's link to its class.
    :width: 70%
 

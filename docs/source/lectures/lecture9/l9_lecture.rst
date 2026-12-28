@@ -161,7 +161,7 @@ A Process Is a Running Program with Its Own Memory
 A Monolithic Design: One Program Does Everything
 ------------------------------------------------
 
-.. figure:: /_static/images/l8/monolithic.svg
+.. figure:: /_static/images/l9/monolithic.svg
    :alt: Tag 1: a large gray box, one process, labeled robot_program.py: one program, one process. Inside it, four white boxes in a row, tag 2 next to the first: lidar driver, battery check, task planner and motor control, with an arrow from each box to the next.
    :width: 90%
 
@@ -176,7 +176,7 @@ A Monolithic Design: One Program Does Everything
 A Distributed Design: One Node per Job
 --------------------------------------
 
-.. figure:: /_static/images/l8/distributed.svg
+.. figure:: /_static/images/l9/distributed.svg
    :alt: A graph of four nodes, drawn as ellipses, and three topics, drawn as gray rectangles. Tag 1 marks the node lidar, tag 2 the topic /scan. Arrows: lidar to /scan, /scan to planner, planner to /cmd_vel, /cmd_vel to motors, battery to /battery, and /battery to planner.
    :width: 90%
 
@@ -310,7 +310,7 @@ constants):
 The Layers Under a Python Node
 ------------------------------
 
-.. figure:: /_static/images/l8/layers.svg
+.. figure:: /_static/images/l9/layers.svg
    :alt: Five boxes stacked from top to bottom, joined by arrows going down. Tag 1: battery_publisher.py, your node. Tag 2: rclpy, Python client library. Tag 3: rcl, C library: rclpy and rclcpp. Tag 4: rmw_fastrtps_cpp, ROS middleware interface. Tag 5: Fast DDS, sends the messages on the network.
    :width: 55%
 
@@ -480,7 +480,7 @@ Terminal 3, while both run:
 One Topic, Many Subscribers or Many Publishers
 ----------------------------------------------
 
-.. figure:: /_static/images/l8/patterns.svg
+.. figure:: /_static/images/l9/patterns.svg
    :alt: Two graphs, nodes drawn as ellipses and topics as gray rectangles. Tag 1: the node battery_publisher has an arrow to the topic /battery, which has arrows to two nodes, battery_monitor and low_battery_alarm. Tag 2: three nodes, talker, listener and battery_monitor, each have an arrow to the topic /rosout.
    :width: 85%
 
