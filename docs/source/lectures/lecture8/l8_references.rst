@@ -11,11 +11,12 @@ References
 
         **ENPM605 L8: Object-Oriented Programming, Part II**
 
-        Covers decorators, from ``@property`` to decorators that take an
-        argument, with ``functools.wraps``; class methods and static
-        methods; data classes, ``__post_init__`` checks, and frozen data
-        classes; ``__slots__`` and the memory it saves; composition,
-        aggregation, and association in the robotics competition;
+        Covers decorators: ``@property`` written without the ``@`` line,
+        a decorator that takes an argument, and the decorators of this
+        course in one table; class methods and static methods; data
+        classes, ``__post_init__`` checks, and frozen data classes;
+        ``__slots__`` and the memory it saves; composition, aggregation,
+        and association in the robotics competition;
         inheritance with ``super()``, overriding, and the method
         resolution order; polymorphism and duck typing; abstract base
         classes; and protocols checked with mypy.

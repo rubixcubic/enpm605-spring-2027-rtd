@@ -311,8 +311,8 @@ folder of the course repository. Exercises 2 and 3 import from the
 .. dropdown:: More detail: slots
     :icon: book
 
-    The lecture shows ``__slots__`` on two slides. This box holds the two
-    programs in full, the measurement, and when to use slots.
+    You see ``__slots__`` in class, in the Data Classes section. This box
+    holds the two programs in full, the measurement, and when to use slots.
     ``__slots__`` lists the only attribute names an object can have, which
     also makes the object smaller.
 
@@ -351,7 +351,7 @@ folder of the course repository. Exercises 2 and 3 import from the
        1.5 0.0 False
 
     - The reference: "Attempts to assign to an unlisted variable name raises
-      ``AttributeError``." Lecture 7's misspelled ``batery`` made a new
+      ``AttributeError``". Lecture 7's misspelled ``batery`` made a new
       attribute; here ``thetta`` is refused.
     - The object has no ``__dict__``, so ``vars(p)`` raises ``TypeError``.
 
@@ -430,7 +430,7 @@ folder of the course repository. Exercises 2 and 3 import from the
       ``__dict__``. `What's New in Python 3.11
       <https://docs.python.org/3.12/whatsnew/3.11.html#whatsnew311-faster-cpython-misc>`_:
       "Objects now require less memory due to lazily created object
-      namespaces."
+      namespaces".
 
     When to use slots:
 

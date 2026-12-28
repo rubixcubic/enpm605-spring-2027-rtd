@@ -1,20 +1,21 @@
 ====================================================
-L4: Functions
+L4: Functions, Part I
 ====================================================
 
 Overview
 --------
 
-This lecture covers functions, from writing and calling them to passing
-them around as values. It starts with ``def``, ``return``, and what a
-call does with a frame, then covers every kind of argument, where Python
-looks for a name, and what a call can do to the caller's objects. It
-adds type hints checked with mypy, and recursion over a tree of
-coordinate frames. It ends with functions as values: key functions,
-lambda functions, closures, callbacks (the pattern ROS 2 uses for
-subscriptions and timers), and ``functools.partial``. The examples come
-from robots: lidar scans, drive times, battery levels, waypoints, and
-topics.
+This lecture is the first of two on functions. It starts with ``def``,
+``return``, and what a call does with a frame, then covers names and
+docstrings, and ``pass`` and ``...`` as the body of a function you have
+not written yet. It covers every kind of argument, where Python looks
+for a name, and what a call can do to the caller's objects. It adds type
+hints checked with mypy, and recursion over a tree of coordinate frames.
+It ends with one program that uses all of these: a patrol report for
+three robots. The examples come from robots: lidar scans, drive times,
+battery levels, waypoints, and coordinate frames. Lecture 5 continues
+with functions as values. **Quiz 1** takes the first 20 minutes of this
+class.
 
 
 .. admonition:: Learning Objectives
@@ -32,8 +33,8 @@ topics.
      (pass-by-assignment).
    - Add type hints, and check them with a type checker.
    - Write recursive functions with a base case.
-   - Use functions as values: key functions, lambda functions, closures,
-     callbacks, and ``functools.partial``.
+   - Use all of these together in one program: a patrol report for three
+     robots.
 
 
 .. toctree::
@@ -50,7 +51,7 @@ Next Steps
 ----------
 
 - In the next lecture (**Mar 2**), we will cover
-  :doc:`L6: NumPy and Matplotlib for Robotics </lectures/lecture6/l6_index>`.
+  :doc:`L5: Functions, Part II </lectures/lecture5/l5_index>`.
 - **Assignment 1** is due on **Mar 2**
   (:doc:`Assignments </assignments/index>`). AI tools are not permitted
   for it.
@@ -58,8 +59,5 @@ Next Steps
 
   - Run every program in ``lecture4/``, change its values, and predict
     each output before you run it.
-  - Complete the Lecture 4 :doc:`Python exercises <l4_exercises>` and
-    :doc:`self-check quiz <l4_quiz>`.
-  - Read the :doc:`Memory reading </reading_material/memory/mem_index>`,
-    "Measuring Memory": a list of floats against a NumPy array.
-    Lecture 6 builds on it.
+  - Complete the Lecture 4 :doc:`Python exercises <l4_exercises>`,
+    Exercise 5 included, and the :doc:`self-check quiz <l4_quiz>`.

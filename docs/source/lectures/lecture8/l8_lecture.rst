@@ -8,7 +8,7 @@ Run each one from the root of the repository, for example:
 
 .. code-block:: bash
 
-   uv run lecture8/decorator_demo.py
+   uv run lecture8/property_by_hand.py
 
 Every output on this page was printed by running the program in the
 course environment (``.venv``, what ``uv run`` uses): Python 3.12.3 on
@@ -18,13 +18,17 @@ speeds) are chosen for the examples.
 
 This lecture continues Lecture 7's robotics competition. Its classes are
 in the package ``lecture8/robotics_competition/``: ``robot.py`` (Lecture
-6's ``Robot``, with four changes), ``sensor.py``, ``task.py``,
+7's ``Robot``, with four changes), ``sensor.py``, ``task.py``,
 ``team.py``, ``scout.py``, and ``hauler.py``. The whole files are at the
 end of this page.
 
 
 Decorators
 ====================================================
+
+You wrote decorators of your own in :doc:`Lecture 5
+<../lecture5/l5_lecture>`. Lecture 7's ``@property`` is one, and so
+are several decorators this lecture adds.
 
 @property, Written Without the @ Line
 -------------------------------------
@@ -63,214 +67,8 @@ Decorators
   ``property`` object; the assignment binds ``name`` in the class to it.
   ``scout.name`` then runs the function.
 - Lecture 7's ``@property`` line above ``def name`` does the same
-  assignment. A function used this way is a **decorator**.
-
-A Decorator Takes a Function and Returns a New One
---------------------------------------------------
-
-.. code: lecture8/decorator_demo.py all
-
-.. code-block:: python
-   :caption: lecture8/decorator_demo.py
-
-   """A decorator: a function that takes a function and returns one."""
-
-
-   def log_calls(func):
-       print(f"Decorating {func.__name__}")  # Runs once, when applied
-
-       def wrapper(distance_m, speed_mps):
-           print(f"Calling {func.__name__}{(distance_m, speed_mps)}")
-           result = func(distance_m, speed_mps)
-           print(f"{func.__name__} returned {result}")
-           return result
-
-       return wrapper
-
-
-   def drive_time(distance_m, speed_mps):
-       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
-       return distance_m / speed_mps
-
-
-   drive_time = log_calls(drive_time)  # The name now refers to wrapper
-   print(drive_time(12.0, 1.5))  # Values chosen for this example
-
-.. output: decorator_demo.txt all
-
-.. code-block:: text
-
-   Decorating drive_time
-   Calling drive_time(12.0, 1.5)
-   drive_time returned 8.0
-   8.0
-
-- The glossary: a decorator is "A function returning another function,
-  usually applied as a function transformation using the ``@wrapper``
-  syntax".
-- ``log_calls()`` defines a new function, ``wrapper``, and returns it.
-  ``wrapper`` prints, calls the original function ``func``, prints its
-  result, and returns it. ``wrapper`` uses ``func``, a name of the
-  enclosing call: it is a closure (Lecture 4), so it keeps ``func`` after
-  ``log_calls()`` returns.
-
-What the last two lines do:
-
-1. ``log_calls(drive_time)`` runs once: it prints ``Decorating
-   drive_time`` and returns ``wrapper``.
-2. The assignment binds the name ``drive_time`` to ``wrapper``.
-3. ``drive_time(12.0, 1.5)`` calls ``wrapper``, which calls the original
-   function: 12.0 m at 1.5 m/s is 8.0 s.
-
-.. figure:: /_static/images/l7/decorator_rebind.svg
-   :alt: Tag 1: a gray box, the module's namespace, holds the name drive_time. It has an arrow to a red box, a function object named wrapper. Tag 2: the wrapper's __closure__ has an arrow down to a cell object for the name func. The cell has an arrow to tag 3: a function object named drive_time, the function that def drive_time made.
-   :width: 70%
-
-   The names after ``drive_time = log_calls(drive_time)``. 1: the
-   module's name ``drive_time``. 2: the ``wrapper`` function, and its
-   closure cell for ``func``. 3: the function that ``def drive_time``
-   made.
-
-Before the assignment, ``drive_time`` referred to 3. Now it refers to 2,
-and only the cell of 2 still refers to 3. A caller writes
-``drive_time(...)`` as before and gets the logging, with no change to the
-code of 3.
-
-The @ Line Decorates the Function When def Runs
------------------------------------------------
-
-.. code: lecture8/at_syntax_demo.py 16-24
-
-.. code-block:: python
-   :caption: From lecture8/at_syntax_demo.py (log_calls as in decorator_demo.py)
-
-   @log_calls  # The same as drive_time = log_calls(drive_time)
-   def drive_time(distance_m, speed_mps):
-       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
-       return distance_m / speed_mps
-
-
-   print("Before the first call")
-   print(drive_time(9.0, 1.5))  # Values chosen for this example
-   print(drive_time.__name__, drive_time.__doc__)
-
-.. output: at_syntax_demo.txt all
-
-.. code-block:: text
-
-   Decorating drive_time
-   Before the first call
-   Calling drive_time(9.0, 1.5)
-   drive_time returned 6.0
-   6.0
-   wrapper None
-
-- The glossary: "The decorator syntax is merely syntactic sugar". The
-  ``@`` line runs ``drive_time = log_calls(drive_time)`` right after the
-  ``def``: once, before any call. ``Decorating drive_time`` prints before
-  ``Before the first call``.
-- ``wrapper None``: the name refers to ``wrapper``, which has no
-  docstring.
-
-A Wrapper with Fixed Parameters Fits One Kind of Function
----------------------------------------------------------
-
-.. code: lecture8/errors/wrapper_two_args.py all
-
-.. code-block:: python
-   :caption: lecture8/errors/wrapper_two_args.py
-
-   def log_calls(func):
-       def wrapper(distance_m, speed_mps):  # Fits drive_time() only
-           print(f"Calling {func.__name__}")
-           return func(distance_m, speed_mps)
-
-       return wrapper
-
-
-   @log_calls
-   def recharge_time(battery):
-       """Minutes to fill the battery at 5% per minute."""
-       return (100 - battery) / 5
-
-
-   print(recharge_time(40))
-
-.. output: err_wrapper_two_args.txt all short
-
-.. code-block:: text
-
-   Traceback (most recent call last):
-     File ".../wrapper_two_args.py", line 15, in <module>
-       print(recharge_time(40))
-             ^^^^^^^^^^^^^^^^^
-   TypeError: log_calls.<locals>.wrapper() missing 1 required positional argument: 'speed_mps'
-
-``recharge_time(40)`` calls ``wrapper(40)``, and ``wrapper`` needs two
-arguments. The error names ``wrapper``, not ``recharge_time``: after
-decorating, the name refers to the wrapper.
-
-\*args, \*\*kwargs, and functools.wraps
----------------------------------------
-
-.. code: lecture8/wraps_demo.py all
-
-.. code-block:: python
-   :caption: lecture8/wraps_demo.py
-
-   """A wrapper with *args and **kwargs, and functools.wraps."""
-
-   import functools
-
-
-   def log_calls(func):
-       @functools.wraps(func)  # Copies __name__, __doc__, ... from func
-       def wrapper(*args, **kwargs):
-           print(f"Calling {func.__name__} with {args} {kwargs}")
-           return func(*args, **kwargs)
-
-       return wrapper
-
-
-   @log_calls
-   def drive_time(distance_m, speed_mps):
-       """Seconds to drive distance_m at speed_mps (Lecture 4)."""
-       return distance_m / speed_mps
-
-
-   @log_calls
-   def recharge_time(battery, pct_per_min=5):
-       """Minutes to fill the battery; 5% per minute is an example rate."""
-       return (100 - battery) / pct_per_min
-
-
-   print(drive_time(12.0, speed_mps=1.5))
-   print(recharge_time(40))
-   print(drive_time.__name__, "|", drive_time.__doc__)
-
-.. output: wraps_demo.txt all
-
-.. code-block:: text
-
-   Calling drive_time with (12.0,) {'speed_mps': 1.5}
-   8.0
-   Calling recharge_time with (40,) {}
-   12.0
-   drive_time | Seconds to drive distance_m at speed_mps (Lecture 4).
-
-- ``*args`` collects the positional arguments in a tuple and
-  ``**kwargs`` the keyword arguments in a dictionary (Lecture 4).
-  ``func(*args, **kwargs)`` passes them all on, so one wrapper fits any
-  function: two arguments for ``drive_time()``, one for
-  ``recharge_time()``. (100 − 40) / 5 = 12.0 minutes, at the example rate
-  of 5% per minute.
-- ``@functools.wraps(func)`` is itself a decorator. It copies the name,
-  the docstring, and other attributes of ``func`` to ``wrapper``: the
-  last line shows the original name and docstring.
-- The library, for ``update_wrapper()``, which ``wraps`` calls: "If the
-  wrapper function is not updated, the metadata of the returned function
-  will reflect the wrapper definition rather than the original function
-  definition".
+  assignment: ``property`` is a **decorator**, as ``log_calls()`` was in
+  :doc:`Lecture 5 <../lecture5/l5_lecture>`.
 
 A Decorator That Takes an Argument: retry(times)
 ------------------------------------------------
@@ -354,7 +152,7 @@ Decorators in This Course
      - Lecture 7
    * - ``@functools.wraps(func)``
      - A wrapper with the name and docstring of ``func``
-     - This section
+     - Lecture 5
    * - ``@classmethod``, ``@staticmethod``
      - A method that receives the class, or nothing
      - `Class Methods and Static Methods`_
@@ -372,9 +170,6 @@ Decorators in This Course
 Two ``@`` lines: the one closest to ``def`` applies first. ``@a`` above
 ``@b`` above ``def f`` is ``f = a(b(f))``.
 
-Exercise 1 on the :doc:`exercises page <l8_exercises>` practices this
-section.
-
 
 Class Methods and Static Methods
 ====================================================
@@ -382,7 +177,7 @@ Class Methods and Static Methods
 @classmethod Passes the Class as cls
 ------------------------------------
 
-.. code: lecture8/robotics_competition/robot.py 29-38
+.. code: lecture8/robotics_competition/robot.py 29-32
 
 .. code-block:: python
    :caption: From lecture8/robotics_competition/robot.py, in class Robot
@@ -392,42 +187,61 @@ Class Methods and Static Methods
            """Make a robot from a dictionary, such as one read from a file."""
            return cls(config["name"], config.get("battery", 100))
 
-       @staticmethod
-       def battery_bar(level: int) -> str:
-           """Draw a battery level as ten characters: [######----]."""
-           bars = level // 10
-           return "[" + "#" * bars + "-" * (10 - bars) + "]"
-
-.. code: lecture8/class_methods_demo.py all
+.. code: lecture8/class_methods_demo.py 3-7
 
 .. code-block:: python
-   :caption: lecture8/class_methods_demo.py
-
-   """A class method makes a robot; a static method draws a battery."""
+   :caption: From lecture8/class_methods_demo.py
 
    from robotics_competition.robot import Robot
 
    config = {"name": "Scout", "battery": 80}  # As read from a file
    scout = Robot.from_dict(config)  # cls is Robot
    print(repr(scout), Robot.total_robots)
-   print(Robot.battery_bar(scout.battery), scout.battery_bar(35))
 
-.. output: class_methods_demo.txt all
+.. output: class_methods_demo.txt 1
 
 .. code-block:: text
 
    Robot('Scout', battery=80) 1
+
+- The library: "A class method receives the class as an implicit
+  first argument, just like an instance method receives the
+  instance". ``Robot.from_dict(config)`` runs with ``cls`` bound to
+  ``Robot``, so ``cls(...)`` is ``Robot(...)``. A class method that
+  makes objects is a second way to construct one.
+
+@staticmethod Passes Nothing
+----------------------------
+
+.. code: lecture8/robotics_competition/robot.py 34-38
+
+.. code-block:: python
+   :caption: From lecture8/robotics_competition/robot.py, in class Robot
+
+       @staticmethod
+       def battery_bar(level: int) -> str:
+           """Draw a battery level as ten characters: [######----]."""
+           bars = level // 10
+           return "[" + "#" * bars + "-" * (10 - bars) + "]"
+
+.. code: lecture8/class_methods_demo.py 8
+
+.. code-block:: python
+   :caption: Last line of lecture8/class_methods_demo.py
+
+   print(Robot.battery_bar(scout.battery), scout.battery_bar(35))
+
+.. output: class_methods_demo.txt 2
+
+.. code-block:: text
+
    [########--] [###-------]
 
-- The library: "A class method receives the class as an implicit first
-  argument, just like an instance method receives the instance."
-  ``Robot.from_dict(config)`` runs with ``cls`` bound to ``Robot``, so
-  ``cls(...)`` is ``Robot(...)``. A class method that makes objects is a
-  second way to construct one.
 - The library: "A static method does not receive an implicit first
-  argument." ``battery_bar()`` is a plain function kept in the class,
-  because it belongs with robots. It can be called on the class or on an
-  object: ``scout.battery_bar(35)`` passes only 35. 80 // 10 = 8 and
+  argument". ``battery_bar()`` is a plain function kept in the
+  class, because it belongs with robots.
+- It can be called on the class or on an object:
+  ``scout.battery_bar(35)`` passes only 35. 80 // 10 = 8 and
   35 // 10 = 3 marks.
 
 Three Kinds of Methods
@@ -456,7 +270,7 @@ Three Kinds of Methods
      - A helper that needs neither: ``battery_bar()``
 
 - The library: "If a class method is called for a derived class, the
-  derived class object is passed as the implied first argument." The
+  derived class object is passed as the implied first argument". The
   `Inheritance`_ section uses this.
 - ROS 2 uses class methods to make objects: ``Time.from_msg(msg)`` in
   ``rclpy.time`` is one (checked in ROS 2 Jazzy).
@@ -505,7 +319,7 @@ Data Classes
    Task(name='pick widget', priority='high', minutes=7) None
 
 - The library: "A field is defined as a class variable that has a type
-  annotation." From them, ``@dataclass`` writes ``__init__`` with one
+  annotation". From them, ``@dataclass`` writes ``__init__`` with one
   parameter per field (output line 3), ``__repr__``, and an ``__eq__``
   that compares the fields. Lecture 7's Exercise 4 wrote these three
   methods for ``Task`` by hand.
@@ -513,8 +327,11 @@ Data Classes
   ``pick.minutes = 7``, and nothing checks rule 2 yet.
 - The library: "If ``eq`` is true and ``frozen`` is false, ``__hash__()``
   will be set to ``None``, marking it unhashable (which it is, since it
-  is mutable)." Lecture 7's ``Sensor`` with ``__eq__`` was unhashable the
+  is mutable)". Lecture 7's ``Sensor`` with ``__eq__`` was unhashable the
   same way.
+- `The Competition's Task: __post_init__ Checks Rule 2`_ fixes both:
+  ``__post_init__`` checks the fields, and ``frozen=True`` forbids
+  changes and gives a hash.
 
 A Field Needs an Annotation, and a List Default Is Refused
 ----------------------------------------------------------
@@ -633,9 +450,11 @@ does: 1 for ``"low"``, 2 for ``"medium"``, 3 for ``"high"``, 5 for
 - The library: ``__post_init__`` "will be called by the generated
   ``__init__()``", after the fields are set. Raising there refuses the
   object.
+- Rule 2: the priority must be a key of ``POINTS``. The minutes must be
+  a positive ``int``, and not a ``bool``.
 - ``POINTS`` holds the four priorities of rule 2 as its keys, and the
   points of rule 8 as its values. ``points`` is a property, as in Lecture
-  6: a task's points are read from ``POINTS`` at each use.
+  7: a task's points are read from ``POINTS`` at each use.
 - ``frozen=True`` makes every assignment to a field raise an error.
 
 .. code: lecture8/task_demo.py all
@@ -677,7 +496,7 @@ does: 1 for ``"low"``, 2 for ``"medium"``, 3 for ``"high"``, 5 for
 - ``FrozenInstanceError`` is a kind of ``AttributeError``, so ``except
   AttributeError`` handles it.
 - The library: "If ``eq`` and ``frozen`` are both true, by default
-  ``@dataclass`` will generate a ``__hash__()`` method for you." Two
+  ``@dataclass`` will generate a ``__hash__()`` method for you". Two
   equal tasks make a set of 1.
 
 
@@ -720,7 +539,7 @@ __slots__ Lists the Only Attribute Names an Object Can Have
    1.5 0.0 False
 
 - The reference: "Attempts to assign to an unlisted variable name raises
-  ``AttributeError``." Lecture 7's misspelled ``batery`` made a new
+  ``AttributeError``". Lecture 7's misspelled ``batery`` made a new
   attribute; here ``thetta`` is refused.
 - The object has no ``__dict__``, so ``vars(p)`` raises ``TypeError``.
 
@@ -800,7 +619,7 @@ The program was run three times, with the same numbers each time.
   ``__dict__``. `What's New in Python 3.11
   <https://docs.python.org/3.12/whatsnew/3.11.html#whatsnew311-faster-cpython-misc>`_:
   "Objects now require less memory due to lazily created object
-  namespaces."
+  namespaces".
 
 When to use slots:
 
@@ -810,8 +629,9 @@ When to use slots:
 - A subclass without its own ``__slots__`` gets a ``__dict__`` back, and
   with it new attribute names.
 
-Exercise 2 on the :doc:`exercises page <l8_exercises>` practices the
-last two sections.
+Exercise 1, "A Frozen Waypoint with Slots", on the :doc:`exercises page
+<l8_exercises>` practices the last two sections. It takes about 10
+minutes in class.
 
 
 Object Relationships
@@ -863,7 +683,8 @@ Three Relationships in robotics_competition
    1: aggregation, a hollow diamond at the whole. 2: composition, a
    filled diamond at the whole. 3: association, an open arrow to the
    class that is known. A number at a line's end says how many objects:
-   ``0..3`` is 0 to 3, ``0..*`` is any number.
+   ``0..3`` is 0 to 3, ``0..*`` is any number. The boxes show only the
+   class names.
 
 .. list-table::
    :header-rows: 1
@@ -1130,7 +951,7 @@ A Subclass Is a Kind of Its Base Class
 - Write the base class in parentheses: ``class Scout(Robot):``. A scout
   *is a* robot, so everything a robot does, a scout does.
 - The tutorial: "if a requested attribute is not found in the class, the
-  search proceeds to look in the base class."
+  search proceeds to look in the base class".
 - Use inheritance for *is a*. For *has a*, use composition: a robot has
   sensors; it is not a sensor.
 - In Lecture 9, every ROS 2 node you write is a subclass of ``rclpy``'s
@@ -1299,7 +1120,7 @@ Making a Scout and a Hauler
   takes 4.0 s.
 - Lines 4 to 6: the tutorial says ``isinstance(obj, int)`` "will be
   ``True`` only if ``obj.__class__`` is ``int`` or some class derived from
-  ``int``." A scout is a ``Robot``, not a ``Hauler``. ``__mro__``, the
+  ``int``". A scout is a ``Robot``, not a ``Hauler``. ``__mro__``, the
   **method resolution order**, lists the classes Python searches for an
   attribute, after the object itself: ``Scout``, ``Robot``, and
   ``object``, the base of every class.
@@ -1502,8 +1323,9 @@ Duck Typing: A Team Accepts Any Object with the Right Methods
   determine if it has the right interface; instead, the method or
   attribute is simply called or used".
 
-Exercise 3 on the :doc:`exercises page <l8_exercises>` practices the
-`Inheritance`_ section and this one.
+Exercise 2, "A Drone Joins a Team", on the :doc:`exercises page
+<l8_exercises>` practices the `Inheritance`_ section and this one. It
+takes about 10 minutes in class.
 
 
 Abstract Base Classes
@@ -1583,7 +1405,7 @@ What the output shows:
 
 The tutorial: "a method of a base class that calls another method
 defined in the same base class may end up calling a method of a derived
-class that overrides it."
+class that overrides it".
 
 A Missing Method Stops the Object from Being Made
 -------------------------------------------------
@@ -1623,7 +1445,7 @@ A Missing Method Stops the Object from Being Made
 
 - The class is defined, but ``Camera()`` fails with a ``TypeError``.
 - The library: such a class "cannot be instantiated unless all of its
-  abstract methods and properties are overridden."
+  abstract methods and properties are overridden".
   ``RangeReader(5.0)`` fails the same way.
 - The error comes when the object is made, not later, when ``read_m()``
   would be called. The class must inherit from ``ABC``: without it,
@@ -1790,7 +1612,7 @@ The last two lines of ``protocol_demo.py`` print ``True`` for a
 - ``@runtime_checkable`` on ``Performer`` lets ``isinstance()`` test an
   object against it while the program runs.
 - The library: it "will check only the presence of the required methods
-  or attributes, not their type signatures or types." A class whose
+  or attributes, not their type signatures or types". A class whose
   ``perform_task`` is the number 5 passes too.
 
 An Abstract Base Class or a Protocol
@@ -1821,8 +1643,10 @@ Use an ABC when you write the subclasses and they share code. Use a
 protocol to accept classes you did not write, such as a simulator's
 robot.
 
-Exercise 3 on the :doc:`exercises page <l8_exercises>` (after class)
-uses the relationships, inheritance, and polymorphism of this lecture.
+Exercise 3, "An Arena for the Competition (After Class)", on the
+:doc:`exercises page <l8_exercises>` is for after class. It writes the
+``Arena`` class of Lecture 7's design, and uses the relationships,
+inheritance, and polymorphism of this lecture.
 
 
 The Package robotics_competition
@@ -1999,3 +1823,14 @@ April 6). **Quiz 3** takes the first 20 minutes of the class.
 - Introspection tools
 - Workspaces and packages
 - Writing nodes in Python with ``rclpy``
+
+Before the next class:
+
+- Run every program in ``lecture8/``, change its values, and predict
+  each output before you run it.
+- Do Exercise 3 on the :doc:`exercises page <l8_exercises>`: an
+  ``Arena`` for the competition.
+- Install ROS 2 Jazzy before the next class, as the :doc:`ROS 2 setup
+  page </setup/ros_setup>` says.
+- Team Project 1 is posted on April 6. For it, an AI tool may explain
+  a concept or an error, but it may not write code that you submit.

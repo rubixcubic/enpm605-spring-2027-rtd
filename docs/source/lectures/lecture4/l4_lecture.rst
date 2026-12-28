@@ -16,9 +16,14 @@ marks a path shortened to fit. The values in the examples (ranges,
 speeds, battery levels, waypoints) are chosen for the examples. Some
 listings leave out a blank line of the file to save space.
 
+A section called "Your Turn" shows a program and a question. Predict the
+output first, then open the answer.
+
 
 Defining and Calling Functions
 ====================================================
+
+You know loops and collections from Lecture 3. Here you write functions.
 
 A Function Is a Named Block of Code You Call
 --------------------------------------------
@@ -91,7 +96,7 @@ The Parts of a Function
    * - Name
      - ``drive_time``: lowercase words joined by ``_``. PEP 8: "Function
        names should be lowercase, with words separated by underscores as
-       necessary to improve readability."
+       necessary to improve readability".
    * - Parameters
      - ``distance_m`` and ``speed_mps``: the names the call fills in
    * - Docstring
@@ -225,89 +230,6 @@ Several Values Come Back as One Tuple
 - The number of names must match the number of values, or Python raises
   ``ValueError``, as in Lecture 3's ``unpack_count.py``.
 
-def Creates a Function Object and Binds a Name to It
-----------------------------------------------------
-
-.. code: lecture4/functions_demo.py 51-55
-
-.. code-block:: python
-
-   # A function is an object, and def binds a name to it
-   print(type(drive_time).__name__, drive_time.__name__)
-   go = drive_time
-   print(go is drive_time, go(1.0, 0.5))
-   print(drive_time.__doc__)
-
-.. output: functions_demo.txt 8-10
-
-.. code-block:: text
-
-   function drive_time
-   True 2.0
-   Return the time in seconds to drive distance_m at speed_mps.
-
-- The tutorial: "A function definition associates the function name
-  with the function object in the current symbol table."
-- ``go = drive_time`` has no parentheses, so nothing is called: ``go``
-  is a second name for the same function object.
-- ``go(1.0, 0.5)`` calls it: 1.0 / 0.5 = 2.0.
-- ``__doc__`` holds the docstring. `Functions as Values`_ builds on
-  this.
-
-A Second def with the Same Name Replaces the First
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-``def`` binds a name, so a second ``def`` with the same name rebinds it.
-Python gives no warning:
-
-.. code: lecture4/errors/redefined_function.py all
-
-.. code-block:: python
-   :caption: lecture4/errors/redefined_function.py
-
-   def stop():
-       return "brake"
-
-
-   def stop():  # A second def with the same name
-       return "coast"
-
-
-   print(stop())
-
-.. output: err_redefined_function.txt all
-
-.. code-block:: text
-
-   coast
-
-Ruff's default rules report it:
-
-.. code-block:: bash
-
-   uv run ruff check lecture4/errors/redefined_function.py
-
-.. output: ruff_redefined.txt all
-
-.. code-block:: text
-
-   F811 Redefinition of unused `stop` from line 1
-    --> lecture4/errors/redefined_function.py:5:5
-     |
-   5 | def stop():  # A second def with the same name
-     |     ^^^^ `stop` redefined here
-   6 |     return "coast"
-     |
-    ::: lecture4/errors/redefined_function.py:1:5
-     |
-   1 | def stop():
-     |     ---- previous definition of `stop` here
-   2 |     return "brake"
-     |
-   help: Remove definition: `stop`
-
-   Found 1 error.
-
 A Function Must Exist Before a Call Runs
 ----------------------------------------
 
@@ -336,23 +258,9 @@ A Function Must Exist Before a Call Runs
   line 1 the name ``drive_time`` does not exist yet.
 - A function body may call a function defined further down. The call
   works as long as both ``def`` statements have run when it happens.
-- Ruff finds this one before the program runs:
+- Ruff finds this one before the program runs: its rule F821, "Undefined
+  name".
 
-.. code-block:: bash
-
-   uv run ruff check lecture4/errors/call_before_def.py
-
-.. output: ruff_call_before_def.txt all
-
-.. code-block:: text
-
-   F821 Undefined name `drive_time`
-    --> lecture4/errors/call_before_def.py:1:7
-     |
-   1 | print(drive_time(3.0, 0.25))
-     |       ^^^^^^^^^^
-
-   Found 1 error.
 
 A Docstring Documents a Function, and help() Prints It
 ------------------------------------------------------
@@ -397,13 +305,162 @@ A Docstring Documents a Function, and help() Prints It
   uses the Google style: an ``Args:`` and a ``Returns:`` section. In a
   terminal, ``help()`` shows the text in a pager: press ``q`` to quit.
 - The tutorial: "it's good practice to include docstrings in code that
-  you write, so make a habit of it."
+  you write, so make a habit of it".
 - VS Code's Python extension shows this docstring when the mouse is over
   ``drive_time``.
+
+A Function Name and Its Docstring Say What It Does
+--------------------------------------------------
+
+.. code: lecture4/conventions_demo.py 4-17
+
+.. code-block:: python
+   :caption: From lecture4/conventions_demo.py
+
+   def is_valid(reading_m: float) -> bool:
+       """Return True when a reading is from 0.12 to 12.0 m."""
+       return 0.12 <= reading_m <= 12.0
+
+
+   def has_obstacle(scan: list[float], limit_m: float = 0.5) -> bool:
+       """Return True when a valid reading is below limit_m."""
+       for r in scan:
+           if is_valid(r) and r < limit_m:
+               return True
+       return False
+
+
+   print(is_valid(0.05), has_obstacle([2.5, 0.4, 3.1]))
+
+.. output: conventions_demo.txt 1
+
+.. code-block:: text
+
+   False True
+
+- A name: ``snake_case``, with a verb first. A yes or no answer starts
+  with ``is_`` or ``has_``.
+- A docstring starts with one summary line, in the form "Return ...",
+  as in these two functions. A longer docstring adds ``Args:`` and
+  ``Returns:``, as in the section above.
+- Parameters and the result have type hints: the words after each
+  colon and after the arrow. `Type Hints`_ covers them.
+- PEP 8 asks for lowercase words joined by underscores. The verb
+  first, and ``is_`` and ``has_`` for a yes or no answer, are
+  conventions of this course, and the assignments follow them.
+- The first call prints ``False``: 0.05 is below 0.12, so it is not a
+  valid reading. The second prints ``True``: the scan has 0.4, which
+  is valid and below the default limit of 0.5.
+
+pass and ... Stand In for a Body
+--------------------------------
+
+.. code: lecture4/placeholder_demo.py 4-13
+
+.. code-block:: python
+   :caption: From lecture4/placeholder_demo.py
+
+   def read_scan() -> list[float]:
+       pass
+
+
+   def plan_path(goal_m: float) -> list[float]: ...
+
+
+   print(read_scan())
+   print(plan_path(2.0))
+   print(type(...).__name__, ... is Ellipsis)
+
+.. output: placeholder_demo.txt all
+
+.. code-block:: text
+
+   None
+   None
+   ellipsis True
+
+- A function body cannot be empty. While you plan a program, you write
+  the definitions first and the bodies later. ``pass`` is a statement
+  that does nothing, and it fills the body. ``...``, the Ellipsis
+  constant, fills it as well. For a placeholder the two are
+  interchangeable.
+- Ruff's formatter writes ``...`` on the ``def`` line, as
+  ``plan_path()`` shows.
+- A stub returns ``None``, like any function with no ``return``: the
+  first two lines. The last line shows that ``...`` is a value: its
+  type is ``ellipsis``, and it is ``Ellipsis``.
+
+A Body Cannot Be Empty
+----------------------
+
+.. code: lecture4/errors/empty_body.py all
+
+.. code-block:: python
+   :caption: lecture4/errors/empty_body.py
+
+   def read_scan():
+
+
+   print(read_scan())
+
+.. output: err_empty_body.txt all short
+
+.. code-block:: text
+
+     File ".../empty_body.py", line 4
+       print(read_scan())
+       ^
+   IndentationError: expected an indented block after function definition on line 1
+
+- Without ``pass`` or ``...``, Python stops before it runs any line: an
+  ``IndentationError``.
+- The error points at line 4, the next statement, because that is where
+  Python looked for the body. Lines 2 and 3 of the file are empty.
+
+Your Turn: The Early Return
+---------------------------
+
+Read the program. It calls ``total()`` twice: once with three readings, and once with none.
+
+.. code: lecture4/inclass/return_pred.py all
+
+.. code-block:: python
+   :caption: lecture4/inclass/return_pred.py
+
+   def total(scan):
+       s = 0.0
+       for r in scan:
+           s += r
+           return s
+
+
+   print(total([2.5, 0.9, 3.1]))
+   print(total([]))
+
+What does the program print? Does ``total([2.5, 0.9, 3.1])`` add all three
+readings?
+
+.. dropdown:: Answer
+    :class-container: sd-border-success
+
+    .. output: inclass/return_pred.txt all
+
+    .. code-block:: text
+
+       2.5
+       None
+
+    1. ``return s`` is inside the loop, so the call ends after the first
+       item: 2.5. It never reads 0.9 or 3.1.
+    2. The empty list has no item, the loop makes no pass, and the function
+       ends without a ``return``: ``None``.
+    3. To add all the readings, ``return`` must come after the loop.
 
 
 Arguments
 ====================================================
+
+A call fills parameters by position. Now you add names, defaults, and extra values.
 
 Positional Arguments Are Matched by Order
 -----------------------------------------
@@ -600,7 +657,7 @@ A Default Value Is Created Once, When def Runs
 
 - The intent: each call without ``history`` starts a new list. Instead,
   the second call returns ``[2.5, 0.9]``.
-- The tutorial: "The default value is evaluated only once." The list
+- The tutorial: "The default value is evaluated only once". The list
   ``[]`` is made when ``def`` runs and kept in
   ``log_reading.__defaults__``.
 - Every call without ``history`` appends to that one list, so ``a`` and
@@ -774,8 +831,8 @@ Parameters After a Bare \* Are Keyword-Only
 - The reverse exists: parameters before a ``/`` are positional-only.
   ``inspect.signature(len)`` shows ``(obj, /)``.
 
-The Order of the Kinds of Parameters
-------------------------------------
+All Four Kinds of Parameter in One Definition
+---------------------------------------------
 
 .. code: lecture4/arguments_demo.py 67-72
 
@@ -793,6 +850,12 @@ The Order of the Kinds of Parameters
 .. code-block:: text
 
    a=1, b=2, args=(3, 4), option=False, kwargs={'x': 10}
+
+The order is fixed: positional parameters, then ``*args``, then
+keyword-only parameters, then ``**kwargs``. In this call, ``a`` and ``b``
+take 1 and 2. ``args`` collects 3 and 4. ``option`` comes after
+``*args``, so it is keyword-only. ``x=10`` matches no parameter, so
+``kwargs`` gets it.
 
 .. list-table::
    :header-rows: 1
@@ -852,12 +915,53 @@ The Order of the Kinds of Parameters
 - In a definition, ``*`` and ``**`` collect arguments; in a call, they
   spread values out.
 
-Exercise 1 on the :doc:`exercises page <l4_exercises>` practices this
-section and the one before it.
+Your Turn: Three Calls
+----------------------
+
+``speed_cmd()`` has a default and a keyword-only parameter. Read the three calls.
+
+.. code: lecture4/inclass/args_pred.py all
+
+.. code-block:: python
+   :caption: lecture4/inclass/args_pred.py
+
+   def speed_cmd(linear, angular=0.0, *, limit=1.0):
+       return min(linear, limit), angular
+
+
+   print(speed_cmd(2.0))
+   print(speed_cmd(0.5, limit=0.3))
+   print(speed_cmd(0.5, 0.1))
+
+What does each of the three calls print?
+
+.. dropdown:: Answer
+    :class-container: sd-border-success
+
+    .. output: inclass/args_pred.txt all
+
+    .. code-block:: text
+
+       (1.0, 0.0)
+       (0.3, 0.0)
+       (0.5, 0.1)
+
+    1. ``speed_cmd(2.0)``: the linear speed 2.0 is limited to
+       ``limit=1.0``, and ``angular`` is 0.0.
+    2. The second call passes ``limit=0.3`` by name: 0.5 is limited to 0.3.
+    3. The third call passes 0.1 for ``angular`` by position. The limit is
+       still 1.0.
+    4. The function returns two values, so each line shows a tuple.
+
+Exercise 1, "Functions and Arguments", on the :doc:`exercises page
+<l4_exercises>` practices this section and the one before it. It
+takes about 10 minutes in class.
 
 
 Scopes
 ====================================================
+
+Each call has its own names. Here you learn where Python looks for a name.
 
 A Name Assigned in a Function Is Local to the Call
 --------------------------------------------------
@@ -968,40 +1072,7 @@ found nowhere is a ``NameError``. `The tutorial
 variable references "first look
 in the local symbol table, then in the local symbol tables of enclosing
 functions, then in the global symbol table, and finally in the table of
-built-in names."
-
-The same name in three scopes is three different names. Each
-assignment below makes a new name in its own scope:
-
-.. code: lecture4/scopes_demo.py 31-47
-
-.. code-block:: python
-
-   # The same name in three scopes: three different names
-   label = "global"
-
-
-   def outer2():
-       label = "enclosing"
-
-       def inner2():
-           label = "local"
-           print("inner2:", label)
-
-       inner2()
-       print("outer2:", label)
-
-
-   outer2()
-   print("module:", label)
-
-.. output: scopes_demo.txt 5-7
-
-.. code-block:: text
-
-   inner2: local
-   outer2: enclosing
-   module: global
+built-in names".
 
 An Assignment Makes a Name Local in the Whole Function
 ------------------------------------------------------
@@ -1037,27 +1108,9 @@ An Assignment Makes a Name Local in the Whole Function
   ``on_scan()``, and it has no value yet when ``+=`` reads it.
 - The FAQ: "when you make an assignment to a variable in a scope, that
   variable becomes local to that scope and shadows any similarly named
-  variable in the outer scope."
-- Ruff reports it before the program runs:
+  variable in the outer scope".
+- Ruff reports it, as F823.
 
-.. code-block:: bash
-
-   uv run ruff check lecture4/errors/unbound_local.py
-
-.. output: ruff_unbound_local.txt all
-
-.. code-block:: text
-
-   F823 Local variable `scans_seen` referenced before assignment
-    --> lecture4/errors/unbound_local.py:5:5
-     |
-   4 | def on_scan(scan):
-   5 |     scans_seen += 1  # An assignment: scans_seen is local here
-     |     ^^^^^^^^^^
-   6 |     print(f"Scan {scans_seen}: nearest {min(scan)} m")
-     |
-
-   Found 1 error.
 
 global Assigns to the Module's Name
 -----------------------------------
@@ -1092,8 +1145,8 @@ global Assigns to the Module's Name
   module's name. The ``+=`` now changes the module's count.
 - Any function can change a global, so a bug in one is hard to trace.
   Prefer passing a value in and returning the result.
-- `A Closure Keeps the Names of Its Enclosing Call`_ keeps a count
-  without a global.
+- Next week, in Lecture 5, you learn a way to keep a count without a
+  global: a closure.
 
 Changing a Global Object Needs No global
 ----------------------------------------
@@ -1245,9 +1298,110 @@ rule A001:
 Avoid built-in names such as ``max``, ``list``, ``id``, and ``type``:
 write ``max_range_m``.
 
+Your Turn: Two Names Called level
+---------------------------------
+
+The name ``level`` is used in three places: the module, ``outer()``, and,
+through a read, ``inner()``. ``inner()`` prints ``level``, but the print
+runs after ``outer()`` assigns ``level`` again.
+
+.. code: lecture4/inclass/scope_pred.py all
+
+.. code-block:: python
+   :caption: lecture4/inclass/scope_pred.py
+
+   level = "module"
+
+
+   def outer():
+       level = "outer"
+
+       def inner():
+           print(level)
+
+       level = "changed"
+       inner()
+
+
+   outer()
+   print(level)
+
+Two ``level`` names, one in the module and one in ``outer()``. What do
+the two prints show?
+
+.. dropdown:: Answer
+    :class-container: sd-border-success
+
+    .. output: inclass/scope_pred.txt all
+
+    .. code-block:: text
+
+       changed
+       module
+
+    1. ``inner()`` assigns no ``level``, so it finds the one of the
+       enclosing function, ``outer()``.
+    2. It reads ``level`` when it is called, not when it is defined. By
+       then ``outer()`` has assigned ``"changed"``.
+    3. The module's ``level`` is another name: the last line prints
+       ``module``.
+
+Your Turn: nonlocal and a List
+------------------------------
+
+``level`` is 80 in the module, and ``drive()`` makes its own ``level``, 60.
+Inside ``drive()``, ``charge()`` says ``nonlocal level``, adds 10, and
+appends the new level to the list ``log``.
+
+.. code: lecture4/inclass/trace_pred.py all
+
+.. code-block:: python
+   :caption: lecture4/inclass/trace_pred.py
+
+   level = 80
+   log = []
+
+
+   def drive():
+       level = 60
+
+       def charge():
+           nonlocal level
+           level += 10
+           log.append(level)
+
+       charge()
+       return level
+
+
+   print(drive(), level, log)
+
+What does the last line print? Which names does ``charge()`` change?
+
+.. dropdown:: Answer
+    :class-container: sd-border-success
+
+    .. output: inclass/trace_pred.txt all
+
+    .. code-block:: text
+
+       70 80 [70]
+
+    1. ``nonlocal level`` makes ``level`` in ``charge()`` the name of
+       ``drive()``: 60 + 10 = 70, and ``drive()`` returns 70.
+    2. The module's ``level`` is another name: it stays 80.
+    3. ``log.append(level)`` assigns no name, so it needs no declaration:
+       the module's list holds 70.
+
+    To check a trace on paper, write the two ``level`` names, the module's
+    and ``drive()``'s, side by side, and write each new value under the
+    name that gets it.
+
 
 Pass-by-Assignment
 ====================================================
+
+You know where Python finds a name. Now you learn what a function can do to the objects a call hands it.
 
 A Parameter Is a New Name for the Caller's Object
 -------------------------------------------------
@@ -1277,7 +1431,7 @@ A Parameter Is a New Name for the Caller's Object
 - A call binds each parameter to its argument's object, as
   ``scan = ranges_m`` would.
 - The FAQ: "Remember that arguments are passed by assignment in
-  Python."
+  Python".
 - Your ``id()`` values will differ; the two lines still match.
 
 Changing the Object or Assigning the Name
@@ -1370,12 +1524,84 @@ Return a New Object; an int Cannot Be Changed
 - An ``int`` is immutable: ``pct += 10`` makes a new int,
   80 + 10 = 90, and binds the local ``pct``. ``battery_pct`` stays 80.
 
-Exercise 2 on the :doc:`exercises page <l4_exercises>` practices scopes
-and pass-by-assignment.
+Your Turn: Change the Caller's List
+-----------------------------------
+
+``clip()`` builds a new list with every reading cut to ``max_m``, but then
+it assigns that list to ``scan``, the call's own name. So the caller's list
+is unchanged.
+
+.. code: lecture4/inclass/fix_pred.py all
+
+.. code-block:: python
+   :caption: lecture4/inclass/fix_pred.py
+
+   def clip(scan, max_m):
+       scan = [min(r, max_m) for r in scan]
+
+
+   ranges_m = [2.5, 14.0, 3.1]
+   clip(ranges_m, 12.0)
+   print(ranges_m)
+
+.. output: inclass/fix_pred.txt all
+
+.. code-block:: text
+
+   [2.5, 14.0, 3.1]
+
+Change ``clip()`` so that the print shows ``[2.5, 12.0, 3.1]``. There are
+two ways.
+
+.. dropdown:: Answer
+    :class-container: sd-border-success
+
+    .. code: lecture4/inclass/fix_answer.py all
+
+    .. code-block:: python
+       :caption: lecture4/inclass/fix_answer.py
+
+       def clip_return(scan, max_m):
+           return [min(r, max_m) for r in scan]
+
+
+       def clip_in_place(scan, max_m):
+           scan[:] = [min(r, max_m) for r in scan]
+
+
+       ranges_m = [2.5, 14.0, 3.1]
+       ranges_m = clip_return(ranges_m, 12.0)
+       print(ranges_m)
+       more_m = [2.5, 14.0, 3.1]
+       clip_in_place(more_m, 12.0)
+       print(more_m)
+
+    .. output: inclass/fix_answer.txt all
+
+    .. code-block:: text
+
+       [2.5, 12.0, 3.1]
+       [2.5, 12.0, 3.1]
+
+    1. ``clip_return()`` returns the new list, and the caller binds its own
+       name to it: ``ranges_m = clip_return(ranges_m, 12.0)``.
+    2. ``scan[:] = [...]`` replaces the items of the caller's list: a slice
+       on the left assigns no name.
+
+    Both print ``[2.5, 12.0, 3.1]``. The first way is the one of `Return a
+    New Object; an int Cannot Be Changed`_, the second the one of
+    `Changing the Object or Assigning the Name`_.
+
+Exercise 2, "Scopes and Pass-by-Assignment", on the :doc:`exercises
+page <l4_exercises>` practices scopes and pass-by-assignment. It
+takes about 10 minutes in class. The class takes a 10 minute break
+after it.
 
 
 Type Hints
 ====================================================
+
+The functions so far take any value. A type hint says which types a function expects and returns, and a tool can check it before the program runs.
 
 A Type Hint Says What a Function Expects and Returns
 ----------------------------------------------------
@@ -1435,7 +1661,7 @@ Python Does Not Check Type Hints When It Runs
   ``2.5``, and Python runs it: 2.5 * 2 = 5.0.
 - The ``typing`` documentation: "The Python runtime does not enforce
   function and variable type annotations. They can be used by third
-  party tools such as type checkers, IDEs, linters, etc."
+  party tools such as type checkers, IDEs, linters, etc".
 - VS Code's Python extension reads the hints too, to suggest names as
   you type.
 
@@ -1602,9 +1828,48 @@ mypy Finds the None Before the Program Runs
 
 After ``if i is not None:``, mypy knows that ``i`` is an int.
 
+Your Turn: Hints at Run Time
+----------------------------
+
+``double()`` hints an ``int``. Look at the three calls.
+
+.. code: lecture4/inclass/hint_pred.py all
+
+.. code-block:: python
+   :caption: lecture4/inclass/hint_pred.py
+
+   def double(x: int) -> int:
+       return x * 2
+
+
+   print(double(4))
+   print(double("ab"))
+   print(double([1]))
+
+What does each call print? Does Python reject the ``str`` or the ``list``?
+
+.. dropdown:: Answer
+    :class-container: sd-border-success
+
+    .. output: inclass/hint_pred.txt all
+
+    .. code-block:: text
+
+       8
+       abab
+       [1, 1]
+
+    1. Python ignores the hints, so no call fails. ``double(4)`` is 8.
+    2. ``double("ab")`` is ``"ab" * 2``: ``abab``.
+    3. ``double([1])`` is ``[1] * 2``: ``[1, 1]``.
+    4. mypy would report the last two calls: a ``str`` and a ``list`` are
+       not an ``int``.
+
 
 Recursive Functions
 ====================================================
+
+Each call has its own frame and its own names, so a function can call itself. That is recursion.
 
 A Recursive Function Calls Itself on a Smaller Problem
 ------------------------------------------------------
@@ -1675,7 +1940,7 @@ The same function, printing each call and each return:
   Each line is indented by 4 spaces per level.
 - A call prints its line before it calls the next one, and prints
   ``returns`` after the next one has returned.
-- The returns, from the top: 1, then 1 × 1 = 1, then 2 × 1 = 2, then
+- The returns, from the deepest call: 1, then 1 × 1 = 1, then 2 × 1 = 2, then
   3 × 2 = 6.
 
 .. figure:: /_static/images/l4/recursion_stack.svg
@@ -1770,800 +2035,89 @@ stops at its recursion limit and raises ``RecursionError``;
    Every recursive function needs a base case, and each recursive call
    must move toward it.
 
+Your Turn: Down and Back
+------------------------
 
-Functions as Values
-====================================================
+``countdown()`` prints a number before the recursive call, and the word
+``back`` after it. The base case prints ``liftoff``.
 
-A Function Is an Object Like Any Other
---------------------------------------
-
-.. code: lecture4/first_class_demo.py 6-17
-
-.. code-block:: python
-   :caption: From lecture4/first_class_demo.py
-
-   def to_cm(m: float) -> float:
-       return m * 100
-
-
-   # Without parentheses: the function; with them: a call
-   convert = to_cm
-   print(convert(2.5), convert is to_cm)
-   print(type(to_cm).__name__, type(to_cm(2.5)).__name__)
-
-   # callable(): can this object be called?
-   print(callable(to_cm), callable(print), callable(int))
-   print(callable(2.5), callable("lidar"), callable(None))
-
-.. output: first_class_demo.txt 1-4
-
-.. code-block:: text
-
-   250.0 True
-   function float
-   True True True
-   False False False
-
-- Functions are **first-class**: a name can refer to one, a list can
-  hold one, a call can pass or return one.
-- ``to_cm`` is the function; ``to_cm(2.5)`` is a call, and its result
-  is a float.
-- A **callable** is an object you can call with ``()``: functions,
-  built-ins such as ``print``, and types such as ``int``.
-
-A Function Can Take a Function as an Argument
----------------------------------------------
-
-.. code: lecture4/first_class_demo.py 20-26
+.. code: lecture4/inclass/recursion_pred.py all
 
 .. code-block:: python
+   :caption: lecture4/inclass/recursion_pred.py
 
-   # A function that takes a function: a higher-order function
-   def apply_to_scan(scan: list[float], func) -> list:
-       return [func(r) for r in scan]
+   def countdown(n):
+       if n == 0:
+           print("liftoff")
+           return
+       print(n)
+       countdown(n - 1)
+       print("back", n)
 
 
-   print(apply_to_scan([2.5, 0.9], to_cm))
-   print(apply_to_scan([2.5, 0.9], round))
+   countdown(2)
 
-.. output: first_class_demo.txt 5-6
+What does ``countdown(2)`` print, in order?
 
-.. code-block:: text
+.. dropdown:: Answer
+    :class-container: sd-border-success
 
-   [250.0, 90.0]
-   [2, 1]
+    .. output: inclass/recursion_pred.txt all
 
-- A **higher-order function** takes a function as an argument, or
-  returns one.
-- ``apply_to_scan()`` does not know what ``func`` does. It calls it once
-  per reading: 2.5 × 100 = 250.0 and 0.9 × 100 = 90.0.
-- The second call passes the built-in ``round``: 2.5 rounds to 2 (to
-  the even neighbor), and 0.9 to 1.
-- Pass ``to_cm``, not ``to_cm()``: the parentheses would call it with no
-  argument.
+    .. code-block:: text
 
-key= Calls a Function on Each Item Before Comparing
----------------------------------------------------
+       2
+       1
+       liftoff
+       back 1
+       back 2
 
-.. code: lecture4/first_class_demo.py 3-4,28-39
+    1. ``countdown(2)`` prints 2, then calls ``countdown(1)``, which prints 1
+       and calls ``countdown(0)``.
+    2. The base case prints ``liftoff`` and returns.
+    3. Then each call finishes its last line: ``back 1``, then ``back 2``.
+    4. The prints before the call go down the stack. The prints after it
+       come back up.
 
-.. code-block:: python
-
-   import math
-
-   # key=: sorted(), min(), and max() call a function on each item
-   waypoints = [(3.0, 0.5), (0.5, 0.0), (1.0, 2.0)]  # (x, y), chosen
-
-
-   def distance(p: tuple[float, float]) -> float:
-       return math.hypot(p[0], p[1])  # From (0, 0)
-
-
-   print(sorted(waypoints, key=distance))
-   print(max(waypoints, key=distance))
-   maxima = {"robot_1": 2.1, "robot_2": 1.5, "robot_3": 1.0}
-   print(max(maxima, key=maxima.get))  # Lecture 3, Exercise 4
-
-.. output: first_class_demo.txt 7-9
-
-.. code-block:: text
-
-   [(0.5, 0.0), (1.0, 2.0), (3.0, 0.5)]
-   (3.0, 0.5)
-   robot_1
-
-- ``sorted()``, ``min()``, and ``max()`` compare ``key(item)`` instead
-  of the item.
-- ``math.hypot(x, y)`` is the square root of x² + y². The distances:
-  3.04, 0.50, and 2.24 m, so the order is ``(0.5, 0.0)``,
-  ``(1.0, 2.0)``, ``(3.0, 0.5)``.
-- ``maxima.get`` is the dictionary's own method: ``max()`` compares the
-  values and returns the key. Lecture 3's Exercise 4, task 6, in one
-  call.
-
-map() and filter() Take a Function and an Iterable
---------------------------------------------------
-
-.. code: lecture4/first_class_demo.py 42-50
-
-.. code-block:: python
-
-   # map() and filter() take a function and an iterable
-   def is_valid(r: float) -> bool:
-       return 0.12 <= r <= 12.0  # The lidar of Lecture 2
-
-
-   scan = [2.5, 0.0, 3.1, 14.0, 1.2]
-   print(list(filter(is_valid, scan)))
-   print(list(map(to_cm, filter(is_valid, scan))))
-   print([to_cm(r) for r in scan if is_valid(r)])
-
-.. output: first_class_demo.txt 10-12
-
-.. code-block:: text
-
-   [2.5, 3.1, 1.2]
-   [250.0, 310.0, 120.0]
-   [250.0, 310.0, 120.0]
-
-- ``filter(f, items)`` keeps the items for which ``f(item)`` is true;
-  ``map(f, items)`` gives ``f(item)`` for each item.
-- Both return iterators (Lecture 3), so ``list()`` collects the
-  results.
-- The comprehension gives the same list and reads in one direction.
-  Prefer it when the function is short.
-
-A Dictionary of Functions Picks the Code to Run
------------------------------------------------
-
-.. code: lecture4/first_class_demo.py 53-64
-
-.. code-block:: python
-
-   # A dictionary of functions: a dispatch table
-   def forward(value: float) -> str:
-       return f"drive at {value} m/s"
-
-
-   def turn(value: float) -> str:
-       return f"turn by {value} deg"
-
-
-   handlers = {"forward": forward, "turn": turn}
-   for word, value in [("forward", 0.2), ("turn", 90), ("turn", -45)]:
-       print(handlers[word](value))
-
-.. output: first_class_demo.txt 13-15
-
-.. code-block:: text
-
-   drive at 0.2 m/s
-   turn by 90 deg
-   turn by -45 deg
-
-- ``handlers[word]`` looks up a function; ``(value)`` calls it. This is
-  a **dispatch table**.
-- :doc:`Lecture 2 <../lecture2/l2_lecture>`'s ``match`` picked a branch
-  for each command. Here a new command is one more dictionary entry.
-
-A Function Can Return a Function
---------------------------------
-
-.. code: lecture4/first_class_demo.py 67-78
-
-.. code-block:: python
-
-   # A function that returns a function
-   def make_range_check(min_m: float, max_m: float):
-       def check(r: float) -> bool:
-           return min_m <= r <= max_m
-
-       return check
-
-
-   lidar_ok = make_range_check(0.12, 12.0)  # The lidar of Lecture 2
-   sonar_ok = make_range_check(0.02, 4.0)  # 4.0: the sonar of Lecture 2
-   print(lidar_ok(5.0), sonar_ok(5.0))
-   print(lidar_ok.__name__, lidar_ok is sonar_ok)
-
-.. output: first_class_demo.txt 16-17
-
-.. code-block:: text
-
-   True False
-   check False
-
-- Each call of ``make_range_check()`` defines a new ``check`` and
-  returns it. ``lidar_ok`` and ``sonar_ok`` are two function objects.
-- 5.0 m is inside 0.12 to 12.0, but outside 0.02 to 4.0. The 0.02 is
-  chosen for this example.
-- ``check`` still reads ``min_m`` and ``max_m`` after
-  ``make_range_check()`` has returned: a closure, in the next section.
-
-
-Lambda Functions and Closures
-====================================================
-
-A Lambda Is a Function Written as One Expression
-------------------------------------------------
-
-.. code: lecture4/lambda_demo.py 3-11
-
-.. code-block:: python
-   :caption: From lecture4/lambda_demo.py
-
-   waypoints = [(3.0, 0.5), (0.5, 0.0), (1.0, 2.0)]  # (x, y), chosen
-
-
-   def by_y(p):
-       return p[1]
-
-
-   print(sorted(waypoints, key=by_y))
-   print(sorted(waypoints, key=lambda p: p[1]))
-
-.. output: lambda_demo.txt 1-2
-
-.. code-block:: text
-
-   [(0.5, 0.0), (3.0, 0.5), (1.0, 2.0)]
-   [(0.5, 0.0), (3.0, 0.5), (1.0, 2.0)]
-
-- ``lambda parameters: expression`` makes a function that returns the
-  expression. The two sorts give the same list.
-- The glossary: "An anonymous inline function consisting of a single
-  expression which is evaluated when the function is called."
-- Sorted by ``y``: 0.0, then 0.5, then 2.0. (Sorted by distance, in
-  `key= Calls a Function on Each Item Before Comparing`_,
-  ``(1.0, 2.0)`` came second.)
-
-A Lambda Fits Where a Short Function Is an Argument
----------------------------------------------------
-
-.. code: lecture4/lambda_demo.py 13-22
-
-.. code-block:: python
-
-   robots = [
-       {"name": "rosbot_01", "battery_pct": 87},
-       {"name": "rosbot_02", "battery_pct": 15},
-       {"name": "rosbot_03", "battery_pct": 52},
-   ]
-   low_first = sorted(robots, key=lambda r: r["battery_pct"])
-   print([r["name"] for r in low_first])
-   print(min(robots, key=lambda r: r["battery_pct"])["name"])
-   scan = [2.5, 0.0, 3.1, 14.0, 1.2]
-   print(list(filter(lambda r: 0.12 <= r <= 12.0, scan)))
-
-.. output: lambda_demo.txt 3-5
-
-.. code-block:: text
-
-   ['rosbot_02', 'rosbot_03', 'rosbot_01']
-   rosbot_02
-   [2.5, 3.1, 1.2]
-
-- ``key=lambda r: r["battery_pct"]`` sorts the robots by battery: 15,
-  52, 87.
-- A lambda holds one expression and no statements: no ``=``
-  assignment, no ``for`` or ``while`` statement.
-- Ruff's default rules flag ``list(map(lambda ...))`` and suggest a
-  comprehension:
-
-.. code-block:: bash
-
-   uv run ruff check lecture4/errors/map_lambda.py
-
-.. output: ruff_map_lambda.txt 1-6
-
-.. code-block:: text
-
-   C417 Unnecessary `map()` usage (rewrite using a list comprehension)
-    --> lecture4/errors/map_lambda.py:2:7
-     |
-   1 | scan = [2.5, 0.0, 3.1]
-   2 | print(list(map(lambda r: r * 100, scan)))
-     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-A Lambda Is a Function Object; to Name It, Use def
---------------------------------------------------
-
-.. code: lecture4/lambda_demo.py 24-27
-
-.. code-block:: python
-
-   # A lambda is a function object; its name is <lambda>
-   rules = [lambda r: r < 0.5, lambda r: "low" if r < 0.5 else "ok"]
-   print(type(rules[0]).__name__, rules[0].__name__)
-   print([rule(0.3) for rule in rules])
-
-.. output: lambda_demo.txt 6-7
-
-.. code-block:: text
-
-   function <lambda>
-   [True, 'low']
-
-- Every lambda's name is ``<lambda>``. A conditional expression (Lecture
-  2) is allowed: it is one expression.
-- PEP 8: "Always use a def statement instead of an assignment statement
-  that binds a lambda expression directly to an identifier".
-
-.. code-block:: bash
-
-   uv run ruff check --extend-select E731 lecture4/errors/lambda_assign.py
-
-.. output: ruff_lambda_assign.txt all
-
-.. code-block:: text
-
-   E731 Do not assign a `lambda` expression, use a `def`
-    --> lecture4/errors/lambda_assign.py:1:1
-     |
-   1 | to_cm = lambda m: m * 100
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^
-   2 | print(to_cm(2.5))
-     |
-   help: Rewrite `to_cm` as a `def`
-     |
-     - to_cm = lambda m: m * 100
-   1 + def to_cm(m):
-   2 +     return m * 100
-   3 | print(to_cm(2.5))
-     |
-   note: This is an unsafe fix and may change runtime behavior
-
-   Found 1 error.
-   1 unsafe fix available with `--fix --unsafe-fixes`.
-
-A Closure Keeps the Names of Its Enclosing Call
------------------------------------------------
-
-.. code: lecture4/closures_demo.py 4-20
-
-.. code-block:: python
-   :caption: From lecture4/closures_demo.py
-
-   def make_counter():
-       count = 0
-
-       def increment():
-           nonlocal count
-           count += 1
-           return count
-
-       return increment
-
-
-   scans = make_counter()
-   print(scans(), scans(), scans())
-   images = make_counter()
-   print(images(), scans())
-   print(scans.__code__.co_freevars)
-   print(scans.__closure__[0].cell_contents)
-
-.. output: closures_demo.txt 1-4
-
-.. code-block:: text
-
-   1 2 3
-   1 4
-   ('count',)
-   4
-
-- A **closure** is a nested function that uses a name of its enclosing
-  function, and keeps it after that function has returned.
-- ``scans`` counts 1, 2, 3. ``images`` starts at 1: each call of
-  ``make_counter()`` made its own ``count``. Then ``scans`` gives 4.
-- ``co_freevars`` lists the names the function keeps; ``__closure__``
-  holds where it keeps them.
-
-.. figure:: /_static/images/l4/closure_cell.svg
-   :alt: Two rows. Tag 1: the name scans has an arrow to a function object increment; its __closure__ has an arrow to a cell for count, which has an arrow to the int 4. Tag 2: the name images has an arrow to another function object increment, whose cell for count has an arrow to the int 1.
-   :width: 90%
-
-   After ``print(images(), scans())`` printed ``1 4``. 1: ``scans`` and
-   its cell. 2: ``images`` and its own cell.
-
-Both calls of ``make_counter()`` have returned, and their frames are
-gone. Each cell lives on because a function refers to it.
-``nonlocal count`` makes ``count += 1`` write to the cell, not to a new
-local name.
-
-A closure also keeps the arguments of its enclosing call, as
-`A Function Can Return a Function`_ showed:
-
-.. code: lecture4/closures_demo.py 23-33
-
-.. code-block:: python
-
-   # A closure that remembers its arguments
-   def make_range_check(min_m, max_m):
-       def check(r):
-           return min_m <= r <= max_m
-
-       return check
-
-
-   lidar_ok = make_range_check(0.12, 12.0)
-   print(lidar_ok.__code__.co_freevars)
-   print([c.cell_contents for c in lidar_ok.__closure__])
-
-.. output: closures_demo.txt 5-6
-
-.. code-block:: text
-
-   ('max_m', 'min_m')
-   [12.0, 0.12]
-
-A Function Made in a Loop Reads the Loop Variable When Called
--------------------------------------------------------------
-
-.. code: lecture4/errors/late_binding.py all
-
-.. code-block:: python
-   :caption: lecture4/errors/late_binding.py
-
-   checks = []
-   for limit in [0.5, 1.0, 2.0]:
-       checks.append(lambda r: r < limit)
-   print(limit, [check(0.8) for check in checks])
-
-.. output: err_late_binding.txt all
-
-.. code-block:: text
-
-   2.0 [True, True, True]
-
-- The intent: three checks, ``r < 0.5``, ``r < 1.0``, and ``r < 2.0``,
-  so 0.8 should give ``False, True, True``.
-- Each lambda reads ``limit`` when it is called, after the loop, when
-  ``limit`` is 2.0.
-- The FAQ: the loop variable "is accessed when the lambda is called",
-  not when the lambda is made.
-
-.. code-block:: bash
-
-   uv run ruff check lecture4/errors/late_binding.py
-
-.. output: ruff_late_binding.txt all
-
-.. code-block:: text
-
-   B023 Function definition does not bind loop variable `limit`
-    --> lecture4/errors/late_binding.py:3:33
-     |
-   1 | checks = []
-   2 | for limit in [0.5, 1.0, 2.0]:
-   3 |     checks.append(lambda r: r < limit)
-     |                                 ^^^^^
-   4 | print(limit, [check(0.8) for check in checks])
-     |
-
-   Found 1 error.
-
-A Default Value Keeps Each Loop Value
--------------------------------------
-
-.. code: lecture4/closures_demo.py 35-39
-
-.. code-block:: python
-   :caption: The fix, in lecture4/closures_demo.py
-
-   # A default value is evaluated when the lambda is made
-   checks = []
-   for limit in [0.5, 1.0, 2.0]:
-       checks.append(lambda r, limit=limit: r < limit)
-   print([check(0.8) for check in checks])
-
-.. output: closures_demo.txt 7
-
-.. code-block:: text
-
-   [False, True, True]
-
-- A default value is evaluated when the function is made
-  (`A Default Value Is Created Once, When def Runs`_). Each lambda gets
-  the value ``limit`` has at that moment: 0.5, 1.0, then 2.0.
-- 0.8 < 0.5 is ``False``; 0.8 < 1.0 and 0.8 < 2.0 are ``True``.
-
-.. tip::
-
-   When you make callbacks in a loop, one per topic or one per robot,
-   bind the loop value when you make each one.
-
-Exercise 3 on the :doc:`exercises page <l4_exercises>` practices
-recursion, lambdas, and closures.
-
-
-Callbacks and Partial Functions
-====================================================
-
-A Callback Is a Function That Other Code Calls Later
-----------------------------------------------------
-
-.. code: lecture4/callbacks_demo.py 3-19
-
-.. code-block:: python
-   :caption: From lecture4/callbacks_demo.py
-
-   from collections.abc import Callable
-   from functools import partial
-
-   subscribers: dict[str, list[Callable]] = {}  # Topic -> callbacks
-
-
-   def subscribe(topic: str, callback: Callable) -> None:
-       """Call callback(msg) for each message published on topic."""
-       if topic not in subscribers:
-           subscribers[topic] = []
-       subscribers[topic].append(callback)
-
-
-   def publish(topic: str, msg) -> None:
-       """Call every callback subscribed to topic, in order."""
-       for callback in subscribers.get(topic, []):
-           callback(msg)
-
-- The glossary: a **callback** is "A subroutine function which is
-  passed as an argument to be executed at some point in the future."
-- ``subscribe()`` stores a function in a list, per topic. ``publish()``
-  calls every stored function with the message.
-- ``Callable`` (from ``collections.abc``) is the type hint for
-  something you can call.
-
-Publishing a Message Calls Each Subscriber's Callback
------------------------------------------------------
-
-.. code: lecture4/callbacks_demo.py 22-35
-
-.. code-block:: python
-
-   def on_scan(ranges_m: list[float]) -> None:
-       print(f"on_scan: nearest {min(ranges_m)} m")
-
-
-   def on_battery(pct: int) -> None:
-       print(f"on_battery: {pct}%")
-
-
-   subscribe("/scan", on_scan)
-   subscribe("/battery", on_battery)
-   publish("/scan", [2.5, 0.9, 3.1])
-   publish("/battery", 87)  # 87%: chosen for this example
-   publish("/scan", [0.4, 1.2])
-   publish("/odom", (1.0, 2.0))  # No subscriber: nothing happens
-
-.. output: callbacks_demo.txt 1-3
-
-.. code-block:: text
-
-   on_scan: nearest 0.9 m
-   on_battery: 87%
-   on_scan: nearest 0.4 m
-
-- Your code never calls ``on_scan()``. ``publish()`` does, once per
-  message on ``/scan``.
-- ``/odom`` has no subscriber, so its message reaches no callback.
-
-A Timer Calls Its Callback Once per Period
-------------------------------------------
-
-.. code: lecture4/callbacks_demo.py 38-48
-
-.. code-block:: python
-
-   # A timer calls its callback once per period (simulated time)
-   def run_timer(period_s: float, callback: Callable, ticks: int) -> None:
-       for k in range(1, ticks + 1):
-           callback(k * period_s)
-
-
-   def on_tick(t: float) -> None:
-       print(f"tick at t = {t:.1f} s")
-
-
-   run_timer(0.5, on_tick, 3)  # 0.5 s and 3 ticks: chosen
-
-.. output: callbacks_demo.txt 4-6
-
-.. code-block:: text
-
-   tick at t = 0.5 s
-   tick at t = 1.0 s
-   tick at t = 1.5 s
-
-- The time is simulated: ``k * period_s`` for ``k`` = 1, 2, 3 gives 0.5,
-  1.0, and 1.5 s, without waiting.
-- rclpy's ``create_timer()`` takes a period and a callback. Its
-  docstring: "If autostart is ``True`` (the default), the timer will be
-  started and every ``timer_period_sec`` number of seconds the provided
-  callback function will be called."
-
-.. output: rclpy_create_timer.txt all
-
-.. code-block:: python
-   :caption: From rclpy/node.py in ROS 2 Jazzy
-
-   def create_timer(
-       self,
-       timer_period_sec: float,
-       callback: Callable,
-       callback_group: Optional[CallbackGroup] = None,
-       clock: Optional[Clock] = None,
-       autostart: bool = True,
-   ) -> Timer:
-
-Reading a Real Signature: rclpy's create_subscription()
--------------------------------------------------------
-
-.. output: rclpy_create_subscription.txt all
-
-.. code-block:: python
-   :caption: From rclpy/node.py in ROS 2 Jazzy
-
-   def create_subscription(
-       self,
-       msg_type,
-       topic: str,
-       callback: Callable[[MsgType], None],
-       qos_profile: Union[QoSProfile, int],
-       *,
-       callback_group: Optional[CallbackGroup] = None,
-       event_callbacks: Optional[SubscriptionEventCallbacks] = None,
-       qos_overriding_options: Optional[QoSOverridingOptions] = None,
-       raw: bool = False,
-       content_filter_options: Optional[ContentFilterOptions] = None
-   ) -> Subscription:
-
-- ``callback: Callable[[MsgType], None]``: a callable that takes one
-  message and returns nothing, like ``on_scan()``.
-- The bare ``*``: the five parameters after it are keyword-only, each
-  with a default.
-- ``Optional[X]`` is the older spelling of ``X | None``. ``self``:
-  Lecture 7. Lecture 9 calls this method.
-
-functools.partial Fills In Some Arguments Now
----------------------------------------------
-
-.. code: lecture4/partial_demo.py 3-21
-
-.. code-block:: python
-   :caption: From lecture4/partial_demo.py
-
-   from functools import partial
-
-
-   def in_range(r: float, min_m: float, max_m: float) -> bool:
-       return min_m <= r <= max_m
-
-
-   lidar_ok = partial(in_range, min_m=0.12, max_m=12.0)
-   print(lidar_ok(5.0), lidar_ok(14.0))
-   print(type(lidar_ok).__name__)
-   print(lidar_ok.func.__name__, lidar_ok.args, lidar_ok.keywords)
-
-
-   def drive_time(distance_m: float, speed_mps: float) -> float:
-       return distance_m / speed_mps
-
-
-   one_meter = partial(drive_time, 1.0)  # Fills distance_m, the first
-   print(one_meter(0.25), one_meter.args)
-
-.. output: partial_demo.txt 1-4
-
-.. code-block:: text
-
-   True False
-   partial
-   in_range () {'min_m': 0.12, 'max_m': 12.0}
-   4.0 (1.0,)
-
-- ``partial(f, ...)`` returns a new callable. Calling it calls ``f``
-  with the stored arguments plus the new ones.
-- ``.func``, ``.args``, and ``.keywords`` show what it stores. Stored
-  positional arguments fill the first parameters: ``one_meter(0.25)``
-  is ``drive_time(1.0, 0.25)``, 1.0 / 0.25 = 4.0.
-
-A Callback That Needs More Than the Message
--------------------------------------------
-
-.. code: lecture4/callbacks_demo.py 51-58
-
-.. code-block:: python
-
-   # A callback that needs more than the message
-   def log_scan(robot: str, ranges_m: list[float]) -> None:
-       print(f"{robot}: {len(ranges_m)} readings")
-
-
-   subscribe("/scan", partial(log_scan, "rosbot_01"))
-   subscribe("/scan", lambda msg: log_scan("rosbot_02", msg))
-   publish("/scan", [1.5, 2.0])
-
-.. output: callbacks_demo.txt 7-9
-
-.. code-block:: text
-
-   on_scan: nearest 1.5 m
-   rosbot_01: 2 readings
-   rosbot_02: 2 readings
-
-- ``publish()`` passes one argument, the message. ``log_scan()`` also
-  needs the robot's name.
-- ``partial(log_scan, "rosbot_01")`` fills in the name now; ``publish()``
-  adds the message later. The lambda does the same.
-- ``/scan`` now has three callbacks, called in the order they
-  subscribed: ``on_scan``, then the partial, then the lambda.
-
-Three Ways to Fill In an Argument
----------------------------------
-
-.. code: lecture4/partial_demo.py 24-38
-
-.. code-block:: python
-
-   # A closure that fills in speed_mps
-   def make_driver(speed_mps):
-       def drive(distance_m):
-           return drive_time(distance_m, speed_mps)
-
-       return drive
-
-
-   # Three ways to fill in an argument
-   fillers = [
-       partial(drive_time, speed_mps=0.25),
-       lambda d: drive_time(d, 0.25),
-       make_driver(0.25),
-   ]
-   print([f(3.0) for f in fillers])
-
-.. output: partial_demo.txt 5
-
-.. code-block:: text
-
-   [12.0, 12.0, 12.0]
-
-.. list-table::
-   :header-rows: 1
-   :widths: 16 42 42
-   :class: compact-table
-
-   * - Way
-     - Good for
-     - Note
-   * - ``partial``
-     - Fixing arguments of an existing function
-     - Shows them in ``.args`` and ``.keywords``
-   * - ``lambda``
-     - A short expression, used once
-     - One expression only
-   * - Closure
-     - Logic or state of your own
-     - A full ``def``; can have a docstring
+Exercise 3, "Type Hints and Recursion", on the :doc:`exercises page
+<l4_exercises>` practices type hints and recursion. It takes about
+10 minutes in class.
 
 
 Putting It All Together
 ====================================================
 
-Exercise 4 on the :doc:`exercises page <l4_exercises>` is for after
-class. It builds a small publish and subscribe system for two robots,
-with closures, a range filter factory, and ``functools.partial``:
-several sections of this lecture in one program.
+You now have the parts of a function: a definition with a docstring
+and hints, the arguments, the scopes, what a call hands over, type
+hints, and recursion. Two exercises use them together.
+
+Exercise 4, "A Patrol Report", on the :doc:`exercises page
+<l4_exercises>` is the last exercise in class. It takes about 10
+minutes and uses the whole lecture, on the scans of three robots:
+the docstring and the hints, the defaults, a function that does not
+change its argument, recursion, ``**kwargs``, and ``nonlocal``.
+
+Exercise 5, "Statistics and a New List (After Class)", is for after
+class. It takes about 10 minutes. It practices ``*args``, a returned
+tuple that may be ``None``, unpacking into a call, and a function
+that returns a new list.
 
 
 Next Class
 ====================================================
 
-:doc:`L6: NumPy and Matplotlib for Robotics </lectures/lecture6/l6_index>`
-(Tuesday, March 2):
+:doc:`L5: Functions, Part II </lectures/lecture5/l5_index>` (Tuesday,
+March 2):
 
-- NumPy arrays versus Python lists
-- Shape, data type, indexing, slicing, and Boolean masks
-- Vectorized operations and broadcasting
-- Vectors, rotation matrices, and 2D transforms
-- A laser scan as an array: the nearest obstacle and invalid readings
-- Plotting a trajectory and a scan with Matplotlib
-- Installing NumPy next to ROS 2
+- Functions as values: pass, store, and return a function
+- Lambda functions, and closures
+- Decorators, with ``functools.wraps``
+- Callbacks, and ``functools.partial``
+
+Before the next class:
+
+- Run every program in ``lecture4/``, change its values, and predict
+  each output before you run it.
+- Do Exercise 5 on the :doc:`exercises page <l4_exercises>`: a function
+  with ``*args``, and a call that does not change its argument.
+- Assignment 1 is due on March 2. AI tools are not permitted for it.

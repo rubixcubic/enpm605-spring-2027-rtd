@@ -46,7 +46,7 @@ Next Steps
 ----------
 
 - In the next lecture (**Feb 23**), we will cover
-  :doc:`L4: Functions </lectures/lecture4/l4_index>`.
+  :doc:`L4: Functions, Part I </lectures/lecture4/l4_index>`.
 - **Quiz 1** takes the first 20 minutes of the next class (Feb 23):
   closed notes, no slides, and no software to test code.
 - **Assignment 1** is posted today (Feb 16) and is due on **Mar 2**

@@ -6,17 +6,19 @@ Overview
 --------
 
 This lecture continues Lecture 7's robotics competition. It starts with
-decorators, from the ``@property`` that Lecture 7 used, to a decorator
-that takes an argument, with ``functools.wraps``. Class methods and
-static methods, data classes, and ``__slots__`` write classes with less
-code: the competition's ``Task`` and ``Sensor`` become frozen data
-classes that check their fields. The second half has classes working
+decorators, after Lecture 5: ``@property``, written without the ``@``
+line, a decorator that takes an argument, and the decorators of this
+course in one table. Class methods and static methods and data classes write
+classes with less code: the competition's ``Task`` and ``Sensor`` become
+frozen data classes that check their fields. ``__slots__`` fixes the
+attribute names of an object and makes it smaller. The
+second half has classes working
 together: composition, aggregation, and association in a ``Team``;
 inheritance with ``super()``, overriding, and the method resolution
 order in ``Scout`` and ``Hauler``; polymorphism and duck typing;
 abstract base classes; and protocols checked with mypy. A ROS 2 node, a
 subclass of ``rclpy``'s ``Node``, links the lecture to Lecture 9.
-**Assignment 2** is due at the start of this class.
+**Assignment 2** is due on Mar 30, the day of this class.
 
 
 .. admonition:: Learning Objectives
@@ -24,8 +26,8 @@ subclass of ``rclpy``'s ``Node``, links the lecture to Lecture 9.
 
    By the end of this lecture, you will be able to:
 
-   - Explain what a decorator does; write one with ``functools.wraps``,
-     and one that takes an argument.
+   - Explain what ``@property`` does without the ``@`` line, and read a
+     decorator that takes an argument.
    - Write class methods and static methods, and say what each one
      receives.
    - Write data classes, check their fields in ``__post_init__``, and

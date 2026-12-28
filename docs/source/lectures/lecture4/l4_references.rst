@@ -9,15 +9,15 @@ References
     .. card::
         :class-card: sd-border-secondary
 
-        **ENPM605 L4: Functions**
+        **ENPM605 L4: Functions, Part I**
 
         Covers ``def``, ``return``, and what a call does with a frame;
-        positional, keyword, and default arguments, the shared mutable
-        default, ``*args``, ``**kwargs``, and keyword-only parameters;
-        scopes and the LEGB rule, ``global``, and ``nonlocal``;
-        pass-by-assignment; type hints and mypy; recursion; functions as
-        values, key functions, ``map()``, and ``filter()``; lambda
-        functions and closures; callbacks; and ``functools.partial``.
+        names and docstrings, and ``pass`` and ``...`` as a placeholder
+        body; positional, keyword, and default arguments, the shared
+        mutable default, ``*args``, ``**kwargs``, and keyword-only
+        parameters; scopes and the LEGB rule, ``global``, and
+        ``nonlocal``; pass-by-assignment; type hints and mypy; and
+        recursion.
 
 
 .. dropdown:: Course
@@ -37,8 +37,10 @@ References
             :link-type: doc
             :class-card: sd-border-secondary
 
-            "Names Live in Namespaces" and "Call Frames" draw the
-            namespaces and frames this lecture uses.
+            "Names and Objects", "Names Live in Namespaces", "Call
+            Frames", and "Containers Hold References" draw the names,
+            namespaces, and frames this lecture uses. "Where This Comes
+            Back" lists the shared mutable default.
 
 
 .. dropdown:: Defining Functions and Arguments
@@ -128,6 +130,12 @@ References
             The hints Python understands, and the note that it does not
             enforce them.
 
+        .. grid-item-card:: Python Tutorial: Function Annotations
+            :link: https://docs.python.org/3.12/tutorial/controlflow.html#function-annotations
+            :class-card: sd-border-secondary
+
+            The syntax of a hint on a parameter and on a return value.
+
         .. grid-item-card:: mypy: Type Hints Cheat Sheet
             :link: https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html
             :class-card: sd-border-secondary
@@ -139,46 +147,3 @@ References
             :class-card: sd-border-secondary
 
             The limit that stops a recursion with no base case.
-
-
-.. dropdown:: Functions as Values
-    :class-container: sd-border-secondary
-
-    .. grid:: 1 1 2 2
-        :gutter: 2
-
-        .. grid-item-card:: Functional Programming HOWTO
-            :link: https://docs.python.org/3.12/howto/functional.html
-            :class-card: sd-border-secondary
-
-            Functions as values, ``map()``, ``filter()``, and lambdas.
-
-        .. grid-item-card:: Glossary: key function
-            :link: https://docs.python.org/3.12/glossary.html#term-key-function
-            :class-card: sd-border-secondary
-
-            What ``sorted()``, ``min()``, and ``max()`` do with ``key=``.
-
-        .. grid-item-card:: Python Tutorial: Lambda Expressions
-            :link: https://docs.python.org/3.12/tutorial/controlflow.html#lambda-expressions
-            :class-card: sd-border-secondary
-
-            The ``lambda`` syntax.
-
-        .. grid-item-card:: Programming FAQ: Lambdas Defined in a Loop
-            :link: https://docs.python.org/3.12/faq/programming.html#why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result
-            :class-card: sd-border-secondary
-
-            Why functions made in a loop read the loop variable late.
-
-        .. grid-item-card:: Glossary: callback
-            :link: https://docs.python.org/3.12/glossary.html#term-callback
-            :class-card: sd-border-secondary
-
-            A function passed as an argument, to be called later.
-
-        .. grid-item-card:: functools.partial
-            :link: https://docs.python.org/3.12/library/functools.html#functools.partial
-            :class-card: sd-border-secondary
-
-            A new callable with some arguments filled in.
