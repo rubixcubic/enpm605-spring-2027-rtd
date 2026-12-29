@@ -340,8 +340,9 @@ sent:
         the lecture. The start error of 52 to 53 cm did not stay: AMCL's
         estimate moved to the true pose as the robot drove (the nav
         feedback of run 1 shows it, from (0.45, 0.27) at t=0 to
-        (3.20, 0.95) at t=13). The lecture says that AMCL's update step
-        weighs each particle by how well its scan matches the real scan.
+        (3.20, 0.95) at t=13). AMCL's update step weighs each particle by
+        how well its scan matches the real scan (the lecture's section on
+        AMCL).
         These runs show the estimate, and they do not test that reason.
         The runs took 13.2 to 13.5 s, against 13.6 to 15.9 s from the
         correct start. The recordings do not say why.

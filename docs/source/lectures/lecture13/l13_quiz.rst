@@ -230,7 +230,7 @@ True/False
 
    **False**
 
-   *Explanation:* SLAM's pose was closer in run 1 only, 0.1 cm against 0.4 cm. In runs 2 to 5 it was farther, 0.7 to 2.0 cm against 0.3 to 0.8 cm. The deck does not say that SLAM beats the EKF ("Wheel Odometry Drifts, the EKF Does Not"; its notes).
+   *Explanation:* In the five mapping runs SLAM's pose ended farther from Gazebo's than the EKF's in every run: 0.6 to 1.5 cm against 0.1 to 0.7 cm (run 1: 0.6 cm against 0.1 cm). The numbers are in ``outputs/slam_end.txt``. In the five longer drives of the slide "Wheel Odometry Drifts, the EKF Does Not", SLAM's pose was closer in run 1 only.
 
 
 .. admonition:: Statement 2
