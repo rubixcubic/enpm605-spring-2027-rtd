@@ -502,7 +502,7 @@ from the slides. Exercise 5 is for after class. Run every program inside the cou
            is above 12.0.
         4. ``**scans_by_robot`` collects the keyword arguments in a
            dictionary. The call ``report(**scans)`` spreads the
-           dictionary of tonight's scans into one keyword argument for
+           dictionary of this lecture's scans into one keyword argument for
            each robot. ``nonlocal made`` lets the inner function
            change the counter of ``report``: it counts 3 tuples.
 
