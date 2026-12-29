@@ -31,7 +31,10 @@ The course uses **Ubuntu 24.04 LTS (Noble Numbat)**, installed natively on
 your own laptop. The :doc:`Ubuntu page </setup/ubuntu_setup>` links the
 installation guide, and the :doc:`Setup page </setup/setup>` lists the
 minimum hardware: an Intel i5 or equivalent with 4 or more cores, 16 GB of
-RAM (32 GB recommended), and 50 GB of free storage.
+RAM (32 GB recommended), and 50 GB of free storage. After the
+installation, run the commands of the Ubuntu page's section "After You
+Install Ubuntu": they update the system and install Git and curl, which a
+new Ubuntu does not have.
 
 .. note::
 
@@ -131,6 +134,10 @@ Ubuntu's Python 3.12 runs parts of Ubuntu itself, so Ubuntu refuses to let
 
    python3 -m pip install requests
 
+A new Ubuntu 24.04 does not have ``pip`` at all, and prints
+``/usr/bin/python3: No module named pip``. On a laptop that has Ubuntu's
+package ``python3-pip``, the same command prints:
+
 .. code-block:: text
 
    error: externally-managed-environment
@@ -216,7 +223,10 @@ The ``pyproject.toml`` at the root of the course repository:
    name = "enpm605-spring-2027"
    version = "0.1.0"
    requires-python = "==3.12.*"
-   dependencies = ["numpy<2"]
+   dependencies = [
+       "matplotlib>=3.11.2",
+       "numpy<2",
+   ]
 
    [dependency-groups]
    dev = ["pytest", "ruff"]
@@ -225,9 +235,11 @@ The ``pyproject.toml`` at the root of the course repository:
    package = false
 
 - ``requires-python`` (line 4): Python 3.12 only.
-- ``dependencies`` (line 5): what the programs need.
-- ``dev`` (line 8): tools for writing the code. pytest runs tests.
-- ``package = false`` (lines 10 and 11): the repository itself is not
+- ``dependencies`` (lines 5 to 8): what the programs need. Matplotlib
+  draws the plots of Lecture 6, and NumPy stays below version 2 (the
+  next section says why).
+- ``dev`` (line 11): tools for writing the code. pytest runs tests.
+- ``package = false`` (lines 13 and 14): the repository itself is not
   installed as a package.
 
 
@@ -644,7 +656,8 @@ the folder.
 Before Lecture 1
 ----------------
 
-- Ubuntu 24.04 runs on your laptop, and you know the ten shell commands.
+- Ubuntu 24.04 runs on your laptop, with Git and curl installed, and you
+  know the ten shell commands.
 - VS Code is installed, with the Python and Ruff extensions.
 - ``uv --version`` prints ``uv 0.13.0``.
 - You cloned the course repository and ran ``uv venv`` and then ``uv sync``

@@ -5,10 +5,37 @@ Changelog
 All notable changes to the ENPM605 Spring 2027 course documentation are recorded here.
 
 
-.. dropdown:: v1.4.0: Two Lectures on Functions, and a Plan That Ends with Behavior Trees (2026-12-26)
+.. dropdown:: v1.4.1: The Pre-Read, Checked on a New Ubuntu (2026-12-29)
    :icon: tag
    :class-container: sd-border-success
    :open:
+
+   - The steps of the :doc:`pre-read </preread/index>` and of the
+     :doc:`Python setup page </setup/python_setup>` were run on a new
+     Ubuntu 24.04, from the first command to the setup check. What that
+     run found missing is now on the pages.
+   - :doc:`Ubuntu </setup/ubuntu_setup>` has a new section, "After You
+     Install Ubuntu": check the release, update the system, and install
+     Git and curl. A new Ubuntu 24.04 has neither, and the Python setup
+     needs both. The page also says what "installed natively" means,
+     and that a virtual machine and WSL are not supported.
+   - :doc:`Python setup </setup/python_setup>`, Step 2, now gives the
+     ``git clone`` command of the course repository. Step 4 says what to
+     do when ``pip`` is not installed.
+   - :doc:`Python Tools </preread/python-tools>` shows the course's
+     ``pyproject.toml`` as it is now (with Matplotlib), and says what
+     ``python3 -m pip`` prints on an Ubuntu that has no ``pip``.
+   - ROS 2 is needed from Lecture 9, which is on **April 6**. The Setup
+     and ROS 2 pages still gave March 30, the date before the plan of
+     v1.4.0.
+   - Five lecture numbers that the plan of v1.4.0 had left unchanged are
+     corrected, on the Lecture 9 overview, the Lecture 10 exercises and
+     lecture pages, and the Lecture 11 lecture page.
+
+
+.. dropdown:: v1.4.0: Two Lectures on Functions, and a Plan That Ends with Behavior Trees (2026-12-26)
+   :icon: tag
+   :class-container: sd-border-success
 
    - **Functions are two lectures.** Lecture 4 is Functions, Part I
      (defining, arguments, scopes, pass-by-assignment, type hints,

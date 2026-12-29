@@ -14,7 +14,7 @@ your nodes apart from your classmates'. You run the talker and the
 listener that come with ROS 2, inspect them with the ``ros2`` command,
 build a workspace with ``colcon``, and write your own nodes in Python
 with ``rclpy``: a battery publisher and a battery monitor for Lecture
-6's robotics competition. **Quiz 3** takes the first 20 minutes of this
+7's robotics competition. **Quiz 3** takes the first 20 minutes of this
 class, and **Team Project 1** is posted today.
 
 

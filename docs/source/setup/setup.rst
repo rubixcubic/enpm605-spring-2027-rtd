@@ -2,15 +2,15 @@
 Setup
 ====================================================
 
-This section lists the software used throughout the course. Step-by-step
-instructions are posted before the first lecture.
+This section lists the software used throughout the course. The pages of
+this section have the steps.
 
 - **Ubuntu**: Ubuntu Desktop 24.04 LTS (Noble Numbat).
 - **Python development**: VS Code and uv. Complete before the
   first lecture. Read the :doc:`pre-read material </preread/index>` first:
   it explains these tools and refreshes Git and GitHub.
 - **ROS 2**: ROS 2 Jazzy Jalisco and Gazebo Harmonic. Needed starting
-  in Lecture 9 (March 30).
+  in Lecture 9 (April 6).
 
 Minimum Hardware
 ----------------

@@ -41,7 +41,9 @@ VS Code Extensions
 Step 1: Install uv
 ------------------
 
-Install the version the course uses, then open a new terminal and check it:
+Install the version the course uses, then open a new terminal and check it.
+The command needs ``curl``, which you installed on the
+:doc:`Ubuntu page </setup/ubuntu_setup>`:
 
 .. code-block:: bash
 
@@ -58,8 +60,15 @@ Step 2: Create the Course Environment
 -------------------------------------
 
 Clone the `course repository
-<https://github.com/rubixcubic/enpm605-spring-2027-python>`_, then from
-its root folder:
+<https://github.com/rubixcubic/enpm605-spring-2027-python>`_ and go into
+its root folder. The repository is public, so Git asks for no login:
+
+.. code-block:: bash
+
+   git clone https://github.com/rubixcubic/enpm605-spring-2027-python.git
+   cd enpm605-spring-2027-python
+
+Then, from that folder:
 
 .. code-block:: bash
 
@@ -105,8 +114,10 @@ prints (``opencv-python``, not ``cv2``):
    python3 -m pip uninstall --break-system-packages opencv-python
 
 If the first command prints ``No module named 'cv2'``, skip this step:
-Ubuntu's OpenCV arrives with ROS 2 in Lecture 9. The pre-read shows the
-output of each command.
+Ubuntu's OpenCV arrives with ROS 2 in Lecture 9. If the second command
+prints ``No module named pip``, your laptop has no pip (a new Ubuntu
+24.04 has none), so pip installed nothing: skip this step too. The
+pre-read shows the output of each command.
 
 Step 5: Verify the Setup
 ------------------------

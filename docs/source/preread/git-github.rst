@@ -32,7 +32,9 @@ You can do each of these without looking it up:
 - Open a **pull request** on GitHub, and review one.
 
 The course repository is on GitHub. The setup pages ask you to clone it
-and nothing more.
+and nothing more. You install Git on the
+:doc:`Ubuntu page </setup/ubuntu_setup>` (``sudo apt install git``): on
+Ubuntu 24.04 that is git version 2.43.0, the version of the outputs below.
 
 
 A Worked Session
@@ -428,7 +430,7 @@ repository. GitHub Docs describe two ways. The quotes below come from those
 pages, which you should read for the steps.
 
 - **SSH.** "When you connect via SSH, you authenticate using a private key
-  file on your local machine." You also "must add the public SSH key to your
+  file on your local machine". You "must also add the public SSH key to your
   account on GitHub before you use the key to authenticate or sign
   commits". With SSH keys, "you can connect to GitHub without supplying your
   username and personal access token at each visit"
@@ -455,15 +457,15 @@ Then, on GitHub.com, as
 `Creating a pull request <https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request>`_
 describes:
 
-1. "On GitHub, navigate to the main page of the repository."
-2. "In the "Branch" menu, choose the branch that contains your commits."
+1. "On GitHub, navigate to the main page of the repository".
+2. "In the "Branch" menu, choose the branch that contains your commits".
 3. Above the list of files, in the yellow banner, click **Compare & pull
    request**.
 4. "Use the base branch dropdown menu to select the branch where you want to
-   merge your changes."
-5. "Type a title and description for your pull request."
+   merge your changes".
+5. "Type a title and description for your pull request".
 6. "To create a pull request that is ready for review, click **Create Pull
-   Request**."
+   Request**".
 
 The page also says that, in a public repository, "you must have write access
 to the head or the source branch" to open a pull request.

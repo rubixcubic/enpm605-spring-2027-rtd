@@ -8,7 +8,7 @@ your workspace, ``~/ros_ws``, in terminals where ROS 2 and the workspace
 are sourced, ``ROS_DOMAIN_ID`` is your own number, and
 ``ROS_AUTOMATIC_DISCOVERY_RANGE`` is ``LOCALHOST`` (Lecture 9). Exercises
 2 to 4 add files to your own package, ``my_competition``, from Lecture
-8's Exercise 2.
+9's Exercise 2.
 
 .. note::
 

@@ -1346,7 +1346,7 @@ The ROS 2 documentation, "Actions": "In ROS 2, an action refers to a
 long-running remote procedure call with feedback and the ability to
 cancel or preempt the goal." Lecture 9's table gave an action the
 competition example "Drive to a goal". Driving 5 m at 2.0 m/s (Lecture
-7's scout) takes 5 / 2.0 = 2.5 s. A service client would wait that long
+8's scout) takes 5 / 2.0 = 2.5 s. A service client would wait that long
 with nothing to show, and could not stop the drive; an action sends
 feedback while it works and can be canceled.
 

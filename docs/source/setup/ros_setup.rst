@@ -4,7 +4,7 @@ ROS 2 Development Environment
 
 .. _setup-ros:
 
-ROS 2 is needed starting in **Lecture 9 (March 30)**. The course uses:
+ROS 2 is needed starting in **Lecture 9 (April 6)**. The course uses:
 
 .. list-table::
    :header-rows: 1

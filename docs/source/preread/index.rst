@@ -9,6 +9,17 @@ here.
 **Each page states when to read it.** Read each page *before* the lecture
 that assumes it.
 
+Before Lecture 1, in this order:
+
+1. Install Ubuntu 24.04, then run the commands of "After You Install
+   Ubuntu" on the :doc:`Ubuntu page </setup/ubuntu_setup>`.
+2. Read :doc:`Python Tools </preread/python-tools>` with the
+   :doc:`Python setup page </setup/python_setup>` open beside it: the
+   pre-read explains each step, and the setup page has the commands.
+   Finish with the setup check, which must print ``5 of 5 checks passed``.
+3. Read the :doc:`Git and GitHub Refresher </preread/git-github>`. Read it
+   first if ``git clone`` is new to you.
+
 .. list-table::
    :widths: 30 15 55
    :header-rows: 1

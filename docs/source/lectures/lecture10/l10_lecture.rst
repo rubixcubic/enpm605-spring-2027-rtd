@@ -1430,8 +1430,8 @@ Step 3: Spinning with an Executor You Make
        spin_until_ctrl_c(node, MultiThreadedExecutor(num_threads=THREADS))
 
 - ``add_node()`` then ``spin()``: what ``rclpy.spin()`` did in Lecture
-  8. ``executor.shutdown()`` stops the executor; the ``try`` is Lecture
-  8's.
+  9. ``executor.shutdown()`` stops the executor; the ``try`` is Lecture
+  9's.
 - The executor is made after ``rclpy.init()``: it needs the **ROS 2
   context**, the object in which ``init()`` keeps this process's ROS 2
   state (made by ``init()``, ended by ``shutdown()``). Made before, it
