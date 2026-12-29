@@ -955,7 +955,8 @@ What does each of the three calls print?
 
 Exercise 1, "Functions and Arguments", on the :doc:`exercises page
 <l4_exercises>` practices this section and the one before it. It
-takes about 10 minutes in class.
+takes about 10 minutes in class. The class takes a 10 minute break
+after it.
 
 
 Scopes
@@ -1594,8 +1595,7 @@ two ways.
 
 Exercise 2, "Scopes and Pass-by-Assignment", on the :doc:`exercises
 page <l4_exercises>` practices scopes and pass-by-assignment. It
-takes about 10 minutes in class. The class takes a 10 minute break
-after it.
+takes about 10 minutes in class.
 
 
 Type Hints
