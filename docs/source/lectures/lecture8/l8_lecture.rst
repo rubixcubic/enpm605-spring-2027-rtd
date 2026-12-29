@@ -669,9 +669,9 @@ Lecture 7's rules 1 to 6:
    * - ``scout.py``, ``hauler.py``
      - Two kinds of robot
      - `Inheritance`_
-   * - ``arena.py``
+   * - ``ex3_arena.py``
      - ``Arena``
-     - Exercise 3, by you
+     - Exercise 3, by you, beside the package
 
 Three Relationships in robotics_competition
 -------------------------------------------
