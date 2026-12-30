@@ -64,6 +64,8 @@ Next Steps
     `ROS repository <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_,
     build it, start the arena, and run every executable of
     ``lecture12/``.
+  - Install Nav2 and SLAM Toolbox for Lecture 13: the two steps are on
+    the :ref:`ROS 2 setup page <setup-nav2>`.
   - Complete the Lecture 12 :doc:`Python exercises <l12_exercises>`,
     Exercises 3 and 4 included, and the :doc:`self-check quiz <l12_quiz>`.
   - Read "Reference Counting" in the

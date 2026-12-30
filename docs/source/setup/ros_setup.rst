@@ -104,3 +104,42 @@ launch the arena.
 Source ``install/setup.bash`` in every terminal that runs a Lecture 12
 program. ``rosbot_sim`` is third-party code (Husarion's ``rosbot_ros``, with
 ENPM702's changes and one change of ours); its ``README.md`` lists them.
+
+.. _setup-nav2:
+
+Nav2 and SLAM Toolbox (Lecture 13)
+==================================
+
+In Lecture 13 we build a map with SLAM Toolbox and navigate on it with Nav2.
+Both are apt packages. Install them before the lecture, so that we do not
+wait for the download in class.
+
+.. rubric:: Before Lecture 13
+
+1. Install the packages:
+
+   .. code-block:: bash
+
+      sudo apt install ros-jazzy-navigation2 ros-jazzy-nav2-bringup \
+          ros-jazzy-slam-toolbox
+
+2. Check that ROS 2 finds them, in a terminal where ROS 2 is sourced:
+
+   .. code-block:: bash
+
+      ros2 pkg prefix nav2_bringup
+      ros2 pkg prefix slam_toolbox
+
+   .. code-block:: text
+
+      /opt/ros/jazzy
+      /opt/ros/jazzy
+
+   ``Package not found`` means that a package is missing: run step 1 again.
+
+``ros-jazzy-nav2-bringup`` also installs ``ros-jazzy-nav2-minimal-tb3-sim``.
+The sandbox of Lecture 13 takes its walls and pillars from that package.
+
+You may have these packages already. ``rosdep install`` (step 3 of the
+ROSbot setup above) installs what ``lecture13/`` needs when that folder is
+in your workspace. Step 2 tells you.
