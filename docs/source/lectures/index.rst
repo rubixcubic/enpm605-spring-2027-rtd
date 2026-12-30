@@ -5,8 +5,8 @@ Lectures
 Overview
 --------
 
-The lectures in ENPM605 come in two parts. Lectures 1 to 8 teach the
-Python language, with robotics examples. Lectures 9 to 14 use Python to
+The lectures in ENPM605 come in two parts. In Lectures 1 to 8 you learn the
+Python language, with robotics examples. In Lectures 9 to 14 you use Python to
 program mobile robots with ROS 2 Jazzy, in simulation with Gazebo
 Harmonic.
 
@@ -17,7 +17,7 @@ row for each lecture, with its deck, its exercises (with solutions) and
 its self-check quiz. A grey word there is not posted yet.
 
 Before Lecture 1, read the :doc:`Pre-Read pages </preread/index>`: they
-install and explain the tools of the course. Lecture 1 does not.
+install and explain the tools of the course. We do not do that in Lecture 1.
 
 .. note::
 

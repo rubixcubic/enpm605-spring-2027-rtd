@@ -228,7 +228,7 @@ True or False
 
    **False**
 
-   *Explanation:* "There may be zero or more publishers and zero or more subscribers on any particular topic." A publisher sends even when no one listens. The lecture starts each subscriber first so that it gets the first message.
+   *Explanation:* "There may be zero or more publishers and zero or more subscribers on any particular topic." A publisher sends even when no one listens. In the lecture we start each subscriber first so that it gets the first message.
 
 
 .. admonition:: Question 12

@@ -1267,7 +1267,7 @@ Unpacking Gives Each Item a Name
    Go to (2.0, 1.5)
    (0.0, 0.0) [(1.0, 0.5), (2.0, 1.5)]
 
-- Lecture 1 unpacked ``a, b = 1, 2``. Any iterable on the right works:
+- In Lecture 1 we unpacked ``a, b = 1, 2``. Any iterable on the right works:
   ``x, y, heading = pose`` binds one name per item.
 - ``for x, y in waypoints:`` unpacks each tuple of the list, as
   ``enumerate()`` and ``zip()`` did.

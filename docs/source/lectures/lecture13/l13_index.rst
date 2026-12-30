@@ -11,7 +11,7 @@ L13: Mapping and Navigation
 Overview
 --------
 
-This lecture covers how a robot builds a map and then navigates it with
+In this lecture we cover how a robot builds a map and then navigates it with
 Nav2.
 
 Planned Topics

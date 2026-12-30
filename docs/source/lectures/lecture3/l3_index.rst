@@ -5,9 +5,9 @@ L3: Python Fundamentals, Part II
 Overview
 --------
 
-This lecture covers loops and the built-in collections you use to hold
-robot data. It starts with ``for`` and ``while`` loops, shows what a
-``for`` loop does with an iterator, and then covers lists, tuples,
+In this lecture we cover loops and the built-in collections you use to hold
+robot data. We start with ``for`` and ``while`` loops, show what a
+``for`` loop does with an iterator, and then cover lists, tuples,
 dictionaries, and sets: how to build them, change them, copy them, and
 choose between them. The examples come from robots: lidar ranges,
 waypoints, poses, robot settings, and detected objects.
@@ -59,5 +59,5 @@ Next Steps
   - Complete the Lecture 3 :doc:`Python exercises <l3_exercises>` and
     :doc:`self-check quiz <l3_quiz>`.
   - Read the :doc:`Memory reading </reading_material/memory/mem_index>`,
-    "Names Live in Namespaces" and "Call Frames". Lecture 4 builds on
+    "Names Live in Namespaces" and "Call Frames". In Lecture 4 we build on
     both.

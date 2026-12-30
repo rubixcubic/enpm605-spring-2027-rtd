@@ -2,7 +2,7 @@
 Setup
 ====================================================
 
-This section lists the software used throughout the course. The pages of
+Here is the software used throughout the course. The pages of
 this section have the steps.
 
 - **Ubuntu**: Ubuntu Desktop 24.04 LTS (Noble Numbat).

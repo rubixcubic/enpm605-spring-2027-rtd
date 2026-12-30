@@ -5,16 +5,16 @@ L6: NumPy and Matplotlib for Robotics
 Overview
 --------
 
-This lecture covers NumPy arrays and Matplotlib plots, with robot data
-as the running example. It starts with what an array does differently
-from a list, measured for memory and speed, then covers shape, data
-type, indexing, views and copies, and Boolean masks. It adds vectorized
+In this lecture we cover NumPy arrays and Matplotlib plots, with robot data
+as the running example. We start with what an array does differently
+from a list, measured for memory and speed, then cover shape, data
+type, indexing, views and copies, and Boolean masks. We add vectorized
 operations and broadcasting, then vectors, rotation matrices, and 2D
 transforms between a robot's frame and the world frame. A synthetic
 laser scan with the fields of a ROS 2 ``LaserScan`` message brings these
 together: its invalid readings (NaN and inf), the nearest obstacle, and
-its points in the world frame. The lecture plots a trajectory and the
-scan with Matplotlib, and ends with files: a ROSbot's recorded patrol,
+its points in the world frame. We plot a trajectory and the
+scan with Matplotlib, and end with files: a ROSbot's recorded patrol,
 read from a text log, a JSON file and a CSV file. How NumPy and
 Matplotlib come into the course environment, next to ROS 2 Jazzy, is on
 the :ref:`Python setup page <setup-numpy-ros>`.
@@ -74,4 +74,4 @@ Next Steps
     (:ref:`NumPy and Matplotlib next to ROS 2 <setup-numpy-ros>`).
   - If you skipped it, read the
     :doc:`Memory reading </reading_material/memory/mem_index>`,
-    "Measuring Memory", which this lecture used.
+    "Measuring Memory", which we used in this lecture.

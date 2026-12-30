@@ -11,7 +11,7 @@ L14: Behavior Trees
 Overview
 --------
 
-This lecture covers behavior trees, the tool the Final Project uses to
+In this lecture we cover behavior trees, the tool the Final Project uses to
 decide what the robot does next. You build a tree with ``py_trees`` that
 sends the robot to a sequence of waypoints through Nav2, reacts to
 events, and lets a high-priority task interrupt the patrol.

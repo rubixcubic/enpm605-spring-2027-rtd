@@ -92,7 +92,7 @@ References
             :class-card: sd-border-secondary
 
             What a parameter is, and how it is set when a node starts
-            (Lecture 11 covers the rest).
+            (we cover the rest in Lecture 11).
 
 
 .. dropdown:: Launch Files

@@ -135,7 +135,7 @@ full output, and a failing one.
 NumPy and Matplotlib next to ROS 2
 ----------------------------------
 
-Lecture 6 uses NumPy and Matplotlib. This section shows where both come
+In Lecture 6 we use NumPy and Matplotlib. Here you see where both come
 from in the course environment, why NumPy stays below version 2, and
 which copy Python takes when a package is installed more than once. The
 programs are in ``lecture6/`` of the course repository. The folders in

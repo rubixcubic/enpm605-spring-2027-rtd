@@ -436,4 +436,4 @@ finds the package next to it.
            after the 3 min task. 6% is below 10% (rule 3), so the robot
            refuses the last task.
         4. ``Task`` and ``Robot`` meet only through ``perform_task()``'s
-           arguments here. Lecture 8 connects classes to each other.
+           arguments here. In Lecture 8 we connect classes to each other.

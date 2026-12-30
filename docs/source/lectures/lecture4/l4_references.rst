@@ -39,7 +39,7 @@ References
 
             "Names and Objects", "Names Live in Namespaces", "Call
             Frames", and "Containers Hold References" draw the names,
-            namespaces, and frames this lecture uses. "Where This Comes
+            namespaces, and frames we use in this lecture. "Where This Comes
             Back" lists the shared mutable default.
 
 

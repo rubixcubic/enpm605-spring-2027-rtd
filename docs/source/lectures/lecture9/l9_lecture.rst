@@ -2,7 +2,7 @@
 Lecture
 ====================================================
 
-This lecture uses two repositories:
+We use two repositories in this lecture:
 
 - The ROS repository,
   `enpm605-spring-2027-ros <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_,
@@ -38,7 +38,7 @@ applications. From drivers and state-of-the-art algorithms to powerful
 developer tools, ROS has the open source tools you need for your next
 robotics project."
 
-- **Libraries** you import in your code. This course uses ``rclpy``, the
+- **Libraries** you import in your code. We use ``rclpy``, the
   library for Python.
 - **Tools** you run in a terminal: the ``ros2`` command and the
   ``colcon`` build tool, both in this lecture.
@@ -47,7 +47,7 @@ robotics project."
 
 The same page: "Since ROS was started in 2007, a lot has changed in the
 robotics and ROS community. The goal of the ROS 2 project is to adapt to
-these changes". This course uses ROS 2 only.
+these changes". We use ROS 2 only.
 
 A Distribution Is a Versioned Set of Packages
 ---------------------------------------------
@@ -79,7 +79,7 @@ read on October 14, 2026:
      - May 22, 2026
      - May 2031
 
-This course uses **Jazzy Jalisco**, on Ubuntu Noble (24.04).
+We use **Jazzy Jalisco**, on Ubuntu Noble (24.04).
 `REP 2000 <https://www.ros.org/reps/rep-2000.html>`_ lists Ubuntu Noble
 as a Tier 1 platform for Jazzy: "Tier 1 platforms are subjected to our
 unit test suite and other testing tools on a frequent basis". Jazzy's
@@ -304,7 +304,7 @@ constants):
 - ``sensor_msgs/msg/BatteryState``: the package, then ``msg``, then the
   type. A field can be another message: ``header`` is a
   ``std_msgs/Header``, shown indented.
-- The field this lecture uses is ``float32 percentage``, "Charge
+- The field we use in this lecture is ``float32 percentage``, "Charge
   percentage on 0 to 1 range".
 
 The Layers Under a Python Node
@@ -1218,7 +1218,7 @@ What Each Call in minimal_node.py Does
   through the entry point of `setup.py: Entry Points Name the
   Executables`_. With ``args=None``, ``rclpy.init()`` reads the command
   line itself (``rclpy/context.py`` passes ``sys.argv`` when ``args`` is
-  ``None``); Lecture 10 adds ROS arguments to it.
+  ``None``); in Lecture 10 we add ROS arguments to it.
 - Use the logger, not ``print()``, in a node: a log line has a severity
   and a node name, and it also goes to ``/rosout``.
 
@@ -1413,7 +1413,7 @@ with ``kill`` (SIGTERM):
    together by a launch file (Lecture 10), and in 1 of 40 runs of two
    ``ros2 run`` commands. ``rclpy.ok()`` is ``False`` after the shutdown,
    so the second ``except`` drops the error; an error raised while ROS 2
-   still runs is raised again. With it, Lecture 10 measured no traceback
+   still runs is raised again. With it, we measured no traceback in Lecture 10
    (Lecture 10, "Ctrl+C Stops Every Node of the Launch").
 
 A Message Is a Python Object with One Attribute per Field
@@ -1454,7 +1454,7 @@ A Message Is a Python Object with One Attribute per Field
 
 The package ``sensor_msgs`` has a Python module ``msg`` with one class
 per message type. A wrong field name is refused; a wrong field type is
-not checked here (Lecture 7 found the same for a ``Point``).
+not checked here (we found the same in Lecture 7 for a ``Point``).
 
 A Wrong Field Type Stops the Publisher's Process
 ------------------------------------------------

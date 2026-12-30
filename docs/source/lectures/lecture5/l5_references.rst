@@ -36,7 +36,7 @@ References
             :class-card: sd-border-secondary
 
             "Measuring Memory": a list of floats against a NumPy array.
-            Lecture 6 builds on it.
+            In Lecture 6 we build on it.
 
 
 .. dropdown:: Functions as Values

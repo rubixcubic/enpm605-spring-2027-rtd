@@ -2,7 +2,7 @@
 Lecture
 ====================================================
 
-This lecture uses the ROS repository,
+In this lecture we use the ROS repository,
 `enpm605-spring-2027-ros <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_.
 Its folder ``lecture11/`` holds five new packages and one script:
 
@@ -42,10 +42,10 @@ step of 0.5 s, a message every 0.5 s) are chosen for the example.
 Parameters
 ====================================================
 
-Where Lecture 10 Stopped
-------------------------
+Where We Stopped in Lecture 10
+------------------------------
 
-Lecture 10 set ``max_speed_mps`` on ``parameter_blackboard``, a demo node
+In Lecture 10 we set ``max_speed_mps`` on ``parameter_blackboard``, a demo node
 that keeps any parameter it is given. Lecture 9's scout writes its speed
 in the code, ``self.max_speed_mps = 2.0``. Given ``-p`` anyway:
 
@@ -474,7 +474,7 @@ only on later sets. With ``--ros-args -p robot_name:=Scout_7``:
 ros2 param Calls the Node's Services
 ------------------------------------
 
-Lecture 9 saw seven service servers on every node. Those of ``/scout``
+In Lecture 9 we saw seven service servers on every node. Those of ``/scout``
 (``ros2 service list -t``, the lines that start with ``/scout/``); six
 of them are the parameter services the docs list, and
 ``get_type_description`` (``type_description_interfaces``) is not one:
@@ -499,7 +499,7 @@ calls ``/scout/set_parameters``. Services are the third part of
 this lecture.
 
 Every change is also published on ``/parameter_events``, the topic
-Lecture 9 left for this lecture. ``ros2 topic echo /parameter_events``
+we left in Lecture 9 for this lecture. ``ros2 topic echo /parameter_events``
 during ``ros2 param set /scout max_speed_mps 1.0`` (the message, without
 its time stamp). The echo can miss the first set if it has not found the
 topic's publishers yet (it missed it once in each of the last recordings):
@@ -1333,7 +1333,7 @@ synchronous call in a callback, "this callback and the client making the
 call need to belong to" "different callback groups (of any type), or a
 Reentrant Callback Group." The sync how-to: "It is very easy to
 mistakenly cause deadlock when calling services synchronously, so we do
-not recommend using call()." This course uses ``call_async()``.
+not recommend using call()." We use ``call_async()``.
 
 
 Actions
@@ -1784,7 +1784,7 @@ communication between nodes." A **policy** is one setting; a
 subscription: "A set of QoS “policies” combine to form a QoS
 “profile”."
 
-Lecture 9 met QoS twice: the ``10`` of
+In Lecture 9 we met QoS twice: the ``10`` of
 ``create_publisher(BatteryState, 'battery', 10)``, a queue size, and the
 rule "Nodes will only establish connections with other nodes if they
 have compatible Quality of Service settings."
@@ -2242,8 +2242,8 @@ two profiles. Here, ``BEST_EFFORT`` offered and ``RELIABLE`` asked.
 
 So an echo that receives messages does not prove that your node can.
 
-Why Lecture 13 Needs Transient Local
-------------------------------------
+Why Nav2 Needs Transient Local
+------------------------------
 
 Nav2's map saver waits for a map on ``/map``. While it waited (no map was
 published here), ``ros2 topic info -v /map`` showed its subscription,
@@ -2266,7 +2266,7 @@ A map is published once, or seldom, and the saver often starts after
 that. With transient local on both sides, the saver still gets the last
 map (row 3 of `A Subscriber That Starts Late`_). A volatile map
 publisher would not connect at all: the durability warning of `Seven
-Pairs, Measured`_. Lecture 13 saves a map with this tool. Transient
+Pairs, Measured`_. In Lecture 13 we save a map with this tool. Transient
 local is the default of the saver's parameter
 ``map_subscribe_transient_local``; with
 ``--ros-args -p map_subscribe_transient_local:=false``, it subscribed

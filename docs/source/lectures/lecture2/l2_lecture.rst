@@ -101,7 +101,7 @@ Four Ways to Import
 3. ``from sensors.lidar import MAX_RANGE_M``: the name itself, with no
    prefix.
 4. ``as`` gives the imported name a new name, here to keep the two
-   ``MAX_RANGE_M`` apart. Lecture 6 writes ``import numpy as np`` the
+   ``MAX_RANGE_M`` apart. In Lecture 6 we write ``import numpy as np`` the
    same way.
 
 A Wildcard Import Replaces Names Without a Warning
@@ -802,7 +802,7 @@ Comparison Operators Return a bool
   lies between the lidar's shortest and longest range (both chosen for
   this example).
 - ``=`` binds a name; ``==`` compares two values.
-- Lecture 1 covered ``is`` and ``is not``, which compare identity, not
+- In Lecture 1 we covered ``is`` and ``is not``, which compare identity, not
   value.
 
 Logical Operators Combine Conditions
@@ -976,7 +976,7 @@ Membership Operators: in and not in
   the opposite.
 - For strings, ``in`` looks for a substring: ``"cmd_vel"`` appears in the
   topic name ``"/robot1/cmd_vel"``.
-- For a list, ``in`` looks for an item equal to ``x``. Lecture 3 covers
+- For a list, ``in`` looks for an item equal to ``x``. In Lecture 3 we cover
   lists.
 
 
@@ -1137,7 +1137,7 @@ Small Integers Are Shared Objects in CPython
    True
    False True
 
-- Lecture 1 printed ``id(10)`` twice and got the same number. This is
+- In Lecture 1 we printed ``id(10)`` twice and got the same number. This is
   why.
 - The CPython documentation: "The current implementation keeps an array
   of integer objects for all integers between -5 and 256. When you
@@ -1720,7 +1720,7 @@ Sequence Patterns Take a Command Apart
   elements or object attributes) from the value into variables." An
   ``if`` statement cannot.
 
-Lecture 3 covers lists. Here you only need two facts: a list is written
+In Lecture 3 we cover lists. Here you only need two facts: a list is written
 with square brackets, and its items are counted from index 0, like the
 characters of a string.
 

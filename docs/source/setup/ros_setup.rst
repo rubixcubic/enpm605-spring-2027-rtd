@@ -41,14 +41,14 @@ ROS 2 Jazzy runs on Ubuntu 24.04, with Ubuntu's Python 3.12.
 
 .. note::
 
-   Install ROS 2 Jazzy with the official guide, `Ubuntu (deb packages) <https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html>`__, before Lecture 9. Lecture 9 then shows how to source ROS 2 in every terminal ("Sourcing Sets Up a Terminal for ROS 2"), set the discovery range and your domain ("Discovery: Nodes on the Same Domain Find Each Other"), and build a workspace ("A Workspace Is a Folder with Your Packages in src").
+   Install ROS 2 Jazzy with the official guide, `Ubuntu (deb packages) <https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html>`__, before Lecture 9. In Lecture 9 you then learn how to source ROS 2 in every terminal ("Sourcing Sets Up a Terminal for ROS 2"), set the discovery range and your domain ("Discovery: Nodes on the Same Domain Find Each Other"), and build a workspace ("A Workspace Is a Folder with Your Packages in src").
 
 .. _setup-rosbot:
 
 The ROSbot Simulation (Lecture 12)
 ==================================
 
-Lecture 12 drives a simulated Husarion ROSbot in Gazebo Harmonic. The robot
+In Lecture 12 we drive a simulated Husarion ROSbot in Gazebo Harmonic. The robot
 has no apt package. Its packages are the folder ``rosbot_sim`` of the course
 ROS repository, ``enpm605-spring-2027-ros``, and the lecture's launch file
 starts them. You get the repository, install what it needs, build it, and

@@ -131,7 +131,7 @@ from the slides. Run every program inside the course environment.
            3, is the first valid reading below 0.5 m, so the loop breaks.
            In the second scan, no valid reading is below 0.5 m, so the
            loop ends without ``break`` and ``else`` prints
-           ``No obstacle``. Lecture 4 turns the repeated loop into a
+           ``No obstacle``. In Lecture 4 we turn the repeated loop into a
            function.
 
 
@@ -448,5 +448,5 @@ from the slides. Run every program inside the course environment.
           ``list.extend()`` does for a list.
         - Task 6 keeps the best robot so far in two names, and replaces
           them when a larger maximum comes. ``max()`` can do it in one
-          call when you give it a function as its ``key``; Lecture 5
-          covers functions as values.
+          call when you give it a function as its ``key``; in Lecture 5
+          we cover functions as values.

@@ -21,7 +21,7 @@ Lecture
 Course Introduction
 ====================================================
 
-ENPM605 teaches Python through robotics. The course focuses on:
+In ENPM605 you learn Python through robotics. We focus on:
 
 - Python programming with robotics applications
 - NumPy and Matplotlib for robot data
@@ -627,7 +627,7 @@ program.
 Other implementations exist: PyPy (a just-in-time compiler for
 long-running code), Jython (the JVM), IronPython (.NET), MicroPython
 (microcontrollers), and GraalPy (GraalVM). Cython is not an interpreter:
-it compiles Python-like code to C, as extension modules for CPython. This course uses CPython, because ``rclpy`` and NumPy
+it compiles Python-like code to C, as extension modules for CPython. We use CPython, because ``rclpy`` and NumPy
 are built for it.
 
 Inspecting the Pipeline

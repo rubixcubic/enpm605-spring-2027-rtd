@@ -31,7 +31,7 @@ A running Python program holds two kinds of things:
   knows its type.
 
 A name **refers** to an object. Assignment (``=``) makes a name refer to
-an object; it never copies the object. Lecture 1 showed this with
+an object; it never copies the object. In Lecture 1 you saw this with
 ``id()`` and ``is``; this reading shows where each part lives.
 
 CPython, the Python on Ubuntu, is a C program. It keeps every Python

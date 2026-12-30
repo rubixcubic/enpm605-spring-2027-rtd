@@ -14,7 +14,7 @@ Python Tools
    :doc:`Python setup page </setup/python_setup>`. This page explains what
    they do and why, and links each one.
 
-   Lecture 1 does not teach these tools. It starts with the course
+   We do not teach these tools in Lecture 1. We start with the course
    introduction, then how Python works, then variables. During the course
    introduction, we run the setup check together (the section
    "The Setup Check" below), so finish the setup before you come.
@@ -247,7 +247,7 @@ The Course Environment
 ----------------------
 
 You build the environment in Steps 2 to 4 of the
-:doc:`Python setup page </setup/python_setup>`. This section explains them.
+:doc:`Python setup page </setup/python_setup>`. We explain them in this section.
 
 **Clone, then two commands.** Clone the course repository, go into its root
 folder, and run:

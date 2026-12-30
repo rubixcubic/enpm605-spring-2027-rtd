@@ -170,8 +170,8 @@ Five Steps from a Problem to Code
 5. **Implementation:** write the classes, one module per class.
 
 The steps repeat: writing the code shows what the design missed, and you
-go back to an earlier step. This section takes one example, a robotics
-competition, through all five steps. The rest of the lecture writes its
+go back to an earlier step. In this section we take one example, a robotics
+competition, through all five steps. In the rest of the lecture we write its
 ``Robot`` class.
 
 Step 1: What the System Must Do
@@ -1207,7 +1207,7 @@ Without Encapsulation, Any Line Can Break an Object
 - The bad value goes in at line 11; the error shows at line 7, inside
   the method. In a large program, the two lines can be far apart.
 - **Encapsulation**: the class keeps its data with its methods and
-  checks every change. The rest of this section builds it.
+  checks every change. We build it in the rest of this section.
 
 raise Stops a Call That Gets a Bad Value
 ----------------------------------------
@@ -1454,7 +1454,7 @@ A Property Runs a Method When You Read an Attribute
 - ``scout.battery`` has no parentheses, but it calls the method, which
   returns ``self._battery``. The value lives in the non-public
   ``_battery``.
-- A line that starts with ``@`` is a decorator. Lecture 8 shows how
+- A line that starts with ``@`` is a decorator. In Lecture 8 you learn how
   decorators work; here, use ``@property`` as shown.
 
 The Setter Checks Every Assignment, Even in __init__

@@ -5,9 +5,9 @@ L1: Course Introduction and How Python Works
 Overview
 --------
 
-This lecture introduces the course and checks the setup you did with
-the :doc:`pre-read </preread/index>`. It shows how CPython runs a
-program, from source code to bytecode, and ends with Python variables:
+In this lecture we introduce the course and check the setup you did with
+the :doc:`pre-read </preread/index>`. We show how CPython runs a
+program, from source code to bytecode, and end with Python variables:
 names, objects, identity, and mutability. The tools you use all
 semester (VS Code, uv, Ruff, Git and GitHub) are in the pre-read, not
 in the lecture.

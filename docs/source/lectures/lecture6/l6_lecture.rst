@@ -1578,7 +1578,7 @@ This program needs ROS 2 (Lecture 9).
 - rclpy stores a ``float32[]`` field as an ``array.array`` with type
   code ``'f'`` (4-byte floats), even when you assign a list.
 - In a scan callback (Lecture 9), ``np.asarray(msg.ranges)`` gives the
-  ``float32`` array this section used.
+  ``float32`` array we used in this section.
 
 Exercise 3 on the :doc:`exercises page <l6_exercises>` processes this
 scan.
@@ -1608,8 +1608,8 @@ example:
 - You call methods on ``ax``: ``ax.plot()``, ``ax.set_xlabel()``. The
   guide calls this the explicit, or object-oriented, interface. The
   course uses it.
-- Each plot here takes NumPy arrays, made with what the earlier sections
-  taught.
+- Each plot here takes NumPy arrays, made with what you learned in the earlier
+  sections.
 
 A Path Is a Running Sum of Small Steps
 --------------------------------------

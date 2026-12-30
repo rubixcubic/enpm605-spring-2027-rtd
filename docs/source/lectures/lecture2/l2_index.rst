@@ -5,7 +5,7 @@ L2: Python Fundamentals, Part I
 Overview
 --------
 
-This lecture covers the building blocks of a Python program: how code is
+In this lecture we cover the building blocks of a Python program: how code is
 split into modules and packages and how Python finds them, indentation,
 the ``bool`` type, operators, numbers, strings, and decisions with
 ``if`` and ``match``. The examples come from robots: range sensors,
@@ -53,4 +53,4 @@ Next Steps
     :doc:`self-check quiz <l2_quiz>`.
   - Read the :doc:`Memory reading </reading_material/memory/mem_index>`,
     at least "Containers Hold References" and "Shallow and Deep Copies".
-    Lecture 3 uses both for lists.
+    In Lecture 3 we use both for lists.

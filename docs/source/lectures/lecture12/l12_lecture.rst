@@ -2,7 +2,7 @@
 Lecture
 ====================================================
 
-This lecture uses the ROS repository,
+In this lecture we use the ROS repository,
 `enpm605-spring-2027-ros <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_.
 Its folder ``lecture12/`` holds two new packages and one script:
 
@@ -55,11 +55,11 @@ and the size and place of the task site are chosen for the example.
 Pose
 ====================================================
 
-Where Lecture 11 Stopped
-------------------------
+Where We Stopped in Lecture 11
+------------------------------
 
 Lecture 11's action server "drove" with ``time.sleep(STEP_S)``: nothing
-moved, and the distance was a sum of steps. This lecture drives a
+moved, and the distance was a sum of steps. In this lecture we drive a
 simulated robot, a TurtleBot3 Waffle, in Gazebo Harmonic. The scout's job
 is to stop in front of the task site, a box at (3.0, 1.0) m. To do that,
 the robot needs five things, one per part of the lecture:
@@ -830,7 +830,7 @@ How often ``/odom`` arrives (``ros2 topic hz /odom``):
 About 27.8 messages per second, so Δt is about 1 / 27.8 = 0.036 s. The
 plugin asks for 30 per second (``odom_publish_frequency`` in
 ``gz_waffle.sdf.xacro``). One step at 0.2 m/s, facing x (ψ = 0), adds
-0.2 × 0.036 = 0.0072 m to x and nothing to y. Lecture 6 built a whole
+0.2 × 0.036 = 0.0072 m to x and nothing to y. In Lecture 6 we built a whole
 path with ``np.cumsum()`` the same way: a running sum of steps. A sum of
 steps keeps every step's error (a wheel that slips, a radius that is
 slightly off); nothing in odometry corrects it.
@@ -1282,7 +1282,7 @@ REP 105: map, odom, and base_link Form a Tree
   without any bounds" and "is guaranteed to be continuous".
 - ``map`` "is a world fixed frame". The pose in it "should not
   significantly drift over time" and "can change in discrete jumps at any
-  time". Lecture 13 builds a map.
+  time". In Lecture 13 we build a map.
 - The tree: "The map frame is the parent of odom, and odom is the parent
   of base_link."
 - Why not both ``map`` and ``odom`` straight to ``base_link``? REP 105:

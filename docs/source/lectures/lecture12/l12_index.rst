@@ -5,11 +5,11 @@ L12: Coordinate Frames, TF2, and Mobile Robot Control
 Overview
 --------
 
-Lecture 11's action server only pretended to drive. This lecture drives
+Lecture 11's action server only pretended to drive. In this lecture we drive
 a simulated Husarion ROSbot in Gazebo Harmonic, to a goal in front of
-the competition's task site. It starts with a robot's pose: a position
-and a quaternion. It then starts the simulation and RViz2, drives the
-robot with ``/cmd_vel``, and checks the differential drive model against
+the competition's task site. We start with a robot's pose: a position
+and a quaternion. We then start the simulation and RViz2, drive the
+robot with ``/cmd_vel``, and check the differential drive model against
 the wheel speeds Gazebo reports. Odometry adds up the robot's motion and
 drifts, measured against Gazebo's own pose of the robot: wheel-only
 odometry drifts, and the robot's filter (an EKF with an IMU) stays close. A proportional

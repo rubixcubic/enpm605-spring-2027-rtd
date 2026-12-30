@@ -349,7 +349,7 @@ sent:
 
         These are three runs with one wrong pose, 0.58 m from the true
         one, and a spread of 0.5 m (the node's ``sigma_m``). A pose much
-        farther from the true one was not tried: the lecture does not say
+        farther from the true one was not tried: we did not measure
         what AMCL does then.
 
 

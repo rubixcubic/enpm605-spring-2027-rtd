@@ -43,7 +43,7 @@ References
 
             Parameters set at start with ``-p``, launch files,
             ``FindPackageShare``, executors, and callback groups, which
-            this lecture uses for service clients and action servers.
+            we use in this lecture for service clients and action servers.
 
         .. grid-item-card:: Lecture 9
             :link: /lectures/lecture9/l9_index
@@ -51,8 +51,8 @@ References
             :class-card: sd-border-secondary
 
             Topics, messages, the battery nodes, and the parameter
-            services and ``/parameter_events`` that this lecture
-            explains.
+            services and ``/parameter_events`` that we explain
+            in this lecture.
 
         .. grid-item-card:: Memory reading
             :link: /reading_material/memory/mem_index

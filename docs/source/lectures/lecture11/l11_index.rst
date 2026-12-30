@@ -5,12 +5,12 @@ L11: Parameters, Custom Interfaces, Services, and Actions
 Overview
 --------
 
-Lecture 10 set a parameter's value when a node starts, on a demo node
-that keeps any parameter. This lecture starts with your own nodes:
+In Lecture 10 we set a parameter's value when a node starts, on a demo node
+that keeps any parameter. In this lecture we start with your own nodes:
 declaring a parameter with a type, a range, and a description, then
-setting it at start, from a file, and while the node runs. It then
-defines the competition's own message, service, and action in an
-interface package, and uses them: a service server that assigns tasks
+setting it at start, from a file, and while the node runs. We then
+define the competition's own message, service, and action in an
+interface package, and use them: a service server that assigns tasks
 with Lecture 7's battery rules, and an action server that drives a
 distance, sends feedback, and accepts a cancel. A service client inside a
 node shows why ``call()`` deadlocks in a callback, and an action server
@@ -58,7 +58,7 @@ Next Steps
 - **Quiz 4** is at the start of the next class (**Apr 27**).
 - **Pre-work:**
 
-  - Set up the simulation that Lecture 12 uses (Gazebo Harmonic's ROS
+  - Set up the simulation that we use in Lecture 12 (Gazebo Harmonic's ROS
     packages and the ROSbot simulation in the course ROS repository): the
     steps are on the :ref:`ROS 2 setup page <setup-rosbot>`.
   - ``git pull`` in the

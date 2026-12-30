@@ -5,8 +5,8 @@ L9: ROS 2 Foundations
 Overview
 --------
 
-This lecture starts the ROS 2 half of the course. It says what ROS is
-and why the course uses ROS 2 Jazzy, then splits a robot's software into
+With this lecture we start the ROS 2 half of the course. We say what ROS is
+and why we use ROS 2 Jazzy, then split a robot's software into
 nodes: separate processes that send each other messages. You meet the
 core parts of ROS 2 (nodes, topics, services, actions, and messages),
 the layers under a Python node down to DDS, and the domain ID that keeps
@@ -23,7 +23,7 @@ class, and **Team Project 1** is posted today.
 
    By the end of this lecture, you will be able to:
 
-   - Say what ROS 2 is, which distribution this course uses, and why a
+   - Say what ROS 2 is, which distribution we use, and why a
      robot's software is split into nodes.
    - Name the core parts of ROS 2: nodes, topics, services, actions, and
      messages, and the layers from ``rclpy`` down to DDS.

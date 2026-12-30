@@ -16,7 +16,7 @@ Ubuntu 24.04. In paths, ``...`` marks a path shortened to fit. The
 values in the examples (battery levels, task lengths, sensor ranges,
 speeds) are chosen for the examples.
 
-This lecture continues Lecture 7's robotics competition. Its classes are
+In this lecture we continue Lecture 7's robotics competition. Its classes are
 in the package ``lecture8/robotics_competition/``: ``robot.py`` (Lecture
 7's ``Robot``, with four changes), ``sensor.py``, ``task.py``,
 ``team.py``, ``scout.py``, and ``hauler.py``. The whole files are at the
@@ -28,7 +28,7 @@ Decorators
 
 You wrote decorators of your own in :doc:`Lecture 5
 <../lecture5/l5_lecture>`. Lecture 7's ``@property`` is one, and so
-are several decorators this lecture adds.
+are several decorators we add in this lecture.
 
 @property, Written Without the @ Line
 -------------------------------------
@@ -1241,7 +1241,7 @@ it down: nothing is published. It was run with ROS 2 sourced:
    ['ScoutNode', 'Node', 'object']
 
 ``super().__init__("scout")`` lets ``Node`` set up the node and give it
-its name. Lecture 9 starts every node this way.
+its name. In Lecture 9 we start every node this way.
 
 
 Polymorphism

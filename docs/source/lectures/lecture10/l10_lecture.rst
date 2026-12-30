@@ -2,7 +2,7 @@
 Lecture
 ====================================================
 
-This lecture uses two repositories:
+We use two repositories in this lecture:
 
 - The ROS repository,
   `enpm605-spring-2027-ros <https://github.com/rubixcubic/enpm605-spring-2027-ros>`_,
@@ -34,8 +34,8 @@ compared over five runs of each (`Five Runs of Each`_).
 ROS Arguments
 ====================================================
 
-Where Lecture 9 Stopped
------------------------
+Where We Stopped in Lecture 9
+-----------------------------
 
 In Lecture 9, each node had its own terminal and its own ``ros2 run``,
 and ran under the name written in its code. Two copies of one node
@@ -55,9 +55,9 @@ therefore had one name. With two listeners, each started with
    /listener
 
 The same problem comes with topics: two robots running Lecture 9's
-battery publisher would both publish on ``/battery``. This lecture
-changes names when a node starts, without changing its code; starts many
-nodes with one command; and chooses how a node's callbacks run.
+battery publisher would both publish on ``/battery``. In this lecture
+we change names when a node starts, without changing its code; start many
+nodes with one command; and choose how a node's callbacks run.
 
 The ROS Arguments of a Node
 ---------------------------

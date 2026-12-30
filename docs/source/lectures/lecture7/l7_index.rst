@@ -5,16 +5,16 @@ L7: Object-Oriented Programming, Part I
 Overview
 --------
 
-This lecture introduces object-oriented programming, with a robotics
-competition as the running example. It starts with what a class does
-that a dictionary and functions cannot, then takes the competition
+In this lecture we introduce object-oriented programming, with a robotics
+competition as the running example. We start with what a class does
+that a dictionary and functions cannot, then take the competition
 through the design phase: requirements, business rules, nouns and verbs,
-a UML class box, and one module per class. The implementation phase
-writes the ``Robot`` class: the ``class`` statement, ``__init__`` and
+a UML class box, and one module per class. In the implementation phase
+we write the ``Robot`` class: the ``class`` statement, ``__init__`` and
 ``self``, methods, and instance and class attributes, with where Python
 looks for an attribute. Dunder methods give objects their text, ``==``
-and ``<``, arithmetic, and ``len()``, ``in``, and ``for``. The lecture
-ends with abstraction and encapsulation: raising and handling
+and ``<``, arithmetic, and ``len()``, ``in``, and ``for``. We end
+the lecture with abstraction and encapsulation: raising and handling
 exceptions, non-public names, and properties that check every change,
 as in the fields of a ROS 2 message. **Quiz 2** takes the first 20
 minutes of this class.
@@ -68,4 +68,4 @@ Next Steps
   - If you skipped them, read the
     :doc:`Memory reading </reading_material/memory/mem_index>`'s "Names
     and Objects", "Names Live in Namespaces", and "Call Frames", which
-    this lecture used.
+    we used in this lecture.

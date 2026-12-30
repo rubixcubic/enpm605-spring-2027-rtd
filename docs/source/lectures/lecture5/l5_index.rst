@@ -5,16 +5,16 @@ L5: Functions, Part II
 Overview
 --------
 
-This lecture is the second of two on functions. It starts with three
+This lecture is the second of two on functions. We start with three
 programming styles for one task, pure functions, and immutability, then
-treats a function as a value: you pass it, store it, and return it, as
+treat a function as a value: you pass it, store it, and return it, as
 with key functions, ``map()``, and ``filter()``. A lambda writes a short
 function in place, and a closure keeps the names of the call that made
 it. A decorator wraps your function in a closure: it takes a function
 and returns a new one, fits any function with ``*args``, ``**kwargs``,
 and ``functools.wraps``, and can take an argument of its own. Callbacks,
 the pattern ROS 2 uses for subscriptions and timers, and
-``functools.partial`` come next. The lecture ends with one pipeline that
+``functools.partial`` come next. We end the lecture with one pipeline that
 uses all of these. The examples come from robots: lidar scans, drive
 times, battery levels, waypoints, and topics. **Assignment 1** is due on
 Mar 2, the day of this class.
@@ -63,4 +63,4 @@ Next Steps
     <l5_quiz>`.
   - Read the :doc:`Memory reading </reading_material/memory/mem_index>`,
     "Measuring Memory": a list of floats against a NumPy array.
-    Lecture 6 builds on it.
+    In Lecture 6 we build on it.

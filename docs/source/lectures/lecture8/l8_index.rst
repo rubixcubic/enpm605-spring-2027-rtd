@@ -5,7 +5,7 @@ L8: Object-Oriented Programming, Part II
 Overview
 --------
 
-This lecture continues Lecture 7's robotics competition. It starts with
+In this lecture we continue Lecture 7's robotics competition. We start with
 decorators, after Lecture 5: ``@property``, written without the ``@``
 line, a decorator that takes an argument, and the decorators of this
 course in one table. Class methods and static methods and data classes write
@@ -70,8 +70,8 @@ Next Steps
   - Complete the Lecture 8 :doc:`Python exercises <l8_exercises>`,
     Exercise 3 included, and the :doc:`self-check quiz <l8_quiz>`.
   - Install ROS 2 Jazzy before the next class, as the
-    :doc:`ROS 2 setup page </setup/ros_setup>` says: Lecture 9 runs ROS 2
+    :doc:`ROS 2 setup page </setup/ros_setup>` says: in Lecture 9 we run ROS 2
     from its first section.
   - If you skipped them, read the
     :doc:`Memory reading </reading_material/memory/mem_index>`'s "Names
-    and Objects" and "Names Live in Namespaces", which this lecture used.
+    and Objects" and "Names Live in Namespaces", which we used in this lecture.

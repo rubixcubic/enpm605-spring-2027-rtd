@@ -5,15 +5,15 @@ L4: Functions, Part I
 Overview
 --------
 
-This lecture is the first of two on functions. It starts with ``def``,
-``return``, and what a call does with a frame, then covers names and
+This lecture is the first of two on functions. We start with ``def``,
+``return``, and what a call does with a frame, then cover names and
 docstrings, and ``pass`` and ``...`` as the body of a function you have
-not written yet. It covers every kind of argument, where Python looks
-for a name, and what a call can do to the caller's objects. It adds type
+not written yet. We cover every kind of argument, where Python looks
+for a name, and what a call can do to the caller's objects. We add type
 hints checked with mypy, and recursion over a tree of coordinate frames.
-It ends with one program that uses all of these: a patrol report for
+We end with one program that uses all of these: a patrol report for
 three robots. The examples come from robots: lidar scans, drive times,
-battery levels, waypoints, and coordinate frames. Lecture 5 continues
+battery levels, waypoints, and coordinate frames. We continue in Lecture 5
 with functions as values. **Quiz 1** takes the first 20 minutes of this
 class.
 

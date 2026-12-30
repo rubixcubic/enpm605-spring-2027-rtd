@@ -3,13 +3,13 @@ ENPM605: Python Applications for Robotics
 
 Course Description
 ------------------
-ENPM605 teaches Python programming through robotics applications. The
-first half of the course covers the Python language: its core types,
+In ENPM605 you learn Python programming through robotics applications. The
+first half of the course is the Python language: its core types,
 functions, object-oriented programming, and NumPy for the math robots
-need. The second half uses Python to program mobile robots with ROS 2,
+need. In the second half you use Python to program mobile robots with ROS 2,
 in simulation with Gazebo.
 
-The course ends with navigation and behavior trees, which the Final
+We end the course with navigation and behavior trees, which the Final
 Project uses.
 
 Key topics covered include:
@@ -37,8 +37,8 @@ You work in a Linux terminal. You should at least know these shell commands:
 ``ls``, ``pwd``, ``cd``, ``mv``, ``mkdir``, ``rm``, ``source``, ``touch``,
 ``man``, and ``grep``.
 
-You do not need earlier experience with Python, ROS, or robotics. The lectures
-teach them.
+You do not need earlier experience with Python, ROS, or robotics. You learn
+them in the lectures.
 
 Before Lecture 1
 -----------------

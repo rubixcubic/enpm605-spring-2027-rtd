@@ -2,8 +2,8 @@
 Pre-Read Material
 ====================================================
 
-Some material this course depends on is **assumed knowledge**: the course
-does not teach it in a lecture, but the lectures use it. That material lives
+Some material this course depends on is **assumed knowledge**: we do not
+teach it in a lecture, but we use it in the lectures. That material lives
 here.
 
 **Each page states when to read it.** Read each page *before* the lecture
@@ -32,7 +32,7 @@ Before Lecture 1, in this order:
      - Before L1
      - The tools you write and run Python with: the shell commands the course
        expects, VS Code, packages and ``pip``, virtual environments, uv,
-       Ruff, and the script that checks your setup. Lecture 1 runs that
+       Ruff, and the script that checks your setup. In Lecture 1 we run that
        check with the class.
    * - :doc:`Git and GitHub Refresher </preread/git-github>`
      - Before L1

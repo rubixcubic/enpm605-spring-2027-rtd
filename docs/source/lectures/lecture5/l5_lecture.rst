@@ -1340,7 +1340,7 @@ Reading a Real Signature: rclpy's create_subscription()
 - The bare ``*``: the five parameters after it are keyword-only, each
   with a default.
 - ``Optional[X]`` is the older spelling of ``X | None``. ``self``:
-  Lecture 7. Lecture 9 calls this method.
+  Lecture 7. In Lecture 9 we call this method.
 
 functools.partial Fills In Some Arguments Now
 ---------------------------------------------

@@ -5,8 +5,8 @@ L10: Launch Files, Namespaces, Remapping, and Executors
 Overview
 --------
 
-Lecture 9 started every node with its own ``ros2 run``, in its own
-terminal, under the name written in its code. This lecture changes that
+In Lecture 9 we started every node with its own ``ros2 run``, in its own
+terminal, under the name written in its code. In this lecture we change that
 in three steps. First, names: ROS arguments after ``--ros-args`` put a
 node in a namespace, rename it, remap its topics, and set its
 parameters, with no change to the code. Second, launch files: one

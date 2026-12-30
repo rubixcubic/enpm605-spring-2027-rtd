@@ -48,7 +48,7 @@ your own package, ``my_competition``, in ``~/ros_ws/src``.
 
     A second listener started with the same command has the same node
     name, ``listener``. ROS 2 runs both, and ``ros2 node list`` warns
-    about the repeated name; Lecture 10 shows how to rename a node.
+    about the repeated name; in Lecture 10 we rename a node.
 
     .. dropdown:: Solution
         :class-container: sd-border-success
